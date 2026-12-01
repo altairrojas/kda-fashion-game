@@ -1,0 +1,15 @@
+name: Validate game
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate JavaScript
+        run: |
+          python3 -c 'from pathlib import Path; s=Path("public/index.html").read_text(); Path("/tmp/game.mjs").write_text(s.split("<script type=\"module\">",1)[1].split("</script>",1)[0])'
+          node --check /tmp/game.mjs
