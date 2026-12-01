@@ -31,35 +31,42 @@ function sculpt(p,c,points,x,y,z,sx=1,sz=1){const g=new T.LatheGeometry(points.m
 function ribbon(p,c,points,radius){const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));return mesh(new T.TubeGeometry(curve,20,radius,8,false),c,p,0,0,0)}
 function doll(i){
 const p=new T.Group();scene.add(p);const {hair,eye,skin,coat}=designs[i];
-sculpt(p,skin,[[0,0],[.13,.025],[.23,.09],[.32,.20],[.35,.32],[.34,.45],[.29,.57],[.18,.65],[0,.68]],0,1.72,0,1,.93);
-cyl(p,skin,0,1.68,0,.11,.13,.24);
-ball(p,skin,0,1.94,.32,.045,.07,.065);
-ball(p,hair,0,2.18,-.10,.37,.29,.35);
-for(let j=0;j<9;j++){let x=(j-4)*.073;let q=ball(p,hair,x,2.29-Math.abs(x)*.22,.22,.083,.19,.105);q.rotation.z=-x*1.6;}
-for(let j=0;j<7;j++){let x=(j-3)*.09;let len=i===2?.25:.64;let q=ball(p,hair,x,2.04-len*.35,-.27,.105,len,.13);q.rotation.z=x*.45;}
+const head=new T.Group();head.position.y=2.29;p.add(head);
+sculpt(head,skin,[[0,0],[.075,.015],[.15,.055],[.205,.12],[.23,.22],[.225,.32],[.19,.40],[.10,.45],[0,.46]],0,0,0,1,.88);
+cyl(p,skin,0,2.24,0,.075,.085,.19);
+ball(head,hair,0,.30,-.075,.244,.225,.21);
+function strand(parent,color,points,width,depth){
+const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
+const verts=[],idx=[];for(let k=0;k<=24;k++){let t=k/24,v=curve.getPoint(t),d=curve.getTangent(t),w=width*Math.pow(Math.sin(Math.PI*(.06+.94*t)),.65);let n=new T.Vector3(-d.y,d.x,0).normalize();for(let j=0;j<10;j++){let q=j*Math.PI/5;verts.push(v.x+n.x*w*Math.cos(q),v.y+n.y*w*Math.cos(q),v.z+depth*Math.sin(q)*Math.max(.04,Math.sin(Math.PI*t)));if(k<24){let m=k*10+j,h=k*10+(j+1)%10;idx.push(m,h,m+10,h,h+10,m+10)}}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();let m=mesh(g,color,parent,0,0,0);m.material.side=T.DoubleSide;return m}
+for(let j=0;j<7;j++){let x=(j-3)*.056;strand(head,hair,[[x*.65,.47,-.015],[x,.40,.15],[x*1.25+.055,.31,.20],[x*1.35+.08,.24+Math.abs(x)*.5,.17]],.052,.045)}
 for(const side of [-1,1]){
-let lock=ball(p,hair,side*.32,2.13,.15,.15,.29,.16);lock.rotation.z=side*.45;
-if(i!==2){let strand=ball(p,hair,side*.27,1.56,-.25,.17,.64,.19);strand.rotation.z=side*.15;}
-ball(p,0xfff4ee,side*.14,2.01,.305,.105,.065,.045);
-ball(p,eye,side*.14,2.01,.345,.052,.061,.018);
-ball(p,0x251b2a,side*.14,2.01,.361,.021,.045,.01);
-ball(p,0xffffff,side*.14-.012,2.035,.372,.014);
-let liner=ball(p,0x34202c,side*.14,2.065,.332,.11,.018,.025);liner.rotation.z=side*.15;
-ball(p,0xe99496,side*.24,1.88,.34,.07,.027,.022);
+strand(head,hair,[[side*.12,.40,-.08],[side*.23,.25,-.04],[side*.24,.04,-.09],[side*(i===2?.29:.17),i===2?-.08:-.63,-.20]],.095,.09);
+ball(head,skin,side*.22,.18,-.005,.045,.07,.045);
+const eyeGroup=new T.Group();eyeGroup.position.set(side*.095,.225,.187);eyeGroup.rotation.y=side*.20;head.add(eyeGroup);
+ball(eyeGroup,0x39212e,0,0,0,.078,.041,.018);
+ball(eyeGroup,0xfff8f5,0,-.004,.014,.069,.033,.012);
+ball(eyeGroup,eye,0,-.003,.025,.035,.034,.009);
+ball(eyeGroup,0x231a28,0,-.003,.034,.015,.027,.006);
+ball(eyeGroup,0xffffff,-.011,.012,.041,.009);
+let brow=ball(head,hair,side*.096,.292,.183,.07,.009,.01);brow.rotation.z=side*.12;
+ball(head,0xd98b8e,side*.14,.155,.166,.041,.012,.008);
 }
-ball(p,0x9e3549,0,1.82,.25,.065,.024,.02);
-if(i===1){ball(p,0x39313f,0,2.34,0,.48,.20,.44);for(let j=0;j<12;j++){let a=j*Math.PI/6;ball(p,0x4c4353,Math.cos(a)*.39,2.34,Math.sin(a)*.35,.13,.12,.13)}let pony=ball(p,hair,.43,2.12,-.33,.19,.69,.22);pony.rotation.z=.48;}
-if(i===2){for(const side of [-1,1]){let ear=mesh(new T.ConeGeometry(.18,.55,24),0x842d40,p,side*.29,2.55,-.06);ear.rotation.z=-side*.23;let inner=mesh(new T.ConeGeometry(.09,.33,20),0xf39b9e,p,side*.29,2.54,.065);inner.rotation.z=-side*.23;for(let j=0;j<3;j++){let mark=ball(p,0xc7b9c8,side*.28,1.94-j*.065,.32,.085,.012,.015);mark.rotation.z=side*.25;}}}
-const body=sculpt(p,coat,[[0,0],[.27,0],[.29,.12],[.21,.30],[.23,.47],[.32,.64],[.29,.75],[.12,.80],[0,.80]],0,.80,0,1,.72),arms=[],legs=[],trim=new T.Group();p.add(trim);
+ball(head,skin,0,.155,.194,.024,.038,.032);ball(head,0xa43a50,0,.084,.154,.042,.012,.012);
+if(i===1){ball(head,0x39313f,0,.44,-.01,.25,.10,.23);for(let j=0;j<12;j++){let q=j*Math.PI/6;ball(head,0x49414e,Math.cos(q)*.21,.43,Math.sin(q)*.19,.055,.065,.055)}strand(head,hair,[[.10,.47,-.13],[.32,.43,-.25],[.37,.12,-.31],[.20,-.65,-.37]],.13,.10)}
+if(i===2){for(const side of [-1,1]){let ear=mesh(new T.ConeGeometry(.095,.33,24),0x842d40,head,side*.16,.59,-.035);ear.rotation.z=-side*.24;let inner=mesh(new T.ConeGeometry(.05,.21,20),0xf39b9e,head,side*.16,.58,.045);inner.rotation.z=-side*.24;for(let j=0;j<3;j++){let mark=ball(head,0xc7b9c8,side*.16,.16-j*.026,.16,.043,.006,.008);mark.rotation.z=side*.25;}}}
+const body=sculpt(p,coat,[[0,0],[.21,0],[.23,.10],[.17,.32],[.18,.48],[.24,.64],[.23,.76],[.08,.84],[0,.84]],0,1.32,0,1,.68),arms=[],legs=[],trim=new T.Group();p.add(trim);
 for(const side of [-1,1]){
-const a=new T.Group();a.position.set(side*.36,1.48,0);p.add(a);sculpt(a,coat,[[0,0],[.075,0],[.09,.15],[.105,.34],[.13,.46],[0,.49]],0,-.46,0);ball(a,0x292331,0,-.49,0,.075,.12,.075);arms.push(a);
-const l=new T.Group();l.position.set(side*.15,.86,0);p.add(l);sculpt(l,0x292331,[[0,0],[.085,0],[.09,.15],[.105,.34],[.13,.55],[0,.60]],0,-.62,0);ball(l,0x292331,0,-.65,.08,.12,.12,.21);legs.push(l);
-let lapel=box(trim,0xd9dce5,side*.15,1.37,.29,.10,.34,.05);lapel.rotation.z=side*.35;
-let shoulder=mesh(new T.ConeGeometry(.14,.28,20),0xd9dce5,trim,side*.35,1.55,0);shoulder.rotation.z=-side*.55;
+const a=new T.Group();a.position.set(side*.25,2.04,0);p.add(a);a.rotation.z=side*.08;
+sculpt(a,coat,[[0,0],[.047,0],[.065,.14],[.071,.30],[.085,.53],[.09,.62],[0,.65]],0,-.62,0);
+ball(a,0x292331,0,-.69,0,.055,.105,.045);ball(a,0x292331,-side*.047,-.66,.025,.025,.055,.025);arms.push(a);
+const l=new T.Group();l.position.set(side*.115,1.39,0);p.add(l);
+sculpt(l,0x292331,[[0,0],[.065,0],[.075,.25],[.082,.50],[.10,.78],[.11,1.05],[0,1.13]],0,-1.15,0);
+ball(l,0x292331,0,-1.22,.075,.085,.105,.18);legs.push(l);
+strand(trim,0xd9dce5,[[side*.06,2.13,.10],[side*.20,1.98,.13],[side*.12,1.77,.13],[side*.05,1.66,.12]],.035,.014);
+let shoulder=mesh(new T.ConeGeometry(.085,.22,20),0xd9dce5,trim,side*.25,2.05,0);shoulder.rotation.z=-side*.65;
 }
-for(const side of [-1,1]){ribbon(trim,0xd9dce5,[[side*.10,1.56,.19],[side*.22,1.40,.22],[side*.12,1.18,.18]],.025);ribbon(trim,0xa91e39,[[side*.23,1.4,.17],[side*.24,1.13,.15],[side*.27,.91,.18]],.025);}
-box(trim,0x25232e,0,.93,.20,.49,.09,.07);box(trim,0xd9dce5,0,.93,.34,.13,.11,.04);
-const badge=ball(p,0xc5d0dc,0,1.24,.33,.09,.12,.04),bow=ball(p,0xffe4a1,0,1.48,.29,.17,.06,.06),bag=box(p,0xe3c6a0,.48,.95,.08,.27,.3,.16);bow.visible=false;bag.visible=false;
+box(trim,0x25232e,0,1.47,.13,.38,.075,.05);box(trim,0xd9dce5,0,1.47,.17,.10,.09,.04);
+const badge=ball(p,0xc5d0dc,0,1.85,.17,.045,.06,.025),bow=ball(p,0xffe4a1,0,2.02,.15,.12,.04,.04),bag=box(p,0xe3c6a0,.35,1.25,.08,.22,.27,.13);bow.visible=false;bag.visible=false;
 p.position.set(i===1?2:-2,0,0);return {p,body,arms,legs,badge,bow,bag,trim,style:3,room:-1,coat};
 }
 const outlineMaterial=new T.MeshBasicMaterial({color:0x39283e,side:T.BackSide});
