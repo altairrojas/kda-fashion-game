@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>K/DA Fashion World</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}</style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><div id="bottom"><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button></div></div><div id="dialog" class="panel"></div><script type="module">
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K/DA Fashion World • Human Edition</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}#hud{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}#status{pointer-events:none}#dialog{z-index:5;max-height:70vh;overflow:auto;top:12%;box-shadow:0 12px 55px #59416e55;border:1px solid #f8e9ff}.char-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.char-picker button{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px}.char-picker img{height:115px;width:100%;object-fit:contain}.char-picker span{padding:5px}button[aria-current=true]{outline:2px solid #a76bd2}button:focus-visible{outline:3px solid #6a36a8}button:active{transform:translateY(1px)}@media(max-width:420px){#bottom{left:10px;right:10px}#pad{grid-template-columns:repeat(3,44px)}#pad button{height:44px}#actions button{padding:9px;font-size:13px}#switch{font-size:12px}#hud .panel{font-size:13px}#status{top:76px;font-size:12px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}</style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><div id="bottom"><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button></div></div><div id="dialog" class="panel"></div><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0xe7dff6);scene.fog=new T.Fog(0xe7dff6,35,80);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(r.domElement);scene.add(new T.HemisphereLight(0xfff4ff,0xb4b0d1,2.3));const sun=new T.DirectionalLight(0xfff0dc,3);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});scene.add(sun);
 // Anime-style stepped lighting, shared across meshes.
@@ -27,42 +27,116 @@ const designs=[
 {hair:0xffe3ed,eye:0xc93250,skin:0xffd5b9,coat:0xb51e38},
 {hair:0x35202a,eye:0xf12b45,skin:0xdca486,coat:0x292331},
 {hair:0xfff0df,eye:0xe94d83,skin:0xffd5b9,coat:0xb91f39}];
-function sculpt(p,c,points,x,y,z,sx=1,sz=1){const g=new T.LatheGeometry(points.map(([a,b])=>new T.Vector2(a,b)),40);const m=mesh(g,c,p,x,y,z);m.scale.set(sx,1,sz);return m}
-function ribbon(p,c,points,radius){const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));return mesh(new T.TubeGeometry(curve,20,radius,8,false),c,p,0,0,0)}
+// Human anime avatars are transparent 2D art in the existing 3D fashion plaza.
+const profiles=[
+ {name:'Evelynn',icon:'🥒',asset:'evelynn',palette:[0x74b46d,0xe6ba74,0x9b8ecf],theme:'Pepino Couture'},
+ {name:'Akali',icon:'🍜',asset:'akali',palette:[0xffb458,0xf0cd80,0xbfa9de],theme:'Like the Ramen'},
+ {name:'Ahri',icon:'🦊',asset:'ahri',palette:[0xde799f,0xe6be79,0x92b7e7],theme:'Estrella de nueve colas'},
+ {name:"Kai’Sa",icon:'💎',asset:'kaisa',palette:[0x71bad5,0xf3c98a,0xc492d6],theme:'Cristal de pasarela'}];
+const avatarHeight=2.8;
+const ready=[];
+const sourceImages=[];
+function dressTexture(character,style){
+  const img=sourceImages[character];if(!img)return null;
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+  if(style!==3){
+    // Recolor the jacket's saturated fabric while keeping hair, face and skin intact.
+    const data=ctx.getImageData(0,0,c.width,c.height),d=data.data;
+    const color=profiles[character].palette[style];
+    const cr=(color>>16)&255,cg=(color>>8)&255,cb=color&255;
+    for(let y=Math.round(c.height*.19);y<c.height*.51;y++)for(let x=Math.round(c.width*.29);x<c.width*.74;x++){
+      const j=(y*c.width+x)*4;if(d[j+3]<180)continue;
+      const R=d[j],G=d[j+1],B=d[j+2],max=Math.max(R,G,B),min=Math.min(R,G,B);
+      const sat=(max-min)/Math.max(1,max);
+      const purple=character===2?B>R*.86&&B>G*1.14:R>G*1.18&&R>B*.85;
+      if(sat<.21||!purple||max>235||max<35)continue;
+      const l=(R+G+B)/3/170;
+      d[j]=Math.min(255,cr*l);d[j+1]=Math.min(255,cg*l);d[j+2]=Math.min(255,cb*l);
+    }ctx.putImageData(data,0,0);
+    // A small matching fashion badge gives the outfit a distinct accessory.
+    const cx=c.width*(character===1?.61:character===2?.53:.57),cy=c.height*.24;
+    ctx.save();ctx.translate(cx,cy);ctx.fillStyle=['#bce77b','#fff2b5','#e0ccff'][style];ctx.strokeStyle='#61466b';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,c.height*.016,0,2*Math.PI);ctx.fill();ctx.stroke();ctx.restore();
+  }
+  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;return texture;
+}
 function doll(i){
-const p=new T.Group();scene.add(p);
-const fur=[0xa42c48,0xffe0ed,0x41303e,0xfff4e8][i],light=[0xffc5c5,0xffffff,0xffd1d1,0xffffff][i],eye=designs[i].eye,coat=designs[i].coat;
-ball(p,fur,0,.46,-.08,.38,.33,.55);ball(p,light,0,.42,.28,.29,.30,.30);
-ball(p,fur,0,.83,.36,.43,.38,.36);
-const arms=[],legs=[],trim=new T.Group();p.add(trim);
-for(const side of [-1,1]){
-let ear=mesh(new T.ConeGeometry(.20,.48,24),fur,p,side*.27,1.22,.31);ear.rotation.z=-side*.24;
-let inner=mesh(new T.ConeGeometry(.12,.30,20),0xf3a5b6,p,side*.27,1.23,.43);inner.rotation.z=-side*.24;
-ball(p,light,side*.15,.69,.60,.22,.15,.13);
-ball(p,0x392831,side*.16,.86,.66,.075,.085,.025);ball(p,eye,side*.16,.85,.682,.045,.052,.014);ball(p,0xffffff,side*.16-.018,.89,.696,.021);
-ball(p,0xf1a4b2,side*.29,.76,.58,.065,.028,.018);
-for(const front of [true,false]){const leg=new T.Group();leg.position.set(side*.24,.35,front?.25:-.39);p.add(leg);ball(leg,fur,0,-.13,0,.12,.19,.13);ball(leg,light,0,-.25,.04,.13,.10,.16);(front?arms:legs).push(leg);}
+  const p=new T.Group(),profile=profiles[i];scene.add(p);
+  // Ground contact shadow and a selection ring sit below the character's feet.
+  const shadow=new T.Mesh(new T.CircleGeometry(.48,40),new T.MeshBasicMaterial({color:0x665275,transparent:true,opacity:.24,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.085;p.add(shadow);
+  const ring=new T.Mesh(new T.RingGeometry(.54,.60,48),new T.MeshBasicMaterial({color:0xc568de,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.10;p.add(ring);
+  const sprite=new T.Sprite(new T.SpriteMaterial({transparent:true,alphaTest:.018,depthWrite:false,toneMapped:false}));sprite.center.set(.5,0);sprite.position.y=.04;sprite.visible=false;p.add(sprite);
+  // Accessible, readable fallback while the artwork loads.
+  const placeholder=new T.Group();p.add(placeholder);ball(placeholder,designs[i].skin,0,2.15,0,.25,.32,.25);box(placeholder,designs[i].coat,0,1.4,0,.55,.85,.4);
+  for(const side of [-1,1]){box(placeholder,0x292331,side*.16,.55,0,.22,1.12,.25);box(placeholder,designs[i].coat,side*.37,1.36,0,.20,.70,.23);}
+  const a={p,sprite,placeholder,shadow,ring,style:3,room:-1,profile,textureCache:new Map()};
+  const img=new Image();ready.push(new Promise((resolve,reject)=>{
+    img.onload=()=>{sourceImages[i]=img;const texture=dressTexture(i,a.style);a.textureCache.set(a.style,texture);sprite.material.map=texture;sprite.material.needsUpdate=true;sprite.scale.set(avatarHeight*img.width/img.height,avatarHeight,1);sprite.visible=true;placeholder.visible=false;resolve();};
+    img.onerror=()=>reject(Error('No se pudo cargar '+profile.name));img.src='avatars/'+profile.asset+'.webp';
+  }));
+  return a;
 }
-ball(p,light,0,.69,.65,.20,.14,.14);ball(p,0x392831,0,.75,.78,.063,.044,.035);
-const count=i===2?9:1;
-for(let j=0;j<count;j++){const angle=count===1?.35:(j-4)*.26;const tailGroup=new T.Group();tailGroup.position.set(0,.43,-.46);tailGroup.rotation.y=angle;tailGroup.rotation.x=count===1?.28:.48+Math.abs(j-4)*.09;p.add(tailGroup);ball(tailGroup,fur,0,.10,-.42,.18,.22,.49);ball(tailGroup,light,0,.15,-.77,.15,.18,.22);}
-const body=ball(p,coat,0,.53,-.10,.395,.30,.39);
-const badge=ball(p,0xd9dce5,0,.61,.35,.085,.08,.045);
-const bow=ball(p,0xffe4a1,0,.69,.34,.15,.055,.055);bow.visible=false;
-const bag=box(p,0xe3c6a0,.39,.48,-.08,.13,.24,.24);bag.visible=false;
-for(const side of [-1,1]){let detail=ball(trim,0xd9dce5,side*.35,.58,-.08,.055,.10,.17);detail.rotation.z=side*.25;}
-if(i===1){ball(p,0x39313f,0,1.12,.34,.27,.10,.25);}
-if(i===3){ball(p,0xc72d49,0,1.13,.30,.11,.07,.11);}
-p.position.set(i===1?2:-2,0,0);return {p,body,arms,legs,badge,bow,bag,trim,style:3,room:-1,coat};
-}
-const outlineMaterial=new T.MeshBasicMaterial({color:0x39283e,side:T.BackSide});
-function ink(group){const meshes=[];group.traverse(o=>{if(o.isMesh)meshes.push(o)});for(const m of meshes){const edge=new T.Mesh(m.geometry,outlineMaterial);edge.scale.setScalar(1.045);m.add(edge);}}
-chars.push(doll(0),doll(1));const ah=doll(2);ah.p.position.set(-4,0,6);const ka=doll(3);ka.p.position.set(4,0,6);
+const spawns=[[-2,0,0],[2,0,0],[-4,0,6],[4,0,6]];
+for(let i=0;i<4;i++){const a=doll(i);a.p.position.set(...spawns[i]);chars.push(a);}
 const fox=new T.Group();scene.add(fox);fox.position.set(3,0,8);
 ball(fox,0xf5a33e,0,.35,0,.36,.29,.48);ball(fox,0xfff1df,0,.30,.22,.27,.22,.30);ball(fox,0xf5a33e,0,.69,.30,.39,.35,.32);
 for(const side of [-1,1]){let ear=mesh(new T.ConeGeometry(.19,.44,24),0xc66b3a,fox,side*.25,1.02,.29);ear.rotation.z=-side*.25;let inner=mesh(new T.ConeGeometry(.11,.29,20),0xffe1df,fox,side*.25,1.02,.39);inner.rotation.z=-side*.25;ball(fox,0x392831,side*.14,.72,.57,.065,.025,.018);ball(fox,0x9c5833,side*.18,.13,.25,.10,.11,.16);}
 ball(fox,0xfff1df,0,.53,.54,.24,.15,.12);ball(fox,0x392831,0,.59,.66,.055,.04,.035);
 let tail=ball(fox,0xf5a33e,.43,.40,-.32,.26,.27,.52);tail.rotation.y=-.65;let tip=ball(fox,0xfff1df,.67,.40,-.60,.22,.23,.25);tip.rotation.y=-.65;
 
-let active=0,keys={},t=0,dancing=0;const who=document.querySelector('#who'),status=document.querySelector('#status'),dialog=document.querySelector('#dialog');document.querySelector('#switch').onclick=()=>{active=1-active;who.textContent=active?'🍜 Akali':'🥒 Evelynn';dialog.style.display='none'};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.key]=false});function show(s){dialog.innerHTML=s;dialog.style.display='block'}window.closeDialog=()=>dialog.style.display='none';window.dress=n=>{let a=chars[active];a.style=n;a.body.material.color.set(n===3?a.coat:(active?[0xffb748,0xf7dca1,0xd98550]:[0x80bb69,0xb8e6a5,0x438b68])[n]);a.trim.visible=n===3;a.body.scale.x=n===1?.43:.395;a.body.scale.z=n===1?.43:.39;a.bag.visible=n===1;a.bow.visible=n===0||n===1;a.badge.material.color.set(n===3?0xc5d0dc:n===1?0xffe2a0:active?0xffe0a0:0x3e8d48);closeDialog()};document.querySelector('#wardrobe').onclick=()=>show('<h2>Armario</h2><button onclick="dress(3)">Original</button><button onclick="dress(0)">Pepino / Ramen</button><button onclick="dress(1)">Gala</button><button onclick="dress(2)">Pijama</button><br><button onclick="closeDialog()">Cerrar</button>');document.querySelector('#contest').onclick=()=>{let a=chars[0].style===1?98:85,b=chars[1].style===1?98:85;show(`<h2>🏆 Gala de moda</h2>🥒 Evelynn: ${a}<br>🍜 Akali: ${b}<h3>${a===b?'¡Empate!':a>b?'¡Gana Pepino Couture!':'¡Gana Like the Ramen!'}</h3>Ahri: ¡Qué bonitas!<br>Nubi: ¡Yip!<br><button onclick="closeDialog()">Continuar</button>`)};document.querySelector('#enter').onclick=()=>{let a=chars[active];if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2)}camera.position.set(a.p.position.x+5,8,a.p.position.z+10);closeDialog()};document.querySelector('#dance').onclick=()=>{dancing=180;closeDialog()};camera.position.set(0,9,13);function loop(){requestAnimationFrame(loop);t+=.06;fox.rotation.y=Math.sin(t*.25)*.15;tail.rotation.y=-.65+Math.sin(t*2)*.12;tip.position.x=.67+Math.sin(t*2)*.035;let a=chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dz){a.p.position.x=T.MathUtils.clamp(a.p.position.x+dx*.085,a.room<0?-12:(a.room?35:-45),a.room<0?12:(a.room?45:-35));a.p.position.z=T.MathUtils.clamp(a.p.position.z+dz*.085,a.room<0?-3.2:-5,a.room<0?12:5);a.p.rotation.y=Math.atan2(dx,dz);a.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*3+i*Math.PI)*.35);a.arms.forEach((l,i)=>l.rotation.x=Math.sin(t*3+i*Math.PI)*-.35)}else{a.legs.forEach(l=>l.rotation.x=0);a.arms.forEach(l=>l.rotation.x=0)}if(dancing>0){dancing--;a.p.rotation.y+=.045;a.p.position.y=Math.abs(Math.sin(t*5))*.22;a.arms.forEach((l,i)=>l.rotation.z=Math.sin(t*4+i*Math.PI)*.8)}else{a.p.position.y=0;a.arms.forEach(l=>l.rotation.z=0)}let p=a.p.position;camera.position.lerp(new T.Vector3(p.x+2.6,3.5,p.z+5.2),.06);camera.lookAt(p.x,.65,p.z);status.textContent=a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda';r.render(scene,camera)}loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});
+let active=0,keys={},t=0,dancing=0,last=performance.now();
+const who=document.querySelector('#who'),status=document.querySelector('#status'),dialog=document.querySelector('#dialog');
+const styleNames=['Tema especial','Gala','Pijama','Original'];
+let saved;try{saved=JSON.parse(localStorage.getItem('kda-fashion-v2')||'{}')}catch{saved={}}
+function save(){try{localStorage.setItem('kda-fashion-v2',JSON.stringify({active,styles:chars.map(a=>a.style)}))}catch{}}
+function setStyle(i,n){const a=chars[i];a.style=n;if(sourceImages[i]){
+  let texture=a.textureCache.get(n);
+  if(!texture){texture=dressTexture(i,n);a.textureCache.set(n,texture)}
+  a.sprite.material.map=texture;a.sprite.material.needsUpdate=true;
+}}
+if(Array.isArray(saved.styles))saved.styles.slice(0,4).forEach((s,i)=>{if(Number.isInteger(s)&&s>=0&&s<=3)setStyle(i,s)});
+if(Number.isInteger(saved.active)&&saved.active>=0&&saved.active<4)active=saved.active;
+const selectButton=document.querySelector('#switch');
+function updateHUD(){const p=profiles[active];who.textContent=p.icon+' '+p.name;chars.forEach((a,i)=>a.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name)}
+function clearKeys(){keys={}}
+function switchTo(i){dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();const p=chars[i].p.position;camera.position.set(p.x+2.4,3.8,p.z+5.6)}
+selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'><img src="avatars/'+p.asset+'.webp" alt=""><span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
+window.selectIdol=switchTo;
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('blur',clearKeys);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys()});
+document.querySelectorAll('[data-key]').forEach(b=>{
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[b.dataset.key]=false
+});
+function show(s){clearKeys();dialog.innerHTML=s;dialog.style.display='block'}
+window.closeDialog=()=>{dialog.style.display='none'};
+window.dress=n=>{setStyle(active,n);save();closeDialog()};
+document.querySelector('#wardrobe').onclick=()=>show('<h2>Armario de '+profiles[active].name+'</h2><p>Elige un color y accesorio para su atuendo</p>'+[3,0,1,2].map(n=>'<button onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+'>'+(n===0?profiles[active].theme:styleNames[n])+'</button>').join('')+'<br><button onclick="closeDialog()">Cerrar</button>');
+document.querySelector('#contest').onclick=()=>{
+ const ranked=chars.map((a,i)=>({i,score:a.style===1?98:a.style===0?92:a.style===2?88:85})).sort((a,b)=>b.score-a.score);
+ const tops=ranked.filter(a=>a.score===ranked[0].score).map(a=>profiles[a.i].name);
+ show('<h2>🏆 Gala de moda</h2>'+ranked.map(a=>profiles[a.i].icon+' '+profiles[a.i].name+': '+a.score).join('<br>')+'<h3>'+(tops.length>1?'¡Empate: '+tops.join(', ')+'!':'¡Gana '+tops[0]+'!')+'</h3>Nubi: ¡Yip!<br><button onclick="closeDialog()">Continuar</button>')
+};
+document.querySelector('#enter').onclick=()=>{let a=chars[active];if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2)}camera.position.set(a.p.position.x+2.4,3.8,a.p.position.z+5.6);closeDialog()};
+document.querySelector('#dance').onclick=()=>{dancing=3;closeDialog()};
+updateHUD();camera.position.set(chars[active].p.position.x+2.4,3.8,chars[active].p.position.z+5.6);
+Promise.allSettled(ready).then(results=>{document.body.dataset.avatarsReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
+function loop(now){
+ requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;t+=dt;
+ fox.rotation.y=Math.sin(t*.9)*.15;tail.rotation.y=-.65+Math.sin(t*7)*.12;tip.position.x=.67+Math.sin(t*7)*.035;
+ let a=chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ const moving=!!(dx||dz);if(moving){let len=Math.hypot(dx,dz);const x=a.p.position.x+dx/len*4.7*dt,z=a.p.position.z+dz/len*4.7*dt;
+ a.p.position.x=T.MathUtils.clamp(x,a.room<0?-12:(a.room?35:-45),a.room<0?12:(a.room?45:-35));
+ a.p.position.z=T.MathUtils.clamp(z,a.room<0?-3.2:-5,a.room<0?12:5)}
+ for(const c of chars){const selected=c===a;const dance=selected&&dancing>0;const walk=selected&&moving;
+ c.sprite.position.y=.04+(dance?Math.abs(Math.sin(t*8))*.24:walk?Math.abs(Math.sin(t*14))*.075:0);
+ c.sprite.material.rotation=dance?Math.sin(t*6)*.15:walk?Math.sin(t*14)*.035:Math.sin(t*1.8)*.008}
+ dancing=Math.max(0,dancing-dt);let p=a.p.position;
+ const cam=new T.Vector3(p.x+2.4,3.8,p.z+5.6);camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(p.x,1.35,p.z);
+ const nextStatus=a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda';
+ if(status.textContent!==nextStatus)status.textContent=nextStatus;
+ r.render(scene,camera)
+}requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});
 </script></html>
