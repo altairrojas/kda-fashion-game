@@ -65,7 +65,7 @@ function doll(i){
   // Ground contact shadow and a selection ring sit below the character's feet.
   const shadow=new T.Mesh(new T.CircleGeometry(.48,40),new T.MeshBasicMaterial({color:0x665275,transparent:true,opacity:.24,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.085;p.add(shadow);
   const ring=new T.Mesh(new T.RingGeometry(.54,.60,48),new T.MeshBasicMaterial({color:0xc568de,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.10;p.add(ring);
-  const sprite=new T.Sprite(new T.SpriteMaterial({transparent:true,alphaTest:.018,depthWrite:false,toneMapped:false}));sprite.center.set(.5,0);sprite.position.y=.04;sprite.visible=false;p.add(sprite);
+  const sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.018,depthWrite:false,toneMapped:false,side:T.DoubleSide}));sprite.rotation.order='YXZ';sprite.position.y=.04;sprite.visible=false;p.add(sprite);
   // Accessible, readable fallback while the artwork loads.
   const placeholder=new T.Group();p.add(placeholder);ball(placeholder,designs[i].skin,0,2.15,0,.25,.32,.25);box(placeholder,designs[i].coat,0,1.4,0,.55,.85,.4);
   for(const side of [-1,1]){box(placeholder,0x292331,side*.16,.55,0,.22,1.12,.25);box(placeholder,designs[i].coat,side*.37,1.36,0,.20,.70,.23);}
@@ -128,12 +128,13 @@ function loop(now){
  let a=chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  const moving=!!(dx||dz);if(moving){let len=Math.hypot(dx,dz);const x=a.p.position.x+dx/len*4.7*dt,z=a.p.position.z+dz/len*4.7*dt;
  a.p.position.x=T.MathUtils.clamp(x,a.room<0?-12:(a.room?35:-45),a.room<0?12:(a.room?45:-35));
- a.p.position.z=T.MathUtils.clamp(z,a.room<0?-3.2:-5,a.room<0?12:5)}
+ a.p.position.z=T.MathUtils.clamp(z,a.room<0?-2.8:-5,a.room<0?12:5)}
  for(const c of chars){const selected=c===a;const dance=selected&&dancing>0;const walk=selected&&moving;
  c.sprite.position.y=.04+(dance?Math.abs(Math.sin(t*8))*.24:walk?Math.abs(Math.sin(t*14))*.075:0);
- c.sprite.material.rotation=dance?Math.sin(t*6)*.15:walk?Math.sin(t*14)*.035:Math.sin(t*1.8)*.008}
+ c.sprite.rotation.z=dance?Math.sin(t*6)*.15:walk?Math.sin(t*14)*.035:Math.sin(t*1.8)*.008}
  dancing=Math.max(0,dancing-dt);let p=a.p.position;
  const cam=new T.Vector3(p.x+2.4,3.8,p.z+5.6);camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(p.x,1.35,p.z);
+ for(const c of chars)c.sprite.rotation.y=Math.atan2(camera.position.x-c.p.position.x,camera.position.z-c.p.position.z);
  const nextStatus=a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda';
  if(status.textContent!==nextStatus)status.textContent=nextStatus;
  r.render(scene,camera)
