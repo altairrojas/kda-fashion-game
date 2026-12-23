@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K/DA Fashion World • Human Edition</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}#hud{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}#status{pointer-events:none}#dialog{z-index:5;max-height:70vh;overflow:auto;top:12%;box-shadow:0 12px 55px #59416e55;border:1px solid #f8e9ff}.char-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.char-picker button{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px}.char-picker img{height:115px;width:100%;object-fit:contain}.char-picker span{padding:5px}button[aria-current=true]{outline:2px solid #a76bd2}button:focus-visible{outline:3px solid #6a36a8}button:active{transform:translateY(1px)}@media(max-width:420px){#bottom{left:10px;right:10px}#pad{grid-template-columns:repeat(3,44px)}#pad button{height:44px}#actions button{padding:9px;font-size:13px}#switch{font-size:12px}#hud .panel{font-size:13px}#status{top:76px;font-size:12px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}</style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><div id="bottom"><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button></div></div><div id="dialog" class="panel"></div><script type="module">
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K/DA Fashion World • Human Edition</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}#hud{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}#status{pointer-events:none}#dialog{z-index:5;max-height:70vh;overflow:auto;top:12%;box-shadow:0 12px 55px #59416e55;border:1px solid #f8e9ff}.char-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.char-picker button{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px}.char-picker img{height:115px;width:100%;object-fit:contain}.char-picker span{padding:5px}button[aria-current=true]{outline:2px solid #a76bd2}button:focus-visible{outline:3px solid #6a36a8}button:active{transform:translateY(1px)}@media(max-width:420px){#bottom{left:10px;right:10px}#pad{grid-template-columns:repeat(3,44px)}#pad button{height:44px}#actions button{padding:9px;font-size:13px}#switch{font-size:12px}#hud .panel{font-size:13px}#status{top:76px;font-size:12px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}#look{font-size:11px;color:#765782}.outfit-picker img{height:clamp(100px,17vh,155px)}.outfit-picker button{font-size:12px}.outfit-picker button span{min-height:35px;display:flex;align-items:center;justify-content:center}#dialog p{font-size:13px;margin:0 0 12px}#dialog h2{margin:10px 0}#dialog .char-picker{margin:8px 0}</style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span><br><small id="look">Original</small></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><div id="bottom"><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button></div></div><div id="dialog" class="panel"></div><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0xe7dff6);scene.fog=new T.Fog(0xe7dff6,35,80);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(r.domElement);scene.add(new T.HemisphereLight(0xfff4ff,0xb4b0d1,2.3));const sun=new T.DirectionalLight(0xfff0dc,3);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});scene.add(sun);
 // Anime-style stepped lighting, shared across meshes.
@@ -35,30 +35,18 @@ const profiles=[
  {name:"Kai’Sa",icon:'💎',asset:'kaisa',palette:[0x71bad5,0xf3c98a,0xc492d6],theme:'Cristal de pasarela'}];
 const avatarHeight=2.8;
 const ready=[];
-const sourceImages=[];
-function dressTexture(character,style){
-  const img=sourceImages[character];if(!img)return null;
-  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
-  const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
-  if(style!==3){
-    // Recolor the jacket's saturated fabric while keeping hair, face and skin intact.
-    const data=ctx.getImageData(0,0,c.width,c.height),d=data.data;
-    const color=profiles[character].palette[style];
-    const cr=(color>>16)&255,cg=(color>>8)&255,cb=color&255;
-    for(let y=Math.round(c.height*.19);y<c.height*.51;y++)for(let x=Math.round(c.width*.29);x<c.width*.74;x++){
-      const j=(y*c.width+x)*4;if(d[j+3]<180)continue;
-      const R=d[j],G=d[j+1],B=d[j+2],max=Math.max(R,G,B),min=Math.min(R,G,B);
-      const sat=(max-min)/Math.max(1,max);
-      const purple=character===2?B>R*.86&&B>G*1.14:R>G*1.18&&R>B*.85;
-      if(sat<.21||!purple||max>235||max<35)continue;
-      const l=(R+G+B)/3/170;
-      d[j]=Math.min(255,cr*l);d[j+1]=Math.min(255,cg*l);d[j+2]=Math.min(255,cb*l);
-    }ctx.putImageData(data,0,0);
-    // A small matching fashion badge gives the outfit a distinct accessory.
-    const cx=c.width*(character===1?.61:character===2?.53:.57),cy=c.height*.24;
-    ctx.save();ctx.translate(cx,cy);ctx.fillStyle=['#bce77b','#fff2b5','#e0ccff'][style];ctx.strokeStyle='#61466b';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,c.height*.016,0,2*Math.PI);ctx.fill();ctx.stroke();ctx.restore();
-  }
-  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;return texture;
+// Every outfit has its own complete illustrated sprite, not a recolored copy.
+const styleKeys=['tema','gala','pijama','original'];
+function outfitURL(i,n){return 'avatars/'+profiles[i].asset+(n===3?'':'-'+styleKeys[n])+'.webp'}
+function outfitName(i,n){return n===0?profiles[i].theme:styleNames[n]}
+function applyOutfit(character,n){
+  const item=character.textureCache.get(n);if(!item)return false;
+  character.sprite.material.map=item.texture;
+  character.sprite.material.needsUpdate=true;
+  character.sprite.scale.set(avatarHeight*item.img.width/item.img.height,avatarHeight,1);
+  character.sprite.visible=true;character.placeholder.visible=false;
+  character.appliedStyle=n;character.appliedURL=item.url;
+  return true;
 }
 function doll(i){
   const p=new T.Group(),profile=profiles[i];scene.add(p);
@@ -69,11 +57,19 @@ function doll(i){
   // Accessible, readable fallback while the artwork loads.
   const placeholder=new T.Group();p.add(placeholder);ball(placeholder,designs[i].skin,0,2.15,0,.25,.32,.25);box(placeholder,designs[i].coat,0,1.4,0,.55,.85,.4);
   for(const side of [-1,1]){box(placeholder,0x292331,side*.16,.55,0,.22,1.12,.25);box(placeholder,designs[i].coat,side*.37,1.36,0,.20,.70,.23);}
-  const a={p,sprite,placeholder,shadow,ring,style:3,room:-1,profile,textureCache:new Map()};
-  const img=new Image();ready.push(new Promise((resolve,reject)=>{
-    img.onload=()=>{sourceImages[i]=img;const texture=dressTexture(i,a.style);a.textureCache.set(a.style,texture);sprite.material.map=texture;sprite.material.needsUpdate=true;sprite.scale.set(avatarHeight*img.width/img.height,avatarHeight,1);sprite.visible=true;placeholder.visible=false;resolve();};
-    img.onerror=()=>reject(Error('No se pudo cargar '+profile.name));img.src='avatars/'+profile.asset+'.webp';
-  }));
+  const a={p,sprite,placeholder,shadow,ring,style:3,room:-1,profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
+  for(const style of [3,0,1,2]){
+    const img=new Image(),url=outfitURL(i,style);ready.push(new Promise((resolve,reject)=>{
+      img.onload=()=>{
+        const texture=new T.Texture(img);texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true;
+        a.textureCache.set(style,{img,texture,url});
+        if(a.style===style||(a.appliedStyle===null&&style===3))applyOutfit(a,style);
+        if(chars[active]===a)updateHUD();resolve();
+      };
+      img.onerror=()=>{if(a.style===style){a.style=3;applyOutfit(a,3);if(chars[active]===a)updateHUD()}reject(Error('No se pudo cargar '+url))};
+      img.src=url;
+    }));
+  }
   return a;
 }
 const spawns=[[-2,0,0],[2,0,0],[-4,0,6],[4,0,6]];
@@ -85,22 +81,21 @@ ball(fox,0xfff1df,0,.53,.54,.24,.15,.12);ball(fox,0x392831,0,.59,.66,.055,.04,.0
 let tail=ball(fox,0xf5a33e,.43,.40,-.32,.26,.27,.52);tail.rotation.y=-.65;let tip=ball(fox,0xfff1df,.67,.40,-.60,.22,.23,.25);tip.rotation.y=-.65;
 
 let active=0,keys={},t=0,dancing=0,last=performance.now();
-const who=document.querySelector('#who'),status=document.querySelector('#status'),dialog=document.querySelector('#dialog');
+const who=document.querySelector('#who'),look=document.querySelector('#look'),status=document.querySelector('#status'),dialog=document.querySelector('#dialog');
 const styleNames=['Tema especial','Gala','Pijama','Original'];
 let saved;try{saved=JSON.parse(localStorage.getItem('kda-fashion-v2')||'{}')}catch{saved={}}
 function save(){try{localStorage.setItem('kda-fashion-v2',JSON.stringify({active,styles:chars.map(a=>a.style)}))}catch{}}
-function setStyle(i,n){const a=chars[i];a.style=n;if(sourceImages[i]){
-  let texture=a.textureCache.get(n);
-  if(!texture){texture=dressTexture(i,n);a.textureCache.set(n,texture)}
-  a.sprite.material.map=texture;a.sprite.material.needsUpdate=true;
-}}
+function setStyle(i,n){
+  if(!Number.isInteger(n)||n<0||n>3)return;
+  const a=chars[i];a.style=n;applyOutfit(a,n);
+}
 if(Array.isArray(saved.styles))saved.styles.slice(0,4).forEach((s,i)=>{if(Number.isInteger(s)&&s>=0&&s<=3)setStyle(i,s)});
 if(Number.isInteger(saved.active)&&saved.active>=0&&saved.active<4)active=saved.active;
 const selectButton=document.querySelector('#switch');
-function updateHUD(){const p=profiles[active];who.textContent=p.icon+' '+p.name;chars.forEach((a,i)=>a.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name)}
+function updateHUD(){const p=profiles[active],a=chars[active];who.textContent=p.icon+' '+p.name;look.textContent=a.appliedStyle===a.style?outfitName(active,a.style):'Cargando atuendo…';document.body.dataset.outfit=a.appliedURL||'';chars.forEach((c,i)=>c.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name)}
 function clearKeys(){keys={}}
 function switchTo(i){dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();const p=chars[i].p.position;camera.position.set(p.x+2.4,3.8,p.z+5.6)}
-selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'><img src="avatars/'+p.asset+'.webp" alt=""><span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
+selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'><img src="'+outfitURL(i,chars[i].style)+'" alt=""><span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 window.selectIdol=switchTo;
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -111,8 +106,8 @@ document.querySelectorAll('[data-key]').forEach(b=>{
 });
 function show(s){clearKeys();dialog.innerHTML=s;dialog.style.display='block'}
 window.closeDialog=()=>{dialog.style.display='none'};
-window.dress=n=>{setStyle(active,n);save();closeDialog()};
-document.querySelector('#wardrobe').onclick=()=>show('<h2>Armario de '+profiles[active].name+'</h2><p>Elige un color y accesorio para su atuendo</p>'+[3,0,1,2].map(n=>'<button onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+'>'+(n===0?profiles[active].theme:styleNames[n])+'</button>').join('')+'<br><button onclick="closeDialog()">Cerrar</button>');
+window.dress=n=>{setStyle(active,n);updateHUD();save();closeDialog()};
+document.querySelector('#wardrobe').onclick=()=>show('<h2>Armario de '+profiles[active].name+'</h2><p>Cuatro atuendos completos. ¡Elige tu favorito!</p><div class="char-picker outfit-picker">'+[3,0,1,2].map(n=>'<button onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+'><img src="'+outfitURL(active,n)+'" alt=""><span>'+outfitName(active,n)+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 document.querySelector('#contest').onclick=()=>{
  const ranked=chars.map((a,i)=>({i,score:a.style===1?98:a.style===0?92:a.style===2?88:85})).sort((a,b)=>b.score-a.score);
  const tops=ranked.filter(a=>a.score===ranked[0].score).map(a=>profiles[a.i].name);
