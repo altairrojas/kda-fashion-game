@@ -117,11 +117,25 @@ function doll(i){
 }
 const spawns=[[-2,0,0],[2,0,0],[-4,0,6],[4,0,6]];
 for(let i=0;i<4;i++){const a=doll(i);a.p.position.set(...spawns[i]);chars.push(a);}
-const fox=new T.Group();scene.add(fox);fox.position.set(3,0,8);
-ball(fox,0xf5a33e,0,.35,0,.36,.29,.48);ball(fox,0xfff1df,0,.30,.22,.27,.22,.30);ball(fox,0xf5a33e,0,.69,.30,.39,.35,.32);
-for(const side of [-1,1]){let ear=mesh(new T.ConeGeometry(.19,.44,24),0xc66b3a,fox,side*.25,1.02,.29);ear.rotation.z=-side*.25;let inner=mesh(new T.ConeGeometry(.11,.29,20),0xffe1df,fox,side*.25,1.02,.39);inner.rotation.z=-side*.25;ball(fox,0x392831,side*.14,.72,.57,.065,.025,.018);ball(fox,0x9c5833,side*.18,.13,.25,.10,.11,.16);}
-ball(fox,0xfff1df,0,.53,.54,.24,.15,.12);ball(fox,0x392831,0,.59,.66,.055,.04,.035);
-let tail=ball(fox,0xf5a33e,.43,.40,-.32,.26,.27,.52);tail.rotation.y=-.65;let tip=ball(fox,0xfff1df,.67,.40,-.60,.22,.23,.25);tip.rotation.y=-.65;
+const fox=new T.Group();scene.add(fox);fox.position.set(-2.95,0,6);
+const foxPlaceholder=new T.Group();fox.add(foxPlaceholder);
+ball(foxPlaceholder,0xf5a33e,0,.35,0,.36,.29,.48);ball(foxPlaceholder,0xfff1df,0,.30,.22,.27,.22,.30);ball(foxPlaceholder,0xf5a33e,0,.69,.30,.39,.35,.32);
+for(const side of [-1,1]){let ear=mesh(new T.ConeGeometry(.19,.44,24),0xc66b3a,foxPlaceholder,side*.25,1.02,.29);ear.rotation.z=-side*.25;let inner=mesh(new T.ConeGeometry(.11,.29,20),0xffe1df,foxPlaceholder,side*.25,1.02,.39);inner.rotation.z=-side*.25;ball(foxPlaceholder,0x392831,side*.14,.72,.57,.065,.025,.018);ball(foxPlaceholder,0x9c5833,side*.18,.13,.25,.10,.11,.16);}
+ball(foxPlaceholder,0xfff1df,0,.53,.54,.24,.15,.12);ball(foxPlaceholder,0x392831,0,.59,.66,.055,.04,.035);
+let tail=ball(foxPlaceholder,0xf5a33e,.43,.40,-.32,.26,.27,.52);tail.rotation.y=-.65;let tip=ball(foxPlaceholder,0xfff1df,.67,.40,-.60,.22,.23,.25);tip.rotation.y=-.65;
+
+
+// Nubi is Ahri's little male fox, now an illustrated anime sprite.
+const nubiShadow=new T.Mesh(new T.CircleGeometry(.37,32),new T.MeshBasicMaterial({color:0x665275,transparent:true,opacity:.20,depthWrite:false}));
+nubiShadow.rotation.x=-Math.PI/2;nubiShadow.position.y=.025;nubiShadow.scale.set(1.35,.75,1);fox.add(nubiShadow);
+const nubiSprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.025,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
+nubiSprite.rotation.order='YXZ';nubiSprite.position.y=.035;nubiSprite.visible=false;fox.add(nubiSprite);
+const nubiImage=new Image();
+nubiImage.onload=()=>{const tex=new T.Texture(nubiImage);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
+ nubiSprite.material.map=tex;nubiSprite.material.needsUpdate=true;const h=1.2;nubiSprite.scale.set(h*nubiImage.width/nubiImage.height,h,1);
+ nubiSprite.visible=true;foxPlaceholder.visible=false;document.body.dataset.nubiReady='true'};
+nubiImage.onerror=()=>{document.body.dataset.nubiReady='error'};
+nubiImage.src='scenery/nubi.webp';
 
 let active=0,keys={},t=0,dancing=0,last=performance.now();
 const who=document.querySelector('#who'),look=document.querySelector('#look'),status=document.querySelector('#status'),dialog=document.querySelector('#dialog');
@@ -162,7 +176,8 @@ updateHUD();camera.position.set(chars[active].p.position.x+2.6,4.8,chars[active]
 Promise.allSettled(ready).then(results=>{document.body.dataset.avatarsReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;t+=dt;
- fox.rotation.y=Math.sin(t*.9)*.15;tail.rotation.y=-.65+Math.sin(t*7)*.12;tip.position.x=.67+Math.sin(t*7)*.035;
+ foxPlaceholder.rotation.y=Math.sin(t*.9)*.15;tail.rotation.y=-.65+Math.sin(t*7)*.12;tip.position.x=.67+Math.sin(t*7)*.035;
+ nubiSprite.position.y=.035+.025*Math.max(0,Math.sin(t*3));nubiSprite.rotation.z=Math.sin(t*2.8)*.027;
  let a=chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  const moving=!!(dx||dz);if(moving){let len=Math.hypot(dx,dz);const x=a.p.position.x+dx/len*4.7*dt,z=a.p.position.z+dz/len*4.7*dt;
  a.p.position.x=T.MathUtils.clamp(x,a.room<0?-12:(a.room?35:-45),a.room<0?12:(a.room?45:-35));
@@ -175,6 +190,7 @@ function loop(now){
  for(const sprite of sceneryFacing)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x,camera.position.z-sprite.position.z);
  const cam=new T.Vector3(p.x+(a.room<0?2.6:2.4),a.room<0?4.8:3.8,p.z+(a.room<0?8.3:5.6));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(p.x,1.35,p.z);
  for(const c of chars)c.sprite.rotation.y=Math.atan2(camera.position.x-c.p.position.x,camera.position.z-c.p.position.z);
+ nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0;
  const nextStatus=a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda';
  if(status.textContent!==nextStatus)status.textContent=nextStatus;
  r.render(scene,camera)
