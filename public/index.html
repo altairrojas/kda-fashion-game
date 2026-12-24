@@ -77,6 +77,65 @@ const profiles=[
  {name:'Ahri',icon:'🦊',asset:'ahri',palette:[0xde799f,0xe6be79,0x92b7e7],theme:'Estrella de nueve colas'},
  {name:"Kai’Sa",icon:'💎',asset:'kaisa',palette:[0x71bad5,0xf3c98a,0xc492d6],theme:'Cristal de pasarela'}];
 const avatarHeight=2.8;
+// Hand-tuned anatomical guides for the sixteen illustrations.
+// Values: torso centre, shoulder half-width, left/right hand, hip, skirt hem (0 if trousers).
+const walkGuides=[
+ [[.50,.14,.28,.73,.40,.72],[.50,.12,.29,.71,.39,.91],[.50,.14,.28,.71,.46,0],[.50,.15,.28,.75,.43,0]],
+ [[.52,.15,.29,.79,.45,0],[.51,.14,.27,.76,.42,.68],[.53,.14,.29,.79,.47,0],[.54,.15,.32,.84,.43,0]],
+ [[.52,.10,.36,.68,.42,.67],[.52,.10,.37,.66,.40,.91],[.52,.10,.36,.68,.48,.57],[.52,.10,.38,.66,.43,0]],
+ [[.49,.14,.27,.72,.40,.73],[.50,.13,.28,.72,.42,0],[.50,.14,.28,.72,.46,0],[.48,.15,.26,.73,.42,0]]
+];
+const smooth=(l,h,v)=>{const q=T.MathUtils.clamp((v-l)/(h-l),0,1);return q*q*(3-2*q)};
+function makeRig(geometry,i,style,aspect){
+ const [center,shoulder,lh,rh,hip,hem]=walkGuides[i][style];
+ const pos=geometry.attributes.position,base=pos.array.slice(),weights=new Float32Array(pos.count*5);
+ // Separate left/right foot and forearm weights; skirt edges get cloth sway instead of leg stretch.
+ for(let n=0;n<pos.count;n++){
+  const u=base[n*3]+.5,v=1-base[n*3+1],j=n*5;
+  const right=smooth(center-.018,center+.018,u),left=1-right;
+  const stride=smooth(hip+.025,.91,v);
+  const leg=hem?stride*(.40+.60*smooth(hem-.10,Math.min(.97,hem+.08),v)):stride;
+  const cloth=hem?1-smooth(.15,.36,Math.abs(u-center)):1;
+  weights[j]=left*leg*cloth;weights[j+1]=right*leg*cloth;
+  const handY=.53,elbow=smooth(.24,handY,v),armY=elbow*(1-smooth(handY+.025,handY+.09,v));
+  const armL=center-shoulder+(lh-(center-shoulder))*elbow;
+  const armR=center+shoulder+(rh-(center+shoulder))*elbow;
+  const radius=Math.max(.065,.10/aspect);
+  const leftArm=1-smooth(radius*.42,radius,Math.abs(u-armL));
+  const rightArm=1-smooth(radius*.42,radius,Math.abs(u-armR));
+  weights[j+2]=armY*leftArm*(1-smooth(center-.09,center-.015,u));
+  weights[j+3]=armY*rightArm*smooth(center+.015,center+.09,u);
+  weights[j+4]=hem?smooth(hip,.82,v)*(1-smooth(hem-.03,Math.min(.98,hem+.12),v))*(1-cloth*.55):0;
+ }
+ return {base,weights,aspect,hem};
+}
+function poseWalk(c,phase,amount,heading){
+ const rig=c.walkRig;if(!rig)return;
+ const pos=c.sprite.geometry.attributes.position,{base,weights,aspect,hem}=rig;
+ if(amount<.001){
+  if(c.wasWalking){pos.array.set(base);pos.needsUpdate=true;c.wasWalking=false;}
+  return;
+ }
+ c.wasWalking=true;
+ const stride=Math.sin(phase),forward=Math.cos(phase),liftL=Math.max(0,stride),liftR=Math.max(0,-stride);
+ const stepX=.024+.010*Math.abs(heading),lateral=heading*.012*forward;
+ const bodyBob=.012*(1-Math.cos(phase*2))*.5;
+ for(let n=0;n<pos.count;n++){
+  const j=n*5,k=n*3;const [l,r,al,ar,cloth]=weights.subarray(j,j+5);
+  // One toe lifts while the other foot stays planted. Arms counter-swing, not merely tilt the whole sprite.
+  const legX=(-liftL*stepX+lateral)*l+(liftR*stepX-lateral)*r;
+  const armX=(.026*stride+.018*heading*forward)*al+(.026*stride-.018*heading*forward)*ar;
+  const armY=-.032*stride*al+.032*stride*ar;
+  const clothX=Math.sin(phase-.6)*.026*cloth;
+  const dy=(.088*liftL-bodyBob)*l+(.088*liftR-bodyBob)*r+armY;
+  pos.array[k]=base[k]+amount*(legX+armX+clothX)/aspect;
+  pos.array[k+1]=base[k+1]+amount*dy;
+  // Subtle 3D fore/aft swing in the plane provides perspective and a natural stepping silhouette.
+  pos.array[k+2]=base[k+2]+amount*(.065*forward*(l-r)+.037*forward*(ar-al));
+ }
+ pos.needsUpdate=true;
+}
+
 const ready=[];
 // Every outfit has its own complete illustrated sprite, not a recolored copy.
 const styleKeys=['tema','gala','pijama','original'];
@@ -86,7 +145,11 @@ function applyOutfit(character,n){
   const item=character.textureCache.get(n);if(!item)return false;
   character.sprite.material.map=item.texture;
   character.sprite.material.needsUpdate=true;
-  character.sprite.scale.set(avatarHeight*item.img.width/item.img.height,avatarHeight,1);
+  const aspect=item.img.width/item.img.height;
+  character.sprite.scale.set(avatarHeight*aspect,avatarHeight,avatarHeight);
+  if(character.walkRig){character.sprite.geometry.attributes.position.array.set(character.walkRig.base);character.sprite.geometry.attributes.position.needsUpdate=true;}
+  character.walkRig=makeRig(character.sprite.geometry,character.index,n,aspect);
+  character.wasWalking=false;
   character.sprite.visible=true;character.placeholder.visible=false;
   character.appliedStyle=n;character.appliedURL=item.url;
   return true;
@@ -96,11 +159,11 @@ function doll(i){
   // Ground contact shadow and a selection ring sit below the character's feet.
   const shadow=new T.Mesh(new T.CircleGeometry(.48,40),new T.MeshBasicMaterial({color:0x665275,transparent:true,opacity:.24,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.085;p.add(shadow);
   const ring=new T.Mesh(new T.RingGeometry(.54,.60,48),new T.MeshBasicMaterial({color:0xc568de,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.10;p.add(ring);
-  const sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.018,depthWrite:false,toneMapped:false,side:T.DoubleSide}));sprite.rotation.order='YXZ';sprite.position.y=.04;sprite.visible=false;p.add(sprite);
+  const sprite=new T.Mesh(new T.PlaneGeometry(1,1,36,64).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.018,depthWrite:false,toneMapped:false,side:T.DoubleSide}));sprite.rotation.order='YXZ';sprite.position.y=.04;sprite.visible=false;p.add(sprite);
   // Accessible, readable fallback while the artwork loads.
   const placeholder=new T.Group();p.add(placeholder);ball(placeholder,designs[i].skin,0,2.15,0,.25,.32,.25);box(placeholder,designs[i].coat,0,1.4,0,.55,.85,.4);
   for(const side of [-1,1]){box(placeholder,0x292331,side*.16,.55,0,.22,1.12,.25);box(placeholder,designs[i].coat,side*.37,1.36,0,.20,.70,.23);}
-  const a={p,sprite,placeholder,shadow,ring,style:3,room:-1,profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
+  const a={p,sprite,placeholder,shadow,ring,index:i,walkRig:null,walkPhase:0,walkAmount:0,wasWalking:false,style:3,room:-1,profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
   for(const style of [3,0,1,2]){
     const img=new Image(),url=outfitURL(i,style);ready.push(new Promise((resolve,reject)=>{
       img.onload=()=>{
@@ -179,12 +242,22 @@ function loop(now){
  foxPlaceholder.rotation.y=Math.sin(t*.9)*.15;tail.rotation.y=-.65+Math.sin(t*7)*.12;tip.position.x=.67+Math.sin(t*7)*.035;
  nubiSprite.position.y=.035+.025*Math.max(0,Math.sin(t*3));nubiSprite.rotation.z=Math.sin(t*2.8)*.027;
  let a=chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
- const moving=!!(dx||dz);if(moving){let len=Math.hypot(dx,dz);const x=a.p.position.x+dx/len*4.7*dt,z=a.p.position.z+dz/len*4.7*dt;
+ const moving=!!(dx||dz);let distance=0;const oldX=a.p.position.x,oldZ=a.p.position.z;
+ if(moving){let len=Math.hypot(dx,dz);const x=oldX+dx/len*4.7*dt,z=oldZ+dz/len*4.7*dt;
  a.p.position.x=T.MathUtils.clamp(x,a.room<0?-12:(a.room?35:-45),a.room<0?12:(a.room?45:-35));
- a.p.position.z=T.MathUtils.clamp(z,a.room<0?-2.8:-5,a.room<0?12:5)}
- for(const c of chars){const selected=c===a;const dance=selected&&dancing>0;const walk=selected&&moving;
- c.sprite.position.y=.04+(dance?Math.abs(Math.sin(t*8))*.24:walk?Math.abs(Math.sin(t*14))*.075:0);
- c.sprite.rotation.z=dance?Math.sin(t*6)*.15:walk?Math.sin(t*14)*.035:Math.sin(t*1.8)*.008}
+ a.p.position.z=T.MathUtils.clamp(z,a.room<0?-2.8:-5,a.room<0?12:5);distance=Math.hypot(a.p.position.x-oldX,a.p.position.z-oldZ);}
+ const heading=dx||dz?(dx*.95-dz*.31)/Math.hypot(dx,dz):0;
+ for(const c of chars){const selected=c===a;const dance=selected&&dancing>0;const walk=selected&&distance>.00001;
+  // Distance, rather than the wall clock, controls the steps. Idle and blocked characters stop.
+  c.walkAmount=T.MathUtils.lerp(c.walkAmount,walk?1:0,Math.min(1,dt*14));
+  if(walk){c.walkPhase=(c.walkPhase+distance/2.7*Math.PI*2)%(Math.PI*2);c.walkHeading=heading;}
+  if(c.walkAmount<.012&&!walk){c.walkAmount=0;c.walkPhase=0;}
+  poseWalk(c,c.walkPhase,c.walkAmount,c.walkHeading||0);
+  c.sprite.position.y=.04+(dance?Math.abs(Math.sin(t*8))*.24:avatarHeight*.012*(1-Math.cos(c.walkPhase*2))*.5*c.walkAmount);
+  c.sprite.rotation.z=dance?Math.sin(t*6)*.15:Math.sin(c.walkPhase)*.019*c.walkAmount+Math.sin(t*1.8)*.004*(1-c.walkAmount);
+ }
+ document.body.dataset.walking=distance>.00001?'true':'false';
+ document.body.dataset.walkPhase=a.walkPhase.toFixed(3);
  dancing=Math.max(0,dancing-dt);let p=a.p.position;
  outside.visible=a.room<0;
  for(const sprite of sceneryFacing)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x,camera.position.z-sprite.position.z);
