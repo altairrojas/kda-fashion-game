@@ -14,6 +14,17 @@ const FRIENDS=[
  {id:'kayn',name:'Kayn',x:1580,y:745,asset:'uar/kayn-avatar.webp',pair:'akali',image:'uar/kayn-akali.webp',place:'Paseo neón'},
  {id:'ezreal',name:'Ezreal',x:1050,y:415,asset:'avatars/ezreal-npc.webp',pair:'kaisa',image:'uar/ezreal-kaisa.webp',place:'Observatorio del cometa'}
 ];
+for(const f of FRIENDS){f.homeX=f.x;f.homeY=f.y}
+const surpriseArt={
+ sett:['uar/world/sett-surprised.webp','uar/world/sett-laugh.webp'],
+ kayn:['uar/world/kayn-dash1.webp','uar/world/kayn-dash2.webp'],
+ ezreal:['uar/world/ezreal-jump.webp','uar/world/ezreal-cheer.webp']
+};
+const surpriseInfo={
+ sett:{duration:2.8,toast:'✦ ¡Sett no se esperaba ese brillo! Vuelve a hablar con él.',start:'✨ ¡Mira la reacción de Sett!'},
+ kayn:{duration:3.3,toast:'😅 Kayn volvió, más tranquilo. Puedes hablarle otra vez.',start:'💨 Kayn: ¡Una vuelta rápida y vuelvo!'},
+ ezreal:{duration:2.8,toast:'🌟 ¡Ezreal celebró como si hubiera ganado un concierto!',start:'😆 ¡Ezreal salta de alegría!'}
+};
 const JOURNEYS={
  sett:{name:'Estrellas del jardín',icon:'✦',color:'#ffd877',reward:'La estrella amiga',points:[[400,805],[685,625],[620,930]]},
  kayn:{name:'Notas neón',icon:'♫',color:'#baffec',reward:'El ritmo compartido',points:[[1450,890],[1730,625],[1790,865]]},
@@ -29,13 +40,15 @@ function readSave(){
   if(journeys[f.id].done)journeys[f.id].active=false;
  }
  const number=(v,fallback,max)=>Number.isFinite(v)?clamp(v,80,max-80):fallback;
- return {idol:Object.hasOwn(IDOLS,d.idol)?d.idol:'ahri',x:number(d.x,1050,WIDTH),y:number(d.y,1070,HEIGHT),encounters,journeys};
+ const moments={};for(const f of FRIENDS){const v=d.moments?.[f.id];if(v==='done'||v==='seen')moments[f.id]=v}
+ return {idol:Object.hasOwn(IDOLS,d.idol)?d.idol:'ahri',x:number(d.x,1050,WIDTH),y:number(d.y,1070,HEIGHT),encounters,journeys,moments};
 }
 const saved=readSave();
 let idol=saved.idol,player={x:saved.x,y:saved.y,dir:1},cam={x:player.x,y:player.y},target=null,walkPhase=0,elapsed=0,last=performance.now(),lastSave=0,pose='idle',waveUntil=0,blinkAt=3;
 // Reloading a save beside a character is not a new approach. The player
 // can continue walking or use Hablar; entering the area again triggers anew.
 const savedNearby=FRIENDS.find(f=>f.pair===idol&&distance(player,f)<108);
+let activeBeat=null;
 let near=null,lastApproach=savedNearby?savedNearby.id+':'+idol:'',opened=null,dialogNode='',toastUntil=0,viewW=1,viewH=1,scale=1,zoom=1,worldReady=false,frameCount=0;
 const keys=new Set(),images=new Map();
 function image(path){
@@ -47,7 +60,7 @@ function pathFor(id){return 'avatars/'+IDOLS[id].asset+'.webp'}
 for(const id of Object.keys(IDOLS)){image(pathFor(id));image('animations/'+IDOLS[id].asset+'.webp')}
 for(const f of FRIENDS){image(f.asset);image(f.image)}
 const blushPath='uar/world/kayn-blush.webp',hugPath='uar/world/ezreal-kaisa-hug.webp';
-image(blushPath);image(hugPath);
+image(blushPath);image(hugPath);for(const paths of Object.values(surpriseArt))for(const path of paths)image(path);
 const scenery=[
  {asset:'star-garden',x:535,y:620,h:360},{asset:'studio',x:1580,y:625,h:355},{asset:'valley-shrine',x:1050,y:305,h:300},
  {asset:'fountain',x:1050,y:910,h:190},
@@ -64,7 +77,7 @@ const signs=[
  {x:1050,y:1155,label:'Plaza de las flores'}
 ];
 function save(){
- try{localStorage.setItem(GET_KEY,JSON.stringify({idol,x:player.x,y:player.y,encounters:saved.encounters,quests:saved.journeys}))}catch{}
+ try{localStorage.setItem(GET_KEY,JSON.stringify({idol,x:player.x,y:player.y,encounters:saved.encounters,quests:saved.journeys,moments:saved.moments}))}catch{}
 }
 function areaAt(x,y){
  if(y<600&&x>750&&x<1350)return 'Observatorio del cometa';
@@ -75,17 +88,17 @@ function areaAt(x,y){
 function toast(text){$('world-toast').textContent=text;$('world-toast').hidden=false;toastUntil=elapsed+3}
 function updateHUD(){
  const profile=IDOLS[idol];$('player-name').textContent=profile.icon+' '+profile.name;
- $('world-count').textContent=Object.keys(saved.encounters).length+'/3 encuentros';
+ $('world-count').textContent=Object.keys(saved.encounters).length+'/3 encuentros · '+Object.keys(saved.moments).length+'/3 momentos';
  const area=areaAt(player.x,player.y);if($('area-label').textContent!==area)$('area-label').textContent=area;
  const friendId=profile.friend,v=saved.journeys[friendId],j=JOURNEYS[friendId];$('quest-hud').hidden=!v.active&&!v.done;
  if(v.active){$('quest-hud').textContent=(v.found.length===3?'↩ Vuelve a ':'✨ '+j.name+' · ')+(v.found.length===3?FRIENDS.find(f=>f.id===friendId).name:v.found.length+'/3')}
  else if(v.done)$('quest-hud').textContent='🎁 '+j.reward;
- $('interact').disabled=!near;$('interact').textContent=near?'💬 Hablar con '+near.name:'💬 Acércate';
+ $('interact').disabled=!near||Boolean(activeBeat);$('interact').textContent=activeBeat?'🎬 ¡Mira la reacción!':near?'💬 Hablar con '+near.name:'💬 Acércate';
  $('world-help').textContent=near?'¡Estás cerca!':'Flechas o toca el camino.';
 }
 function clearMove(){keys.clear();target=null;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed')}
 function setIdol(id){
- if(!IDOLS[id])return;idol=id;clearMove();waveUntil=0;lastApproach='';$('idol-dialog').hidden=true;save();updateHUD();toast('Exploras con '+IDOLS[id].name);
+ if(!IDOLS[id])return;cancelSurprise();idol=id;clearMove();waveUntil=0;lastApproach='';$('idol-dialog').hidden=true;save();updateHUD();toast('Exploras con '+IDOLS[id].name);
 }
 function openIdols(){
  clearMove();$('idol-dialog').hidden=false;
@@ -98,9 +111,26 @@ function closeEncounter(){
  $('encounter-dialog').hidden=true;opened=null;dialogNode='';clearMove();save();updateHUD();
 }
 $('close-encounter').onclick=closeEncounter;
+function cancelSurprise(){
+ if(activeBeat){activeBeat.friend.x=activeBeat.friend.homeX;activeBeat.friend.y=activeBeat.friend.homeY;activeBeat=null}
+}
+function startSurprise(f){
+ if(!f||f.pair!==idol||activeBeat)return;
+ const info=surpriseInfo[f.id];closeEncounter();activeBeat={friend:f,at:elapsed,duration:info.duration};lastApproach=f.id+':'+idol;toast(info.start);
+}
+function updateSurprise(){
+ if(!activeBeat)return;
+ const b=activeBeat,f=b.friend,p=clamp((elapsed-b.at)/b.duration,0,1);
+ if(f.id==='kayn'){f.x=f.homeX+Math.sin(p*Math.PI)*136;f.y=f.homeY+Math.sin(p*Math.PI)*28}
+ if(p>=1){
+  f.x=f.homeX;f.y=f.homeY;saved.moments[f.id]='done';activeBeat=null;lastApproach=f.id+':'+idol;save();toast(surpriseInfo[f.id].toast);updateHUD()
+ }
+}
 const STORIES={
  sett:{
-  intro:{title:'Una pregunta inesperada',speaker:'Sett',line:'¿Eres una zorrita? 🦊',choices:[['¡Sí! Soy Ahri y tengo nueve colas.','tails'],['Jajaja, ¿tú qué crees?','joke'],['Soy una idol y también un espíritu zorro.','tails']]},
+  intro:{title:'Una pregunta inesperada',speaker:'Sett',line:'¿Eres una zorrita? 🦊',choices:[['¡Sí! Soy Ahri y tengo nueve colas.','tails'],['Jajaja, ¿tú qué crees?','joke'],['Soy una idol y también un espíritu zorro.','tails'],['✨ ¡Muéstrale tus nueve colas!','wow']]},
+  wow:{title:'¡¿NUEVE COLAS?!',speaker:'Sett',line:'Ahri hace brillar sus nueve colas. Sett abre los ojos como platos: «¡Espera, espera! ¡¿NUEVE?! ¡Yo apenas puedo con mis orejas!»',image:surpriseArt.sett[0],portrait:true,choices:[['🎬 Ver la reacción en el jardín','surprise'],['🌷 Pasear tranquilamente','friends']]},
+  aftermath:{title:'Una carcajada entre estrellas',speaker:'Sett',line:'¡No me esperaba eso! Se ríe y se sacude los pétalos del pelo. «¿Me enseñas el jardín? Prometo no contar las colas otra vez.»',image:surpriseArt.sett[1],portrait:true,momentSeen:true,choices:[['🌷 Pasear como amigos','friends'],['✦ Buscar las tres estrellas','quest'],['💗 Imaginar un baile especial','dance'],['🔁 Repetir la sorpresa','wow']]},
   tails:{title:'¡Nueve colas!',speaker:'Ahri',line:'¡Exacto! Mis colas brillan cuando me emociono. ¿Me acompañas un rato por el jardín?',choices:[['🌷 Pasear como amigos','friends'],['💗 Proponer un baile especial (UAR)','dance'],['✦ Explorar y buscar tres estrellas','quest']]},
   joke:{title:'Un pequeño misterio',speaker:'Sett',line:'¡Lo sabía! Entre esas orejitas y tus colas luminosas, parecía que había una estrella disfrazada. ¿Qué hacemos?',choices:[['🌷 Pasear como amigos','friends'],['💗 Preguntarle si quiere bailar','dance'],['✦ Buscar las estrellas escondidas','quest']]},
   dance:{title:'Una invitación',speaker:'Sett',line:'Si a los dos nos apetece, podemos practicar un baile romántico en este universo imaginario. Y si no, ¡seguimos siendo amigos!',choices:[['Ambos quieren bailar','romance'],['Prefieren ser amigos','friends']]},
@@ -110,7 +140,9 @@ const STORIES={
   reward:{title:'¡La estrella amiga!',speaker:'Sett',line:'¡Encontraste las tres! Guardemos ese brillo como un recuerdo del jardín. ¡Gran exploradora!',reward:true}
  },
  kayn:{
-  intro:{title:'¡Kayn se pone rojo!',speaker:'Kayn',line:'Se sonroja enterito, desvía la mirada y evita el contacto visual. «A-Akali… ¡Hola! Qué… casualidad.» 😳',image:blushPath,portrait:true,choices:[['😄 Hola, Kayn. No tienes que ponerte nervioso.','calm'],['🎧 ¿Ensayamos un ritmo juntos?','music'],['🌷 ¿Te gustaría hablar un ratito?','talk']]},
+  intro:{title:'¡Kayn se pone rojo!',speaker:'Kayn',line:'Se sonroja enterito, desvía la mirada y evita el contacto visual. «A-Akali… ¡Hola! Qué… casualidad.» 😳',image:blushPath,portrait:true,choices:[['😄 Hola, Kayn. No tienes que ponerte nervioso.','calm'],['🎧 ¿Ensayamos un ritmo juntos?','music'],['🌷 ¿Te gustaría hablar un ratito?','talk'],['😆 ¿Por qué estás tan rojo?','panic']]},
+  panic:{title:'Kayn.exe dejó de funcionar',speaker:'Kayn',line:'«¡N-NO ESTOY ROJO! ¡Estoy practicando… atletismo!», dice, ahogando una risa. Akali le deja espacio para que respire. «¡Doy una vuelta y vuelvo!»',image:blushPath,portrait:true,choices:[['🎬 Dale un momento a Kayn','surprise'],['😌 Hablar con calma','calm']]},
+  aftermath:{title:'¡El atleta ha regresado!',speaker:'Kayn',line:'«Listo. Tres segundos de entrenamiento», dice Kayn, intentando parecer serio. Akali se ríe con él. Él respira hondo y sonríe: «¿Un ritmo? ¡Eso sí se me da bien!»',image:blushPath,portrait:true,momentSeen:true,choices:[['🎧 Inventar un ritmo','music'],['🌟 Quedarse como amigos','friends'],['♫ Buscar notas mágicas','quest'],['🔁 Repetir el momento de comedia','panic']]},
   calm:{title:'Akali lo tranquiliza',speaker:'Akali',line:'Relájate. No tienes que mirar a nadie si no quieres. Podemos hablar cuando te sientas cómodo. ¿Qué te apetece hacer?',image:blushPath,portrait:true,choices:[['🌟 Pasar el rato como amigos','friends'],['🎧 Inventar un ritmo','music'],['♫ Buscar notas mágicas','quest']]},
   talk:{title:'Una conversación sincera',speaker:'Kayn',line:'¡Gracias! Me dio un poco de vergüenza porque me gusta pasar tiempo contigo. Podemos ser amigos o imaginar una salida especial en el UAR.',choices:[['🤝 Prefieren ser amigos','friends'],['💗 Proponer un baile, si ambos quieren','dance'],['♫ Buscar notas neón','quest']]},
   music:{title:'El reto del ritmo',speaker:'Akali',line:'¡Trato hecho! Yo invento un compás y tú el siguiente. Sin presiones: lo importante es divertirnos.',choices:[['🎤 Preparar un dúo amistoso','friends'],['💗 Preguntar si quiere bailar','dance'],['♫ Buscar notas para el ensayo','quest']]},
@@ -121,7 +153,9 @@ const STORIES={
   reward:{title:'¡El ritmo compartido!',speaker:'Akali',line:'¡Las tres notas volvieron! Kayn y Akali celebran el hallazgo con un saludo de manos y un ritmo original.',reward:true}
  },
  ezreal:{
-  intro:{title:'¡Una bienvenida emocionante!',speaker:'Ezreal',line:'¡Kai’Saaaaaaa! 😆 ¡Qué alegría verte! Corre hacia ella y abre los brazos para saludarla con un abrazo.',choices:[['🤗 Kai’Sa acepta el abrazo','hug'],['✋ Kai’Sa prefiere chocar los cinco','highfive'],['🔭 ¡Vamos a ver el cometa!','comet']]},
+  intro:{title:'¡Una bienvenida emocionante!',speaker:'Ezreal',line:'¡Kai’Saaaaaaa! 😆 ¡Qué alegría verte! Corre hacia ella y abre los brazos para saludarla con un abrazo.',choices:[['🤗 Kai’Sa acepta el abrazo','hug'],['✋ Kai’Sa prefiere chocar los cinco','highfive'],['🔭 ¡Vamos a ver el cometa!','comet'],['😆 ¡Celebremos el reencuentro!','cheer']]},
+  cheer:{title:'¡EZREAL MODO FIESTA!',speaker:'Ezreal',line:'«¡Tenemos una aventura, un cometa y a Kai’Sa! ¡ESTE ES EL MEJOR DÍA!» Se entusiasma tanto que empieza a celebrar antes de que alguien le dé el premio.',image:surpriseArt.ezreal[0],portrait:true,choices:[['🎬 Ver su celebración','surprise'],['🤗 Saludar con un abrazo amistoso','hug'],['🔭 Buscar el cometa','comet']]},
+  aftermath:{title:'Ahora sí, ¡a explorar!',speaker:'Kai’Sa',line:'«Respira, Ezreal. Todavía nos falta encontrar el cometa.» Los dos se ríen. Ezreal saluda como si estuviera en un concierto y promete apuntar al cielo, no al suelo.',image:surpriseArt.ezreal[1],portrait:true,momentSeen:true,choices:[['🤗 Un abrazo amistoso','hug'],['🔭 Buscar juntos el cometa','comet'],['🌟 Seguir como amigos','friends'],['🔁 Repetir la celebración','cheer']]},
   hug:{title:'¡Un abrazo de amigos!',speaker:'Kai’Sa',line:'¡Ezreal! Kai’Sa sonríe y abre los brazos también. Los dos comparten un abrazo alegre y amistoso. ¡Qué bonito volver a verse!',image:hugPath,outcome:'abrazo',choices:[['🌟 Seguir charlando como amigos','friends'],['🔭 Buscar juntos el cometa','comet'],['💗 Imaginar una salida especial (UAR)','ask']]},
   highfive:{title:'¡Cinco!',speaker:'Kai’Sa',line:'¡Me alegra verte! Choca los cinco con Ezreal y los dos se ríen. ¿Exploramos?',choices:[['🌟 Charlar como amigos','friends'],['🔭 Buscar el cometa','comet'],['💗 Proponer una salida especial','ask']]},
   comet:{title:'Una aventura brillante',speaker:'Ezreal',line:'¡Mira ese cristal! Por aquí cayeron tres fragmentos de luz del cometa. ¡Podemos recogerlos caminando!',choices:[['✧ Buscar los tres fragmentos','quest'],['🌟 Disfrutar la vista como amigos','friends']]},
@@ -133,6 +167,7 @@ const STORIES={
  }
 };
 function setEncounterOutcome(node){
+ if(node.momentSeen){saved.moments[opened.id]='seen';save()}
  if(node.outcome){saved.encounters[opened.id]=node.outcome;save()}
  if(node.quest){const v=saved.journeys[opened.id];if(!v.done){v.active=true;toast('Nueva aventura: '+JOURNEYS[opened.id].name)}save()}
  if(node.reward){const v=saved.journeys[opened.id];v.done=true;v.active=false;save();toast('¡Recuerdo conseguido! '+JOURNEYS[opened.id].reward)}
@@ -145,12 +180,12 @@ function renderDialogue(nodeId){
  const im=$('encounter-image'),path=n.image||opened.image;im.src=path;im.alt=n.title;im.classList.toggle('sprite-mode',Boolean(n.portrait));
  const choices=$('encounter-choices');choices.replaceChildren();
  for(const [title,next] of n.choices||[['✨ Volver a explorar','close']]){
-  const b=document.createElement('button');b.textContent=title;b.dataset.next=next;b.onclick=()=>next==='close'?closeEncounter():renderDialogue(next);choices.append(b);
+  const b=document.createElement('button');b.textContent=title;b.dataset.next=next;b.onclick=()=>next==='close'?closeEncounter():next==='surprise'?startSurprise(opened):renderDialogue(next);choices.append(b);
  }
- if(n.outcome||n.reward)setEncounterOutcome(n);
+ if(n.outcome||n.reward||n.momentSeen)setEncounterOutcome(n);
 }
 function openEncounter(f){
- if(!f||modalOpen())return;clearMove();opened=f;$('encounter-dialog').hidden=false;
+ if(!f||modalOpen()||activeBeat)return;clearMove();opened=f;$('encounter-dialog').hidden=false;
  if(f.pair!==idol){
   $('encounter-title').textContent='Un saludo';$('encounter-speaker').textContent=f.name;$('encounter-line').textContent='¡Hola, '+IDOLS[idol].name+'! Qué bonito está este lugar. ¡Nos vemos en el ensayo!';
   const im=$('encounter-image');im.src=f.asset;im.alt=f.name;im.classList.add('sprite-mode');
@@ -162,7 +197,7 @@ function openEncounter(f){
   const im=$('encounter-image');im.src=f.image;im.alt=f.name;im.classList.remove('sprite-mode');
   const b=document.createElement('button');b.textContent='✨ Seguir explorando';b.dataset.next='close';b.onclick=closeEncounter;$('encounter-choices').replaceChildren(b);dialogNode='progress';return;
  }
- renderDialogue(quest.active&&quest.found.length===3?'reward':'intro');
+ renderDialogue(quest.active&&quest.found.length===3?'reward':saved.moments[f.id]==='done'?'aftermath':'intro');
 }
 $('interact').onclick=()=>openEncounter(near);
 $('wave').onclick=()=>{if(!modalOpen()){waveUntil=elapsed+1.2;toast('👋 '+IDOLS[idol].name+' saluda')}};
@@ -245,8 +280,17 @@ function drawAvatar(x,y){
 }
 function drawFriend(f){
  const active=f.id==='kayn'&&idol==='akali'&&distance(player,f)<160;
- const im=active&&loaded(image(blushPath))?image(blushPath):image(f.asset);
- shadow(f.x,f.y+2,25,9);drawImageBottom(im,f.x,f.y,154,1);
+ const beat=activeBeat?.friend===f?activeBeat:null,p=beat?clamp((elapsed-beat.at)/beat.duration,0,1):0;
+ let im=active&&loaded(image(blushPath))?image(blushPath):image(f.asset),jump=0,dir=1;
+ if(beat){
+  const frames=surpriseArt[f.id],idx=f.id==='kayn'?Math.floor(elapsed*7)%2:p<.45?0:1,c=image(frames[idx]);
+  if(loaded(c))im=c;
+  if(f.id==='kayn')dir=p<.5?1:-1;
+  else if(f.id==='ezreal')jump=Math.abs(Math.sin(p*Math.PI*3))*32;
+  else jump=Math.sin(p*Math.PI)*10;
+ }
+ shadow(f.x,f.y+2,25,9);drawImageBottom(im,f.x,f.y-jump,154,dir);
+ if(beat){ctx.save();ctx.globalAlpha=Math.sin(Math.PI*p)*.92;for(let i=0;i<7;i++){const ang=i*Math.PI*2/7+p*1.4,rad=43+16*Math.sin(p*Math.PI);ctx.fillStyle=i%2?'#ffdc8e':'#ffeafa';ctx.font='bold '+(17+i%3*3)+'px system-ui';ctx.textAlign='center';ctx.fillText(f.id==='kayn'?(i%2?'💨':'✦'):i%2?'✦':'✨',f.x+Math.cos(ang)*rad,f.y-125-jump+Math.sin(ang)*rad*.73)}ctx.restore()}
  ctx.fillStyle='#fff2e5';ctx.strokeStyle='#cdaecb';ctx.lineWidth=2;roundedRect(ctx,f.x-38,f.y-185,76,22,10);ctx.fill();ctx.stroke();ctx.fillStyle='#634776';ctx.font='bold 13px system-ui';ctx.textAlign='center';
  ctx.fillText(f.name,f.x,f.y-170);
  if(distance(player,f)<180){ctx.fillStyle='#fff7d9';ctx.beginPath();ctx.arc(f.x+42,f.y-150,17,0,6.28);ctx.fill();ctx.fillStyle='#976cb3';ctx.font='bold 18px system-ui';ctx.fillText(active?'😳':'…',f.x+42,f.y-145)}
@@ -304,17 +348,18 @@ function loop(now){
  const maxX=Math.max(WIDTH-viewW/zoom/2,WIDTH/2),minX=Math.min(viewW/zoom/2,WIDTH/2),maxY=Math.max(HEIGHT-viewH/zoom/2,HEIGHT/2),minY=Math.min(viewH/zoom/2,HEIGHT/2);
  const follow=1-Math.pow(.008,dt);cam.x+=(clamp(player.x,minX,maxX)-cam.x)*follow;cam.y+=(clamp(player.y,minY,maxY)-cam.y)*follow;
  near=FRIENDS.reduce((best,f)=>distance(player,f)<150&&(!best||distance(player,f)<distance(player,best))?f:best,null);
+ updateSurprise();
  const approach=near&&distance(player,near)<108?near.id+':'+idol:'';
  if(!approach)lastApproach='';
  // Open after a directional touch has been released, not underneath the
  // player's still-pressed finger (which could accidentally dismiss the dialog).
- if(approach&&approach!==lastApproach&&near.pair===idol&&!modalOpen()&&worldReady&&keys.size===0&&!target&&moved<.1){
+ if(approach&&approach!==lastApproach&&near.pair===idol&&!modalOpen()&&!activeBeat&&worldReady&&keys.size===0&&!target&&moved<.1){
   lastApproach=approach;const journey=saved.journeys[near.id];if(!journey.active||journey.found.length===3)openEncounter(near)
  }
  checkQuest();
  if(elapsed>lastSave+7){lastSave=elapsed;save()}
  if(elapsed>toastUntil)$('world-toast').hidden=true;
- if(frameCount%4===0){updateHUD();body.dataset.uarIdol=idol;body.dataset.uarArea=areaAt(player.x,player.y);body.dataset.uarX=player.x.toFixed(1);body.dataset.uarY=player.y.toFixed(1);body.dataset.uarPose=pose;body.dataset.uarNear=near?.id||'';body.dataset.uarEncounter=opened?.id||'';body.dataset.uarDialog=dialogNode;body.dataset.uarQuestFound=String(saved.journeys[IDOLS[idol].friend].found.length)}
+ if(frameCount%4===0){updateHUD();body.dataset.uarIdol=idol;body.dataset.uarArea=areaAt(player.x,player.y);body.dataset.uarX=player.x.toFixed(1);body.dataset.uarY=player.y.toFixed(1);body.dataset.uarPose=pose;body.dataset.uarNear=near?.id||'';body.dataset.uarEncounter=opened?.id||'';body.dataset.uarDialog=dialogNode;body.dataset.uarQuestFound=String(saved.journeys[IDOLS[idol].friend].found.length);body.dataset.uarMoments=String(Object.keys(saved.moments).length);body.dataset.uarBeat=activeBeat?.friend.id||'';body.dataset.uarBeatX=activeBeat?activeBeat.friend.x.toFixed(1):''}
  draw();
 }
 updateHUD();requestAnimationFrame(loop);
