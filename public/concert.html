@@ -45,7 +45,7 @@ const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),a=>a.toStr
 function clockNow(){return room?Date.now()+serverOffset:Date.now()}
 function elapsed(){return round?clockNow()-round.start:-Infinity}
 function running(){return !!round&&elapsed()<DURATION}
-function newRound(r){if(!r||r.id===round?.id)return;round=r;theme=r.theme;score=0;hitNotes=new Set();lastNote=-1;finalized=false;$('performance').textContent='¡Prepárate!';$('theme-neon').setAttribute('aria-pressed',String(theme==='neon'));$('theme-rose').setAttribute('aria-pressed',String(theme==='rose'))}
+function newRound(r){if(!r||r.id===round?.id)return;round=r;theme=r.theme;score=0;hitNotes=new Set();lastNote=-1;finalized=false;$('performance').textContent='¡Prepárate!';requestAnimationFrame(()=>$('stage').scrollIntoView({block:'start',behavior:'smooth'}));$('theme-neon').setAttribute('aria-pressed',String(theme==='neon'));$('theme-rose').setAttribute('aria-pressed',String(theme==='rose'))}
 function localLook(){return {idol,style,score,cheer,round:round?.id||''}}
 function audioTick(i){
  if(!soundOn||!sound||sound.state!=='running')return;
@@ -118,14 +118,14 @@ function useResponse(data){
  roomState=data;partner=data.partner||null;if(data.round)newRound(data.round);updateRoomUI();
 }
 function closeLocal(msg){room=null;partner=null;roomState=null;inviteURL='';lastError='';clearInterval(pollTimer);pollTimer=0;incoming=null;round=null;score=0;hitNotes.clear();history.replaceState(null,'','#concert');$('room-status').textContent=msg;$('beat').disabled=true;$('beat').textContent='🎵 Espera la luz';$('rhythm-count').textContent='0 / 16';$('my-score').textContent='Tú · 0';$('stage-label').textContent='✦ Ensayo';$('progress').style.width='0%';updateRoomUI()}
-async function sync(){if(!room||polling||document.hidden)return;polling=true;try{useResponse(await request('poll'))}catch(err){if(err.status===410||err.status===403||err.status===409){closeLocal(err.message)}else{lastError='Reconectando… '+err.message;updateRoomUI()}}finally{polling=false}}
+async function sync(){if(!room||polling||document.hidden)return;const current=room;polling=true;try{const response=await request('poll');if(room===current)useResponse(response)}catch(err){if(room===current){if(err.status===410||err.status===403||err.status===409){closeLocal(err.message)}else{lastError='Reconectando… '+err.message;updateRoomUI()}}}finally{polling=false}}
 function syncSoon(){/* scheduled polling sends the latest choices and score without flooding the server */}
 function beginPolling(){clearInterval(pollTimer);pollTimer=setInterval(sync,2200);sync()}
 $('create').onclick=async()=>{if(room||running())return;$('create').disabled=true;try{const data=await request('create');room={id:data.id,token:data.host,role:'host'};inviteURL=location.origin+location.pathname+'#room='+data.id+'&invite='+data.invite;$('invite').value=inviteURL;useResponse(data);beginPolling()}catch(e){$('room-status').textContent=e.message}finally{$('create').disabled=false;updateRoomUI()}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(inviteURL);$('room-status').textContent='¡Enlace copiado! Compártelo solo con tu amigo.'}catch{$('invite').focus();$('invite').select();$('room-status').textContent='Copia el enlace seleccionado.'}};
 let incoming=null;const fragment=new URLSearchParams(location.hash.slice(1));if(/^[a-f0-9]{48}$/.test(fragment.get('room')||'')&&/^[a-f0-9]{48}$/.test(fragment.get('invite')||''))incoming={id:fragment.get('room'),token:fragment.get('invite')};
 $('join').onclick=async()=>{if(!incoming||room)return;$('join').disabled=true;let member;try{member=sessionStorage.getItem('kda-concert-member:'+incoming.id)||token();sessionStorage.setItem('kda-concert-member:'+incoming.id,member)}catch{member=token()}room={...incoming,role:'guest',member};try{useResponse(await request('join'));beginPolling()}catch(e){room=null;$('room-status').textContent=e.message;updateRoomUI()}finally{$('join').disabled=false}};
-async function command(action,extra={}){if(!room||polling)return;polling=true;try{useResponse(await request(action,extra))}catch(e){lastError=e.message;updateRoomUI()}finally{polling=false}}
+async function command(action,extra={}){const current=room,until=Date.now()+5000;while(room===current&&polling&&Date.now()<until)await new Promise(r=>setTimeout(r,100));if(!room||room!==current||polling)return;polling=true;try{const response=await request(action,extra);if(room===current)useResponse(response)}catch(e){if(room===current){lastError=e.message;updateRoomUI()}}finally{polling=false}}
 $('approve').onclick=()=>command('approve',{pending:roomState.pending.id});
 $('start-duo').onclick=()=>command('start',{theme});
 $('leave').onclick=async()=>{if(!room)return;$('leave').disabled=true;try{await request('leave')}catch{}finally{$('leave').disabled=false;closeLocal('Saliste de la sala.')}};
