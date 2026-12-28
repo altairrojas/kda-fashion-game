@@ -1,6 +1,7 @@
 {
   "framework": null,
   "buildCommand": "",
-  "installCommand": "",
-  "outputDirectory": "public"
+  "installCommand": "npm ci",
+  "outputDirectory": "public",
+  "regions": ["iad1"]
 }
