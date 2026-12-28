@@ -33,7 +33,10 @@ function readSave(){
 }
 const saved=readSave();
 let idol=saved.idol,player={x:saved.x,y:saved.y,dir:1},cam={x:player.x,y:player.y},target=null,walkPhase=0,elapsed=0,last=performance.now(),lastSave=0,pose='idle',waveUntil=0,blinkAt=3;
-let near=null,lastApproach='',opened=null,dialogNode='',toastUntil=0,viewW=1,viewH=1,scale=1,zoom=1,worldReady=false,frameCount=0;
+// Reloading a save beside a character is not a new approach. The player
+// can continue walking or use Hablar; entering the area again triggers anew.
+const savedNearby=FRIENDS.find(f=>f.pair===idol&&distance(player,f)<108);
+let near=null,lastApproach=savedNearby?savedNearby.id+':'+idol:'',opened=null,dialogNode='',toastUntil=0,viewW=1,viewH=1,scale=1,zoom=1,worldReady=false,frameCount=0;
 const keys=new Set(),images=new Map();
 function image(path){
  if(!images.has(path)){const im=new Image();im.src=path;images.set(path,im)}
