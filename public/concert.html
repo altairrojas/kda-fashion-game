@@ -4,13 +4,23 @@
 @media(min-width:720px){#concert{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}.stage-column{min-width:0}.control-column{min-width:0}.picker img{height:100px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* UAR: illustrated, branching short stories. Scoped so the shared concert is unchanged. */
+#uar .character-roster{margin:13px 0 0;border:1px solid #a78fc34a;background:#271f40;border-radius:14px;padding:11px}
+#uar .character-roster summary{font-weight:750;cursor:pointer;line-height:1.4;padding:5px 2px}
+#uar .character-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+#uar .character-card{min-width:0;text-align:center;padding:8px;border-radius:12px;background:linear-gradient(160deg,#4a3867,#2a2248);border:1px solid #aa91cf55}
+#uar .character-card img{display:block;width:100%;height:155px;object-fit:contain}
+#uar .character-card b,#uar .character-card small{display:block;overflow-wrap:anywhere}#uar .character-card small{color:#dbcde9;font-size:11px}
+#uar .speaker-portrait{float:left;width:65px;height:88px;object-fit:contain;margin:0 12px 5px 0;background:#302548;border-radius:12px;padding:4px}
+#uar .dialogue:after{content:"";display:block;clear:both}
+@media(max-width:410px){#uar .character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#uar .character-card img{height:143px}}
+
 #uar .uar-pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #uar .pair-card{display:flex;flex-direction:column;background:#36294e;border:1px solid #8b71b844;border-radius:16px;padding:0;overflow:hidden;text-align:left;min-width:0}
-#uar .pair-card .pair-picture{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#201934}
+#uar .pair-card .pair-picture{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#201934}
 #uar .pair-card span{display:block;padding:11px 12px 2px;font-size:16px}#uar .pair-card small{padding:0 12px 12px;color:#e6cff5;line-height:1.4;font-weight:400}
 #uar .pair-card[aria-pressed=true]{outline:2px solid #f1b2df}
 #uar .story-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-#uar .scene{padding:0;min-height:0;aspect-ratio:4/3}
+#uar .scene{padding:0;min-height:0;aspect-ratio:16/9}
 #uar .scene-event{display:block;width:100%;height:100%;object-fit:cover}
 #uar .scene-caption{position:absolute;bottom:0;left:0;right:0;text-align:left;padding:22px 13px 10px;background:linear-gradient(transparent,#100e20d9);color:#fff;font-weight:800;font-size:14px}
 #uar .dialogue{line-height:1.55;min-height:82px}
@@ -21,8 +31,8 @@
 #uar .story-progress .pill{font-size:11px}
 #uar .album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #uar .album-card{background:#36294e;border-radius:12px;overflow:hidden;text-align:center;font-size:13px;padding-bottom:9px}
-#uar .album-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;margin-bottom:7px}
-#uar .album-card .locked{width:100%;aspect-ratio:4/3;display:grid;place-items:center;font-size:25px;background:linear-gradient(160deg,#261c40,#544071)}
+#uar .album-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:7px}
+#uar .album-card .locked{width:100%;aspect-ratio:16/9;display:grid;place-items:center;font-size:25px;background:linear-gradient(160deg,#261c40,#544071)}
 #uar .album-card b,#uar .album-card small{display:block;padding:0 8px}
 @media(max-width:600px){#uar .uar-pairs{grid-template-columns:1fr}#uar .pair-card{display:grid;grid-template-columns:44% 1fr;grid-template-rows:1fr 1fr}#uar .pair-card .pair-picture{grid-row:1/3;aspect-ratio:4/3;height:100%}#uar .pair-card span{font-size:15px;align-self:end}#uar .pair-card small{padding-bottom:10px}#uar .album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -34,7 +44,9 @@
 <button class="pair-card" id="uar-start" data-pair="ahri" aria-pressed="false"><img class="pair-picture" src="uar/ahri-sett.webp" alt="Ahri y Sett en un jardín de estrellas"><span>🦊 Ahri y Sett</span><small>Un baile bajo las estrellas<br><b data-pair-progress="ahri">0/3 finales</b></small></button>
 <button class="pair-card" data-pair="kayn" aria-pressed="false"><img class="pair-picture" src="uar/kayn-akali.webp" alt="Kayn y Akali en la azotea neón"><span>⚡ Kayn y Akali</span><small>Reto en la azotea<br><b data-pair-progress="kayn">0/3 finales</b></small></button>
 <button class="pair-card" data-pair="ezreal" aria-pressed="false"><img class="pair-picture" src="uar/ezreal-kaisa.webp" alt="Ezreal y Kai’Sa en el observatorio"><span>💎 Ezreal y Kai’Sa</span><small>El secreto del cometa<br><b data-pair-progress="ezreal">0/3 finales</b></small></button>
-</div></div>
+</div>
+<details class="character-roster" id="uar-roster"><summary>🎨 Personajes del UAR · 6 diseños</summary><p class="muted">Los atuendos musicales de cada personaje, como aparecen en las historias.</p><div class="character-grid" id="uar-character-grid"></div></details>
+</div>
 <div class="panel" id="uar-story" hidden>
 <div class="story-top"><div id="uar-step" class="eyebrow"></div><button id="uar-back" class="secondary" aria-label="Volver a elegir pareja">← Parejas</button></div>
 <div class="story-progress"><span class="pill" id="uar-path">✨ Nueva aventura</span><span class="pill" id="uar-potion" hidden>🧪 Poción mágica</span></div>
@@ -102,6 +114,19 @@ const uarPairs={
   'e-discovery':{title:'Final UAR · El mapa del cometa',speaker:'Kai’Sa',line:'Nuestro dibujo ya está en el mural de la banda. Todos quieren visitar el observatorio. ¡Misión cumplida!',final:'e-discovery',choices:[['Volver a elegir','e-start']]}
  },endings:[['e-romance','💗 Dos deseos y un cometa'],['e-friends','🌟 Exploradores amigos'],['e-discovery','🎁 El mapa del cometa']]}
 };
+const uarCharacters=[
+ {name:'Ahri',group:'K/DA',image:'avatars/ahri.webp'},
+ {name:'Sett',group:'HEARTSTEEL',image:'avatars/sett-rival.webp'},
+ {name:'Kayn',group:'HEARTSTEEL',image:'uar/kayn-avatar.webp'},
+ {name:'Akali',group:'K/DA',image:'avatars/akali.webp'},
+ {name:'Ezreal',group:'HEARTSTEEL',image:'avatars/ezreal-npc.webp'},
+ {name:'Kai’Sa',group:'K/DA',image:'avatars/kaisa.webp'}
+];
+for(const character of uarCharacters){
+ const card=document.createElement('div');card.className='character-card';
+ const img=new Image();img.src=character.image;img.alt=character.name+' · '+character.group;img.loading='lazy';
+ const name=document.createElement('b');name.textContent=character.name;const group=document.createElement('small');group.textContent=character.group;card.append(img,name,group);$('uar-character-grid').append(card);
+}
 let uarPair='ahri',uarNode='',uarHistory=[],uarPotion='';
 const allEndings=Object.values(uarPairs).flatMap(p=>p.endings.map(e=>e[0]));
 let uarEndings=[];try{const arr=JSON.parse(localStorage.getItem('kda-uar-endings')||'[]');if(Array.isArray(arr))uarEndings=[...new Set(arr.filter(e=>allEndings.includes(e)))]}catch{}
@@ -132,7 +157,9 @@ function renderUarNode(k,{scroll=true}={}){
  $('uar-place').textContent=node.place||pair.place;
  const img=$('uar-image'),path=node.image||pair.image;if(img.getAttribute('src')!==path)img.src=path;img.alt=node.imageAlt||pair.alt;
  const speaker=document.createElement('b');speaker.textContent=node.speaker+':';
- $('uar-dialogue').replaceChildren(speaker,document.createElement('br'),document.createTextNode(node.line));
+ const character=uarCharacters.find(c=>c.name===node.speaker);
+ if(character){const portrait=new Image();portrait.className='speaker-portrait';portrait.src=character.image;portrait.alt=character.name;$('uar-dialogue').replaceChildren(portrait,speaker,document.createElement('br'),document.createTextNode(node.line))}
+ else $('uar-dialogue').replaceChildren(speaker,document.createElement('br'),document.createTextNode(node.line));
  $('uar-choices').replaceChildren();
  for(const [label,next] of node.choices){
   const button=document.createElement('button');button.className='choice primary';button.dataset.next=next;button.textContent=label;
