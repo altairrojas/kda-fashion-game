@@ -208,7 +208,7 @@ function setNubiPose(pose){
  if(!nubiPoses[pose]||pose===nubiPose)return;
  nubiPose=pose;nubiSprite.material.map=nubiPoses[pose];nubiSprite.material.needsUpdate=true;
 }
-function nearNubi(a){return a.room<0&&Math.hypot(a.p.position.x-fox.position.x,a.p.position.z-fox.position.z)<2.5}
+function nearNubi(a){return a.area==='plaza'&&a.room<0&&Math.hypot(a.p.position.x-fox.position.x,a.p.position.z-fox.position.z)<2.5}
 nubiButton.onclick=()=>{
  if(!nearNubi(chars[active])||!nubiPoses.paw||!nubiPoses.idle)return;
  nubiUntil=t+1.65;clearKeys();dancing=0;storyGreet();
@@ -318,7 +318,7 @@ if(Number.isInteger(saved.active)&&saved.active>=0&&saved.active<4)active=saved.
 const selectButton=document.querySelector('#switch');
 function updateHUD(){const p=profiles[active],a=chars[active];who.textContent=p.icon+' '+p.name;look.textContent=a.appliedStyle===a.style?outfitName(active,a.style):'Cargando atuendo…';document.body.dataset.outfit=a.appliedURL||'';chars.forEach((c,i)=>c.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name);document.querySelector('#contest').textContent=challenge?'🏆 '+challenge.name:'🏆 Competir';document.querySelector('#contest').setAttribute('aria-label',challenge?'Competir: '+challenge.name:'Competir');updateStoryHUD();updateAdventureHUD()}
 function clearKeys(){keys={}}
-function switchTo(i){if(rivalControl||battle)return;dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();const p=chars[i].p.position;camera.position.set(p.x+2.6,4.8,p.z+8.3)}
+function switchTo(i){if(rivalControl||battle)return;dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();cameraTo(chars[i])}
 selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'><img src="'+outfitURL(i,chars[i].style)+'" alt=""><span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 window.selectIdol=switchTo;
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true});
@@ -485,11 +485,21 @@ const freeAreas={
  cafe:{name:'Cafetería de ramen',icon:'🍜',center:210,style:null,asset:'ramen-cafe',floor:'#dfbfb0',tile:'#f7e5cf',accent:'#c99883',visit:'Visitar la cafetería',line:'¡Hora del ramen! Esta cafetería es el lugar perfecto para descansar después del ensayo.'},
  valley:{name:'Valle de las luciérnagas',icon:'🌿',center:250,style:null,asset:'valley-shrine',floor:'#98c284',tile:'#b0d594',accent:'#658b57'}
 };
+const wilderness={name:'Praderas libres',icon:'🌾',center:0,style:null};
 const plazaInfo={name:'Plaza de la moda',icon:'🌷',center:0,style:null,asset:'pepino'};
 const connections={plaza:{left:'garden',right:'cafe',up:'valley'},garden:{left:'urban',right:'plaza'},urban:{right:'garden'},cafe:{left:'plaza',right:'gala'},gala:{left:'cafe'},valley:{down:'plaza'}};
-function areaInfo(id){return id==='plaza'?plazaInfo:districts[id]||freeAreas[id]}
+function areaInfo(id){return id==='plaza'?plazaInfo:id==='wild'?wilderness:districts[id]||freeAreas[id]}
 const mapOrder=['urban','garden','plaza','cafe','gala','valley'];
 function areaBounds(id){const c=areaInfo(id).center;return id==='valley'?{minX:c-22,maxX:c+22,minZ:-18,maxZ:20}:id==='plaza'?{minX:-12,maxX:12,minZ:-2.8,maxZ:12}:{minX:c-7.5,maxX:c+7.5,minZ:-4.5,maxZ:7.5}}
+const worldOffsets={plaza:[0,0],garden:[-19.5-170,0],urban:[-34.5-90,0],cafe:[19.5-210,0],gala:[34.5-130,0],valley:[-250,-22.8],wild:[0,0]};
+function offsetFor(a){return a.room>=0?[0,0]:worldOffsets[a.area]||[0,0]}
+function worldPos(a){const o=offsetFor(a),p=a.p.position;return {x:p.x+o[0],z:p.z+o[1]}}
+function cameraTo(a){const p=worldPos(a);camera.position.set(p.x+2.6,a.area==='valley'?6.5:4.8,p.z+(a.area==='valley'?10.5:8.3))}
+function boundsWorld(id){const b=areaBounds(id),o=worldOffsets[id];return {minX:b.minX+o[0],maxX:b.maxX+o[0],minZ:b.minZ+o[1],maxZ:b.maxZ+o[1]}}
+function regionAt(x,z){
+ for(const id of ['plaza','valley','garden','cafe','urban','gala']){const b=boundsWorld(id);if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ)return id}
+ return 'wild';
+}
 const directions={left:'←',right:'→',up:'↑',down:'↓'},directionNames={left:'◀ Izquierda',right:'Derecha ▶',up:'▲ Arriba',down:'▼ Abajo'};
 const mapButton=document.querySelector('#map-button'),pathToast=document.querySelector('#path-toast');
 let oldDiscovery;try{oldDiscovery=JSON.parse(localStorage.getItem('kda-explore-v1')||'[]')}catch{oldDiscovery=[]}
@@ -504,10 +514,10 @@ function openWorldMap(){
  const nodes=mapOrder.map(id=>{const [x,y,labels]=layout[id],current=here===id,visited=discovered.has(id),d=areaInfo(id),lock=Number.isInteger(d.style)&&chars[active].style!==d.style;
   return '<g data-area-node="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="'+(current?20:17)+'" fill="'+(current?'#a976d3':visited?'#d7e3bd':'#f0dcbd')+'" stroke="'+(current?'#6f499b':'#ad9679')+'" stroke-width="'+(current?3:1.5)+'"/><text x="'+x+'" y="'+(y+5)+'" font-size="14" text-anchor="middle">'+(current?'★':lock?'🔒':d.icon)+'</text>'+labels.map((word,i)=>'<text x="'+x+'" y="'+(y+30+i*12)+'" font-size="10.5" font-weight="'+(current?'bold':'500')+'" fill="#59435e" text-anchor="middle">'+word+'</text>').join('')+'</g>';
  }).join('');
- const map='<svg id="world-map" viewBox="0 0 320 227" role="img" aria-label="Mapa de seis lugares conectados a pie"><defs><pattern id="map-grass" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="1.5" fill="#b4c89b" opacity=".5"/><circle cx="18" cy="19" r="1" fill="#d6c5a5"/></pattern></defs><rect x="0" y="0" width="320" height="227" fill="url(#map-grass)"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#af946e" stroke-width="11" stroke-linecap="round"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#e9cea4" stroke-width="7" stroke-linecap="round"/><path d="M40 100 Q95 74 160 103 Q225 74 280 100 M160 139 L160 103" fill="none" stroke="#9889b5" stroke-width="2.5" stroke-dasharray="4 4"/><text x="105" y="83" font-size="10" fill="#6e5b81" text-anchor="middle">🚆 Tren</text>'+nodes+'<text x="10" y="13" font-size="9" fill="#8e7e68">O ←</text><text x="311" y="13" font-size="9" fill="#8e7e68" text-anchor="end">→ E</text></svg>';
- const exits=connections[here]||{},exitRows=Object.entries(exits).map(([side,id])=>{const dest=areaInfo(id),required=dest.style;return '<div><b>'+directionNames[side]+':</b> '+dest.name+(Number.isInteger(required)?'<br>👗 '+styleNames[required]+(chars[active].style===required?' · ✓':' · 🔒'):'')+'</div>'}).join('');
- show('<h2>🗺️ Mapa del mundo</h2><div class="map-here">★ Estás en '+areaInfo(here).name+'</div>'+map+'<p class="map-legend">Línea dorada: caminar · Línea punteada: tren</p><p class="map-progress">'+discovered.size+' de '+mapOrder.length+' lugares descubiertos'+(discovered.size===mapOrder.length?' · ¡Exploradora! ✨':'')+'</p><div class="map-routes">'+exitRows+'</div><p>Camina hacia el borde indicado para pasar al siguiente lugar. No hay que tocar el mapa para viajar.</p><button onclick="closeDialog()">Cerrar mapa</button>');
- dialog.classList.add('map-mode');
+ const map='<svg id="world-map" viewBox="0 0 320 227" role="img" aria-label="Mapa de seis lugares conectados a pie"><defs><pattern id="map-grass" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="1.5" fill="#b4c89b" opacity=".5"/><circle cx="18" cy="19" r="1" fill="#d6c5a5"/></pattern></defs><rect x="0" y="0" width="320" height="227" fill="url(#map-grass)"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#af946e" stroke-width="11" stroke-linecap="round"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#e9cea4" stroke-width="7" stroke-linecap="round"/><path d="M40 100 Q95 74 160 103 Q225 74 280 100 M160 139 L160 103" fill="none" stroke="#9889b5" stroke-width="2.5" stroke-dasharray="4 4"/><text x="105" y="83" font-size="10" fill="#6e5b81" text-anchor="middle">🚆 Tren</text>'+nodes+(here==='wild'?'<g><circle cx="160" cy="209" r="8" fill="#a976d3"/><text x="160" y="213" text-anchor="middle" font-size="10">★</text><text x="173" y="213" font-size="10">Praderas libres</text></g>':'')+'<text x="10" y="13" font-size="9" fill="#8e7e68">O ←</text><text x="311" y="13" font-size="9" fill="#8e7e68" text-anchor="end">→ E</text></svg>';
+ const exits=connections[here]||{},returnPoint=worldPos(a),returnInfo=here==='wild'?'<p>La plaza está a '+Math.round(Math.hypot(returnPoint.x,returnPoint.z))+' pasos: '+(returnPoint.z>2?'↑ norte ':returnPoint.z< -2?'↓ sur ':'')+(returnPoint.x>2?'← oeste':returnPoint.x< -2?'→ este':'')+'</p>':'',exitRows=Object.entries(exits).map(([side,id])=>{const dest=areaInfo(id),required=dest.style;return '<div><b>'+directionNames[side]+':</b> '+dest.name+(Number.isInteger(required)?'<br>👗 '+styleNames[required]+(chars[active].style===required?' · ✓':' · 🔒'):'')+'</div>'}).join('');
+ show('<h2>🗺️ Mapa del mundo</h2><div class="map-here">★ Estás en '+areaInfo(here).name+'</div>'+map+'<p class="map-legend">Línea dorada: caminar · Línea punteada: tren</p><p class="map-progress">'+discovered.size+' de '+mapOrder.length+' lugares descubiertos'+(discovered.size===mapOrder.length?' · ¡Exploradora! ✨':'')+'</p><div class="map-routes">'+exitRows+'</div>'+returnInfo+'<p>Explora en cualquier dirección, incluso fuera de las rutas. Los lugares están conectados en un mismo mundo; el tren es opcional.</p><button id="map-keepsakes">🎒 Mis recuerdos</button><button onclick="closeDialog()">Cerrar mapa</button>');
+ dialog.classList.add('map-mode');dialog.querySelector('#map-keepsakes').onclick=openKeepsakes;
 }
 mapButton.onclick=openWorldMap;markVisited('plaza');
 
@@ -660,7 +670,7 @@ function startBattle(){
  if(chars[active].area!=='valley'||battle||rivalControl||!travelLoaded)return;
  const p=chars[active].p.position;closeDialog();clearKeys();dancing=0;
  // Step into the open clearing, separate from the peaceful NPCs and wildlife.
- p.set(valley.center+5,0,7);camera.position.set(p.x+2.6,6.5,p.z+10.5);
+ p.set(valley.center+5,0,7);cameraTo(chars[active]);
  battle={hp:3,attackReady:0,shieldReady:0,shieldUntil:0,pulseUntil:0,invulnerable:0};
  const bounds=areaBounds('valley');
  guardians.forEach((g,i)=>{const offset=[[-2.8,-3.0],[2.8,-3.0],[0,-4.8]][i];g.g.position.set(T.MathUtils.clamp(p.x+offset[0],bounds.minX+1,bounds.maxX-1),0,T.MathUtils.clamp(p.z+offset[1],bounds.minZ+1,bounds.maxZ-1));g.hp=2;g.alive=true;g.windup=0;g.next=t+1;g.g.visible=true;g.warning.visible=false;g.sprite.material.color.set(0xffffff)});
@@ -722,7 +732,7 @@ function updateBattle(a,dt){
    }
   }else if(len>1.48){const amount=Math.min(1.45*dt,len-1.42);g.g.position.x+=dx/len*amount;g.g.position.z+=dz/len*amount}
   else if(t>=g.next){g.windup=t+.82;g.warning.visible=true}
-  g.sprite.rotation.y=Math.atan2(camera.position.x-g.g.position.x,camera.position.z-g.g.position.z);
+  g.sprite.rotation.y=Math.atan2(camera.position.x-g.g.position.x-worldOffsets.valley[0],camera.position.z-g.g.position.z-worldOffsets.valley[1]);
  }
  setBattleUI();
 }
@@ -730,8 +740,8 @@ attackButton.onclick=magicAttack;shieldButton.onclick=magicShield;battleExit.onc
 function drawMinimap(a){
  if(t<nextMini)return;nextMini=t+.12;
  const q=miniCtx,w=160,h=160;
- q.clearRect(0,0,w,h);q.fillStyle=a.area==='valley'?'#c6dfad':'#f2e4ca';q.fillRect(0,0,w,h);
- const b=a.room>=0?{minX:a.room?35:-45,maxX:a.room?45:-35,minZ:-5,maxZ:5}:areaBounds(a.area),X=x=>12+(x-b.minX)/(b.maxX-b.minX)*136,Y=z=>12+(z-b.minZ)/(b.maxZ-b.minZ)*136;
+ q.clearRect(0,0,w,h);q.fillStyle=a.area==='valley'||a.area==='wild'?'#c6dfad':'#f2e4ca';q.fillRect(0,0,w,h);
+ const b=a.room>=0?{minX:a.room?35:-45,maxX:a.room?45:-35,minZ:-5,maxZ:5}:a.area==='wild'?{minX:a.p.position.x-22,maxX:a.p.position.x+22,minZ:a.p.position.z-22,maxZ:a.p.position.z+22}:areaBounds(a.area),X=x=>12+(x-b.minX)/(b.maxX-b.minX)*136,Y=z=>12+(z-b.minZ)/(b.maxZ-b.minZ)*136;
  q.strokeStyle='#ad9d83';q.strokeRect(7,7,146,146);
  const dot=(x,z,color,r=4)=>{q.fillStyle=color;q.beginPath();q.arc(X(x),Y(z),r,0,Math.PI*2);q.fill()};
  if(a.area==='valley'){
@@ -739,6 +749,10 @@ function drawMinimap(a){
   q.strokeStyle='#ddc69a';q.lineWidth=4;q.beginPath();q.moveTo(X(valley.center),Y(20));q.quadraticCurveTo(X(valley.center+6),Y(6),X(valley.center-1),Y(2));q.quadraticCurveTo(X(valley.center-5),Y(-7),X(valley.center+4),Y(-16));q.stroke();
   valleyNpcs.forEach(n=>dot(n.x,n.z,'#2088a0',5));valleyCrystals.forEach(g=>{if(g.m.visible)dot(g.x,g.z,'#a65dd0',3)});
   if(battle)guardians.forEach(g=>{if(g.alive)dot(g.g.position.x,g.g.position.z,'#d77d5d',5)});
+ }else if(a.area==='wild'){
+  q.fillStyle='#c6dfad';q.fillRect(8,8,144,144);
+  for(const id of mapOrder){const o=worldOffsets[id],x=areaInfo(id).center+o[0],z=o[1],xx=X(x),zz=Y(z);if(xx>10&&xx<150&&zz>10&&zz<150)dot(x,z,'#2088a0',5)}
+  const px=a.p.position.x,pz=a.p.position.z,v=Math.atan2(-pz,-px);q.fillStyle='#604b76';q.font='bold 14px system-ui';q.textAlign='center';q.fillText('Plaza',80+Math.cos(v)*52,80+Math.sin(v)*52);
  }else if(a.room<0){const d=districts[a.area],station=stationFor(a);if(station)dot(station.x,station.z,'#c1955f',5);if(d)dot(d.home.x,d.home.z,'#2088a0',5);else if(freeAreas[a.area]?.landmark){const l=freeAreas[a.area].landmark;dot(l.x,l.z,'#2088a0',4)}if(a.area==='plaza')dot(fox.position.x,fox.position.z,'#db984b',4)}
  if(a.room<0){q.font='bold 13px system-ui';q.textAlign='center';q.fillStyle='#604b76';for(const side of Object.keys(connections[a.area]||{})){const at={left:[9,80],right:[151,80],up:[80,13],down:[80,153]}[side];q.fillText(directions[side],at[0],at[1])}}
  dot(a.p.position.x,a.p.position.z,'#6942a2',7);dot(a.p.position.x,a.p.position.z,'#fff5dc',3);
@@ -810,6 +824,41 @@ function pathSign(group,id,side,target){
  const t=new T.CanvasTexture(trail);t.colorSpace=T.SRGBColorSpace;
  const road=new T.Mesh(new T.PlaneGeometry(4.0,2.5),new T.MeshBasicMaterial({map:t,toneMapped:false}));road.rotation.x=-Math.PI/2;road.position.set(center+(side==='left'?-1:1)*(bound-1.2),.021,3.8);group.add(road);
 }
+const outdoorGroups={plaza:outside,...Object.fromEntries(Object.entries({...districts,...freeAreas}).map(([id,d])=>[id,d.group]))};
+for(const [id,g] of Object.entries(outdoorGroups)){
+ const o=worldOffsets[id];g.position.set(o[0],0,o[1]);
+ for(const m of [...g.children])if(m.geometry?.type==='PlaneGeometry'&&[50,65,90].includes(m.geometry.parameters.width))g.remove(m);
+}
+for(const c of chars){const g=new T.Group();scene.add(g);g.add(c.p);c.renderRoot=g}
+const wildRoot=new T.Group();scene.add(wildRoot);
+// A continuous procedural grassland surrounds the illustrated districts. It streams in both directions.
+const wildernessArt=document.createElement('canvas');wildernessArt.width=wildernessArt.height=512;
+const wq=wildernessArt.getContext('2d');wq.fillStyle='#a9c889';wq.fillRect(0,0,512,512);
+let ws=42071;const wr=()=>{ws=(Math.imul(ws,1664525)+1013904223)>>>0;return ws/4294967296};
+for(let i=0;i<1800;i++){const x=wr()*512,z=wr()*512;wq.strokeStyle=['#91b676','#bdd69a','#82ae69'][i%3];wq.lineWidth=1+wr();wq.beginPath();wq.moveTo(x,z);wq.lineTo(x-2,z-3-wr()*5);wq.stroke()}
+for(let i=0;i<85;i++){const x=wr()*512,z=wr()*512;wq.fillStyle=['#f6db9b','#f4c9df','#fff2ca','#d7b9ee'][i%4];wq.beginPath();wq.arc(x,z,1.6,0,Math.PI*2);wq.fill()}
+const wildTex=new T.CanvasTexture(wildernessArt);wildTex.colorSpace=T.SRGBColorSpace;wildTex.wrapS=wildTex.wrapT=T.RepeatWrapping;wildTex.repeat.set(6,6);
+const wildFloor=new T.Mesh(new T.PlaneGeometry(144,144),new T.MeshBasicMaterial({map:wildTex,toneMapped:false}));wildFloor.rotation.x=-Math.PI/2;wildFloor.position.y=-.035;wildRoot.add(wildFloor);
+let wildTreesTex=null;
+travelLoads.push(new Promise((resolve,reject)=>new T.TextureLoader().load('scenery/valley-tree.webp',tex=>{tex.colorSpace=T.SRGBColorSpace;wildTreesTex=tex;resolve()},undefined,reject)));
+const wildTrees=[],wildTreeMat=new T.MeshBasicMaterial({transparent:true,alphaTest:.025,depthWrite:true,toneMapped:false,side:T.DoubleSide});
+for(let i=0;i<81;i++){const tree=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),wildTreeMat);tree.visible=false;wildRoot.add(tree);wildTrees.push(tree)}
+let lastWildX=Infinity,lastWildZ=Infinity;
+function refreshWilderness(a,p){
+ wildRoot.visible=a.room<0;if(a.room>=0)return;
+ const gx=Math.floor(p.x/8),gz=Math.floor(p.z/8);
+ if(gx!==lastWildX||gz!==lastWildZ||wildTreesTex&&!wildTreeMat.map){
+  lastWildX=gx;lastWildZ=gz;wildFloor.position.set(Math.floor(p.x/24)*24,-.035,Math.floor(p.z/24)*24);
+  if(wildTreesTex&&!wildTreeMat.map){wildTreeMat.map=wildTreesTex;wildTreeMat.needsUpdate=true}
+  let i=0;
+  for(let x=gx-4;x<=gx+4;x++)for(let z=gz-4;z<=gz+4;z++){
+   const h=Math.sin(x*127.1+z*311.7)*43758.5453,f=h-Math.floor(h),tx=x*8+2+f*4,tz=z*8+2+(1-f)*4,tree=wildTrees[i++];
+   const open=regionAt(tx,tz)==='wild'&&regionAt(tx-3,tz)==='wild'&&regionAt(tx+3,tz)==='wild'&&regionAt(tx,tz-3)==='wild'&&regionAt(tx,tz+3)==='wild';
+   tree.visible=!!wildTreesTex&&open&&f>.31;tree.position.set(tx,.02,tz);tree.scale.set(4.9+f,4.5+f,1);
+  }
+ }
+ for(const tree of wildTrees)if(tree.visible)tree.rotation.y=Math.atan2(camera.position.x-tree.position.x,camera.position.z-tree.position.z);
+}
 for(const [id,exits] of Object.entries(connections)){
  const group=id==='plaza'?outside:areaInfo(id).group;
  for(const [side,target] of Object.entries(exits))pathSign(group,id,side,target);
@@ -856,43 +905,55 @@ function travelTo(id){
  const a=chars[active];a.room=-1;a.area=id;dancing=0;clearKeys();markVisited(id);
  if(id==='plaza')a.p.position.set(plazaTrain.x+1,0,plazaTrain.z-1);
  else{const d=districts[id];a.p.position.set(d.train.x+1,0,d.train.z-1);d.actor.p.position.set(d.home.x,0,d.home.z);d.actor.phase=0;setRivalPose(d.actor,'idle')}
- camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);updateHUD();
+ cameraTo(a);updateHUD();
 }
 
-function walkToArea(a,target,side,z){
- const dest=areaInfo(target);if(!dest||rivalControl||battle||!travelLoaded||a.room>=0)return false;
- const required=dest.style;
+function crossWorld(a,x,z){
+ const o=offsetFor(a),wx=x+o[0],wz=z+o[1],target=regionAt(wx,wz);
+ if(target===a.area){a.p.position.set(x,0,z);return true}
+ const dest=areaInfo(target),required=dest.style;
  if(Number.isInteger(required)&&a.style!==required){
   clearKeys();
-  show('<h2>🔒 Camino a '+dest.name+'</h2><img src="scenery/'+dest.asset+'.webp" style="width:80%;max-height:160px;object-fit:contain" alt=""><p>Este lugar exige '+styleNames[required]+'. Puedes cambiarte aquí antes de continuar.</p><button id="path-wardrobe">Cambiar atuendo</button><button onclick="closeDialog()">Volver</button>');
+  show('<h2>🔒 Camino a '+dest.name+'</h2><img src="scenery/'+dest.asset+'.webp" style="width:80%;max-height:160px;object-fit:contain" alt=""><p>Este lugar exige '+styleNames[required]+'. Puedes cambiarte aquí antes de continuar, o seguir explorando por otro lado.</p><button id="path-wardrobe">Cambiar atuendo</button><button onclick="closeDialog()">Volver</button>');
   dialog.querySelector('#path-wardrobe').onclick=openWardrobe;return false;
  }
- a.area=target;a.room=-1;dancing=0;clearKeys();
- const bounds=areaBounds(target);
- if(side==='up'||side==='down')a.p.position.set(dest.center,0,side==='up'?bounds.maxZ-2:bounds.minZ+1.3);
- else a.p.position.set(side==='left'?bounds.maxX-1.3:bounds.minX+1.3,0,T.MathUtils.clamp(z,bounds.minZ+.3,bounds.maxZ-.5));
- if(districts[target]){const d=districts[target];d.actor.p.position.set(d.home.x,0,d.home.z);d.actor.phase=0;setRivalPose(d.actor,'idle')}
- markVisited(target);toastUntil=t+1.6;pathToast.textContent='📍 '+dest.name;
- camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);updateHUD();return true;
-}
-function exitAt(a,x,z){
- if(rivalControl||battle||a.room>=0)return false;
- const info=areaInfo(a.area),b=areaBounds(a.area),central=Math.abs(x-info.center)<4;
- const side=x<b.minX?'left':x>b.maxX?'right':central&&z<b.minZ?'up':central&&z>b.maxZ?'down':null;
- const target=side?connections[a.area]?.[side]:null;
- return target?walkToArea(a,target,side,z):false;
+ a.area=target;const n=offsetFor(a);a.p.position.set(wx-n[0],0,wz-n[1]);
+ markVisited(target);toastUntil=t+1.6;pathToast.textContent='📍 '+dest.name;updateHUD();return true;
 }
 function nearbyPath(a){
- if(rivalControl||battle||a.room>=0)return '';
- const info=areaInfo(a.area),b=areaBounds(a.area),x=a.p.position.x,z=a.p.position.z,central=Math.abs(x-info.center)<5;
- const side=x<b.minX+2.5?'left':x>b.maxX-2.5?'right':central&&z<b.minZ+2?'up':central&&z>b.maxZ-3?'down':null,target=side?connections[a.area]?.[side]:null;
+ if(rivalControl||battle||a.room>=0||a.area==='wild')return '';
+ const info=areaInfo(a.area),b=areaBounds(a.area),x=a.p.position.x,z=a.p.position.z;
+ const side=x<b.minX+2.5?'left':x>b.maxX-2.5?'right':z<b.minZ+2?'up':z>b.maxZ-2?'down':null,target=side?connections[a.area]?.[side]:null;
  return target?directions[side]+' '+areaInfo(target).name:'';
 }
 function visitLandmark(d){
+ if(d===freeAreas.cafe&&followVisits.gala.quest==='offered'){
+  show('<h2>🍜 Cafetería de ramen</h2><img src="scenery/ramen-cafe.webp" style="width:80%;max-height:180px;object-fit:contain" alt=""><p>¡Una bolsa de ramen para Sett y HEARTSTEEL! Llévasela al Salón de gala.</p><button id="take-ramen">Recoger pedido 🍜</button><button onclick="closeDialog()">Después</button>');dialog.querySelector('#take-ramen').onclick=()=>{followVisits.gala.quest='ready';saveVisits();closeDialog();toastUntil=t+2;pathToast.textContent='🍜 Pedido recogido'};return;
+ }
  cinematic([{title:d.name,bg:d.asset,portrait:outfitURL(active,chars[active].style).replace('avatars/','').replace('.webp',''),speaker:profiles[active].name,line:d.line}],()=>{});
 }
+let followSaved;try{followSaved=JSON.parse(localStorage.getItem('kda-rival-visits-v1')||'{}')}catch{followSaved={}}
+const followVisits={urban:{talks:Math.max(0,Number(followSaved?.urban?.talks)||0)%100000,quest:['offered','ready','done'].includes(followSaved?.urban?.quest)?followSaved.urban.quest:'none'},gala:{talks:Math.max(0,Number(followSaved?.gala?.talks)||0)%100000,quest:['offered','ready','done'].includes(followSaved?.gala?.quest)?followSaved.gala.quest:'none'}};
+function saveVisits(){try{localStorage.setItem('kda-rival-visits-v1',JSON.stringify(followVisits))}catch{}}
+const followLines={
+ urban:['Akali siempre tiene nuevas ideas para nuestras canciones. ¡Compartimos escenario y también amistad!','Descubrí un valle al norte de la plaza. Allí brillan los cristales entre los árboles.','A veces los mejores ritmos aparecen al escuchar el viento. Prueba caminar fuera de los caminos.','Las competencias están para divertirnos. Me encantó volver a ver a K/DA.'],
+ gala:['Ahri es una gran líder. Me alegra tener amigos de otras bandas.','Yone nos pidió que llegáramos temprano. Ezreal seguro está explorando por el valle.','¡El ramen de la cafetería huele genial! Después del ensayo vendría muy bien.','La rivalidad entre grupos no nos impide ayudarnos. ¡Nos vemos en la pasarela!']
+};
+function revisitRival(d,id){
+ const v=followVisits[id],line=followLines[id][v.talks%followLines[id].length];v.talks++;saveVisits();
+ const ready=id==='urban'?valleyProgress.found.length>=2:v.quest==='ready';
+ const reward=id==='urban'?'🎧 Insignia de True Damage':'💚 Broche de HEARTSTEEL';
+ const task=id==='urban'?'Encuentra dos cristales distintos en el Valle de las luciérnagas.':'Ve a la Cafetería de ramen, habla con quien te atiende y trae una bolsa de ramen para el grupo.';
+ const info=v.quest==='done'?'Ya tienes '+reward+' en tu colección.':v.quest==='none'?'Tengo una nueva misión para ti: '+task:v.quest==='ready'||ready?'¡Tienes lo que necesitamos! Recibe tu recompensa.':task;
+ show('<h2>💬 '+d.rival+'</h2><div class="cinema-frame"><img class="cinema-scene" src="scenery/'+d.asset+'.webp" alt=""><img class="cinema-portrait" src="avatars/'+d.rivalAsset+'-rival.webp" alt=""></div><p><b>'+d.rival+':</b> '+line+'</p><p>'+info+'</p>'+(v.quest==='none'?'<button id="rival-offer" class="story-cta">Aceptar misión</button>':v.quest!=='done'&&ready?'<button id="rival-reward" class="story-cta">Recibir '+reward+'</button>':'')+'<button id="rival-chat">Hablar de otra cosa</button><button id="rival-keepsakes">🎒 Mis recuerdos</button><button onclick="closeDialog()">Nos vemos</button>');
+ dialog.querySelector('#rival-chat').onclick=()=>revisitRival(d,id);
+ dialog.querySelector('#rival-keepsakes').onclick=openKeepsakes;
+ const offer=dialog.querySelector('#rival-offer');if(offer)offer.onclick=()=>{v.quest='offered';saveVisits();revisitRival(d,id)};
+ const receive=dialog.querySelector('#rival-reward');if(receive)receive.onclick=()=>{v.quest='done';saveVisits();show('<h2>🎁 ¡Misión cumplida!</h2><p>'+reward+' se ha guardado en tu colección.</p><button id="rival-keepsakes">🎒 Ver recuerdos</button><button onclick="closeDialog()">Continuar</button>');dialog.querySelector('#rival-keepsakes').onclick=openKeepsakes};
+}
+function openKeepsakes(){show('<h2>🎒 Mis recuerdos</h2><p>'+(followVisits.urban.quest==='done'?'🎧 Insignia de True Damage ✓':'🎧 Insignia de True Damage · pendiente')+'</p><p>'+(followVisits.gala.quest==='done'?'💚 Broche de HEARTSTEEL ✓':'💚 Broche de HEARTSTEEL · pendiente')+'</p><button onclick="closeDialog()">Cerrar</button>')}
 function startRivalQuest(d,id){
- if(adventure[id]){cinematic([{title:d.name,bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:d.rival,line:'¡Gracias por ayudarme! Tu nuevo atuendo está en el armario.'}],()=>{});return}
+ if(adventure[id]){revisitRival(d,id);return}
  cinematic([{title:'Un encuentro inesperado',bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:d.rival,line:d.intro},{title:'Una mano amiga',bg:d.asset,portrait:outfitURL(active,chars[active].style).replace('avatars/','').replace('.webp',''),speaker:profiles[active].name,line:'¡Claro! Te ayudaré. Vamos a buscarlo.'},{title:'Ahora controlas a '+d.rival,bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:'Misión',line:'Usa las flechas para llegar a la caja 📦. Recógela y regresa a la estrella ✦.'}],()=>{
   rivalControl={id,actor:d.actor,hasItem:false};d.actor.p.position.set(d.home.x,0,d.home.z);d.actor.phase=0;setRivalPose(d.actor,'idle');dancing=0;clearKeys();updateHUD();
  });
@@ -914,11 +975,11 @@ function refreshTravelUI(a){
  if(trainButton.innerHTML!==trainHTML)trainButton.innerHTML=trainHTML;
  trainButton.disabled=!travelLoaded;
  for(const [id,zone] of Object.entries(districts)){
-  zone.group.visible=a.area===id;
+  zone.group.visible=a.room<0;
   zone.itemMarker.visible=!adventure[id]&&rivalControl?.id===id&&!rivalControl.hasItem;
   zone.homeMarker.visible=rivalControl?.id===id&&rivalControl.hasItem;
  }
- for(const [id,zone] of Object.entries(freeAreas))zone.group.visible=a.area===id;
+ for(const [id,zone] of Object.entries(freeAreas))zone.group.visible=a.room<0;
  if(d){
   let label,disabled,handler;
   if(rivalControl){
@@ -947,7 +1008,7 @@ trainButton.onclick=openTrain;exitHelp.onclick=abandonHelp;
 document.querySelector('#enter').onclick=()=>{let a=chars[active];if(rivalControl||a.area!=='plaza')return;if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2);storyVisit(a.room)}camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);closeDialog()};
 document.querySelector('#dance').onclick=()=>{if(rivalControl)return;dancing=3;storyDance(active);closeDialog()};
 document.querySelector('#wave').onclick=()=>{if(rivalControl)return;clearKeys();dancing=0;const c=chars[active];c.waveAt=t;c.waveUntil=t+1.05;closeDialog()};
-updateHUD();camera.position.set(chars[active].p.position.x+2.6,4.8,chars[active].p.position.z+8.3);
+updateHUD();cameraTo(chars[active]);
 Promise.allSettled(ready).then(results=>{document.body.dataset.avatarsReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
 Promise.allSettled(poseReady).then(results=>{document.body.dataset.posesReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
 function loop(now){
@@ -957,11 +1018,12 @@ function loop(now){
  let a=rivalControl?rivalControl.actor:chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  const moving=!!(dx||dz);let distance=0;const oldX=a.p.position.x,oldZ=a.p.position.z;
  if(moving){let len=Math.hypot(dx,dz);const x=oldX+dx/len*4.7*dt,z=oldZ+dz/len*4.7*dt;
- const b=a.room>=0?{minX:a.room?35:-45,maxX:a.room?45:-35,minZ:-5,maxZ:5}:areaBounds(a.area);
- if(!exitAt(a,x,z)){
-  a.p.position.x=T.MathUtils.clamp(x,b.minX,b.maxX);
-  a.p.position.z=T.MathUtils.clamp(z,b.minZ,b.maxZ);distance=Math.hypot(a.p.position.x-oldX,a.p.position.z-oldZ);
- }}
+ const prev=worldPos(a);
+ if(a.room<0&&!rivalControl&&!battle&&travelLoaded)crossWorld(a,x,z);
+ else{const b=a.room>=0?{minX:a.room?35:-45,maxX:a.room?45:-35,minZ:-5,maxZ:5}:areaBounds(a.area);
+ a.p.position.x=T.MathUtils.clamp(x,b.minX,b.maxX);a.p.position.z=T.MathUtils.clamp(z,b.minZ,b.maxZ)}
+ const next=worldPos(a);distance=Math.hypot(next.x-prev.x,next.z-prev.z);
+ }
 
  for(const c of chars){
   const selected=c===a,walk=selected&&distance>.00001,dance=selected&&dancing>0;
@@ -993,13 +1055,17 @@ function loop(now){
  document.body.dataset.area=a.area;document.body.dataset.x=a.p.position.x.toFixed(3);document.body.dataset.z=a.p.position.z.toFixed(3);document.body.dataset.controlled=rivalControl?districts[a.area].rival:profiles[active].name;
 
  dancing=Math.max(0,dancing-dt);let p=a.p.position;
- outside.visible=a.area==='plaza'&&a.room<0;
+ outside.visible=a.room<0;rooms.forEach((room,i)=>room.visible=a.room===i);
+ const wp=worldPos(a);refreshWilderness(a,wp);
+ for(const [id,g] of Object.entries(outdoorGroups)){const b=boundsWorld(id);g.visible=a.room<0&&wp.x>=b.minX-22&&wp.x<=b.maxX+22&&wp.z>=b.minZ-22&&wp.z<=b.maxZ+22;}
+
+ document.body.dataset.worldX=wp.x.toFixed(3);document.body.dataset.worldZ=wp.z.toFixed(3);
  refreshTravelUI(a);updateWild(a);updateBattle(a,dt);setBattleUI();drawMinimap(a);
- for(const sprite of sceneryFacing)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x,camera.position.z-sprite.position.z);
- const cam=new T.Vector3(p.x+(a.room<0?2.6:2.4),a.area==='valley'?6.5:a.room<0?4.8:3.8,p.z+(a.area==='valley'?10.5:a.room<0?8.3:5.6));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(p.x,1.35,p.z);
- for(const c of chars){c.p.visible=c.area===a.area&&c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-c.p.position.x,camera.position.z-c.p.position.z)}
- for(const d of Object.values(districts))d.actor.sprite.rotation.y=Math.atan2(camera.position.x-d.actor.p.position.x,camera.position.z-d.actor.p.position.z);
- nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0&&a.area==='plaza';
+ for(const sprite of sceneryFacing)if(sprite.parent.visible)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x-sprite.parent.position.x,camera.position.z-sprite.position.z-sprite.parent.position.z);
+ const cam=new T.Vector3(wp.x+(a.room<0?2.6:2.4),a.area==='valley'?6.5:a.room<0?4.8:3.8,wp.z+(a.area==='valley'?10.5:a.room<0?8.3:5.6));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(wp.x,1.35,wp.z);
+ for(const c of chars){const o=offsetFor(c),cp=worldPos(c);c.renderRoot.position.set(o[0],0,o[1]);c.p.visible=c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
+ for(const d of Object.values(districts)){const cp=worldPos(d.actor);d.actor.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
+ nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0;
  const near=nearNubi(a),canGreet=near&&!!nubiPoses.paw&&!!nubiPoses.idle&&dialog.style.display!=='block';
  nubiButton.hidden=!canGreet;
  if(!near)nubiUntil=0;
