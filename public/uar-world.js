@@ -116,12 +116,13 @@ function cancelSurprise(){
 }
 function startSurprise(f){
  if(!f||f.pair!==idol||activeBeat)return;
- const info=surpriseInfo[f.id];closeEncounter();activeBeat={friend:f,at:elapsed,duration:info.duration};lastApproach=f.id+':'+idol;toast(info.start);
+ const info=surpriseInfo[f.id];closeEncounter();activeBeat={friend:f,at:elapsed,duration:info.duration,side:player.x<=f.homeX?1:-1};lastApproach=f.id+':'+idol;toast(info.start);
 }
 function updateSurprise(){
  if(!activeBeat)return;
  const b=activeBeat,f=b.friend,p=clamp((elapsed-b.at)/b.duration,0,1);
  if(f.id==='kayn'){f.x=f.homeX+Math.sin(p*Math.PI)*136;f.y=f.homeY+Math.sin(p*Math.PI)*28}
+ else{f.x=f.homeX+b.side*Math.sin(p*Math.PI)*116;f.y=f.homeY-12*Math.sin(p*Math.PI)}
  if(p>=1){
   f.x=f.homeX;f.y=f.homeY;saved.moments[f.id]='done';activeBeat=null;lastApproach=f.id+':'+idol;save();toast(surpriseInfo[f.id].toast);updateHUD()
  }
