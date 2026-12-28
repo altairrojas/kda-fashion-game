@@ -1,6 +1,8 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K/DA Fashion World • Human Edition</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}#hud{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}#status{pointer-events:none}#dialog{z-index:5;max-height:70vh;overflow:auto;top:12%;box-shadow:0 12px 55px #59416e55;border:1px solid #f8e9ff}.char-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.char-picker button{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px}.char-picker img{height:115px;width:100%;object-fit:contain}.char-picker span{padding:5px}button[aria-current=true]{outline:2px solid #a76bd2}button:focus-visible{outline:3px solid #6a36a8}button:active{transform:translateY(1px)}@media(max-width:420px){#bottom{left:10px;right:10px}#pad{grid-template-columns:repeat(3,44px)}#pad button{height:44px}#actions button{padding:9px;font-size:13px}#switch{font-size:12px}#hud .panel{font-size:13px}#status{top:76px;font-size:12px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}#look{font-size:11px;color:#765782}.outfit-picker img{height:clamp(100px,17vh,155px)}.outfit-picker button{font-size:12px}.outfit-picker button span{min-height:35px;display:flex;align-items:center;justify-content:center}#dialog p{font-size:13px;margin:0 0 12px}#dialog h2{margin:10px 0}#dialog .char-picker{margin:8px 0}#dialog .challenge-list{display:grid;gap:8px;margin:10px 0}#dialog .challenge-list button{margin:0;min-height:54px;text-align:left;display:flex;align-items:center;gap:10px;background:#f4e8f9}#dialog .challenge-list button span{font-size:24px}#dialog .challenge-list button small{display:block;font-weight:400;color:#765782;margin-top:2px}.challenge-cards img{height:88px}.challenge-cards button small{font-weight:400;font-size:11px;color:#685276}.challenge-cards button[data-match=true]{background:#e1edd8;outline:1px solid #9fc58d}.challenge-tag{display:inline-block;border-radius:999px;padding:5px 10px;background:#e8d0f4;color:#68447f;font-size:12px;margin-bottom:8px}.challenge-result{display:grid;gap:7px;text-align:left;margin:10px 0}.challenge-result div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f5eafa;padding:9px;border-radius:12px;font-size:13px}.challenge-result div[data-match=true]{background:#e2efd9}.challenge-result strong{white-space:nowrap}.contest-win{color:#6a4788;font-size:19px;margin:14px 0}.challenge-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#dialog .challenge-actions button{margin:2px;font-size:13px;padding:10px}.match-label{color:#386447;font-size:11px}#dialog .outfit-picker button[data-match=true]{outline:2px solid #87b975}#nubi-greet{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#fff0d9;border:1px solid #e5bf92;padding:9px 15px;white-space:nowrap}#nubi-greet[hidden]{display:none}#nubi-greet:active{transform:translateX(-50%)}@media(max-width:420px){#nubi-greet{top:113px;font-size:13px}}#dialog.photo-mode{width:min(740px,94vw);top:6%;max-height:88vh}#group-portrait{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 18px #65477535}#dialog .photo-options{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}#dialog .photo-options button{padding:7px 12px;margin:0;font-size:13px}#photo-download{display:inline-block;text-decoration:none;border-radius:14px;padding:10px 16px;background:#7c549c;color:white;font-weight:bold}#photo-download[hidden],#photo-open[hidden],#group-portrait[hidden]{display:none}#photo-open{display:inline-block;text-decoration:none;padding:10px 12px;border-radius:14px;background:#ead6f7;color:#563d72;font-weight:bold;font-size:13px}#dialog .photo-pose-panel{margin:12px 0 4px;padding:8px;border-radius:14px;background:#f6eaf9;text-align:center}#dialog .photo-pose-panel h3{font-size:13px;margin:0 0 6px;color:#583b73}#dialog .photo-pose-actors,#dialog #photo-pose-options{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}#dialog .photo-pose-actors button,#dialog #photo-pose-options button,#dialog .photo-presets button{margin:0;padding:8px 10px;min-height:34px;font-size:12px;background:#fff8ff}#dialog .photo-pose-actors button[aria-pressed=true],#dialog #photo-pose-options button[aria-pressed=true]{background:#e7c7f6;outline:2px solid #a76bd2}#dialog #photo-pose-options{margin:8px 0}#dialog .photo-presets{display:flex;justify-content:center;gap:6px}#dialog .photo-presets button{background:#e9e0fa;color:#684c83}#navigation{display:grid;gap:9px;justify-items:start}#story{background:#e9d3ffed;border:1px solid #b28ccd;min-height:44px;max-width:158px;text-align:left}#story small{display:block;font-size:10px;font-weight:500;margin-top:3px}.story-routes{display:grid;gap:10px;margin:10px 0}.story-routes button{color:#fff!important;margin:0!important;text-align:left;min-height:76px;background:linear-gradient(135deg,#27354d,#43637b)!important}.story-routes button[data-rival=heartsteel]{background:linear-gradient(135deg,#624078,#ae6385)!important}.story-routes small{display:block;font-weight:400;color:#f1e8fb;margin-top:5px}.story-chapter{font-size:11px;font-weight:700;letter-spacing:.1em;color:#9671ae;text-transform:uppercase}.story-scene{margin:10px 0;padding:11px;background:linear-gradient(150deg,#f2e3fb,#fff3ef);border:1px solid #e8d3f4;border-radius:14px;text-align:left}.story-scene p{margin:7px 0!important;line-height:1.45}.story-missions{display:grid;gap:6px;margin:10px 0;text-align:left}.story-mission{display:flex;justify-content:space-between;align-items:center;padding:9px;border-radius:10px;background:#f2e8f6;font-size:13px;gap:8px}.story-mission.done{background:#e1efd9;color:#386447}.story-mission strong{white-space:nowrap;font-size:12px}.story-cta{background:#8054a5!important;color:white!important}.story-cta:disabled{opacity:.5;cursor:default}#dialog.story-result{top:6%;max-height:88vh}#dialog.story-result .challenge-result{gap:4px}#dialog.story-result .challenge-result div{padding:6px}.story-battle{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.story-battle div{background:#efe2f9;border-radius:12px;padding:8px}.story-battle strong{display:block;font-size:25px;color:#70449a}.story-battle div:last-child{background:#e0e9f4}.story-battle p{grid-column:1/-1;font-weight:bold;margin:4px 0!important}.story-trophy{font-size:45px;margin:8px}.story-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}#dialog .story-actions button{padding:9px;font-size:13px;margin:2px}@media(max-width:420px){#story{font-size:12px;padding:8px 10px;max-width:135px}}#train{background:#fdf0d6ed;border:1px solid #dbbc86;min-height:40px;max-width:155px;font-size:13px;text-align:left}#train small{display:block;font-size:10px;font-weight:400}#train[hidden],#explore-action[hidden],#exit-help[hidden]{display:none}#explore-action{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#e9d4fa;border:1px solid #bb91d5;padding:10px 14px;max-width:94vw;white-space:nowrap}#explore-action:disabled{opacity:.75;cursor:default}#exit-help{background:#fff1c9}#actions button:disabled,#switch:disabled,#story:disabled{opacity:.45;cursor:default}#dialog .travel-destinations{display:grid;gap:8px;margin:10px 0}#dialog .travel-destinations button{display:flex;align-items:center;gap:8px;text-align:left;min-height:70px;margin:0;background:#f0e4f9}#dialog .travel-destinations img{width:90px;height:66px;object-fit:contain}#dialog .travel-destinations small{display:block;font-weight:400;color:#735986;line-height:1.4}#dialog .travel-destinations button[data-locked=true]{background:#f2e8e4}#dialog .locked-look{opacity:.7}#dialog .locked-look span{color:#826b86}#dialog.cinematic-mode{width:min(650px,94vw);top:6%;max-height:88vh}#dialog .cinema-frame{position:relative;width:100%;height:clamp(210px,39vh,400px);border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#d7b9ed,#f3e4d2);border:2px solid #a885c6}#dialog .cinema-scene{width:100%;height:100%;object-fit:contain;position:absolute;bottom:0;left:0;animation:cinemaEnter .6s ease-out}#dialog .cinema-portrait{position:absolute;bottom:0;left:50%;height:82%;max-width:85%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 4px 8px #35283b55);animation:cinemaPortrait .5s ease-out}#dialog .cinema-dialogue{text-align:left;padding:10px;margin:8px 0;background:#f2e3fa;border-radius:12px;line-height:1.45}#dialog .cinema-label{font-size:11px;font-weight:700;color:#806390;letter-spacing:.1em}@keyframes cinemaEnter{from{opacity:.25;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}@keyframes cinemaPortrait{from{opacity:0;transform:translateX(-42%)}to{opacity:1;transform:translateX(-50%)}}@media(max-width:420px){#train{font-size:12px;padding:7px 10px;max-width:135px}#explore-action{top:113px;font-size:13px}}@media(prefers-reduced-motion:reduce){#dialog .cinema-scene,#dialog .cinema-portrait{animation:none}}#map-button{background:#dcecf5ee;border:1px solid #93b3cb;min-height:40px;font-size:13px;text-align:left;max-width:155px}#map-button small{display:block;font-size:10px;font-weight:400}#path-toast{position:absolute;top:155px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;background:#fff5edec;border:1px solid #d9b8d9;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:bold;white-space:nowrap}#path-toast[hidden]{display:none}#world-map{display:block;width:100%;height:auto;background:#f9efdc;border:2px solid #c5a8c8;border-radius:14px}#dialog.map-mode{width:min(580px,94vw);top:6%;max-height:88vh}#dialog .map-routes{display:grid;gap:6px;text-align:left;margin:9px 0;font-size:12px}#dialog .map-routes div{padding:8px;background:#efe5f3;border-radius:10px}#dialog .map-legend{font-size:11px;color:#725b7e;margin:6px 0}#dialog .map-progress{font-weight:bold;color:#77549b}#dialog .map-here{display:inline-block;background:#dcecf5;border-radius:12px;padding:5px 9px;margin:4px 0 8px;font-size:12px}@media(max-width:420px){#map-button{font-size:12px;padding:7px 10px;max-width:135px}#path-toast{top:153px;font-size:12px}}#mini-map-button{position:absolute;top:155px;right:12px;z-index:1;border-radius:17px;padding:5px;background:#fff9ecdf;border:1px solid #ad9bbb;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:120px}#mini-map{width:100px;height:100px;border-radius:12px;background:#d4e5bc}#mini-map-label{font-size:10px;color:#624e71;line-height:1.15}#music-toggle{position:absolute;top:283px;right:12px;z-index:1;padding:7px 10px;min-height:35px;font-size:12px;background:#f7e8ffdd}#adventure-hud{position:absolute;left:12px;top:155px;z-index:1;pointer-events:none;background:#fff7e9df;padding:7px 9px;border-radius:11px;font-size:12px;max-width:130px}#adventure-hud[hidden],#battle-controls[hidden],#actions[hidden]{display:none}#battle-controls{display:grid;gap:9px}#battle-controls button{font-size:14px;min-height:45px}#battle-attack{background:#ead6ff}#battle-shield{background:#d1e9f5}#battle-controls button:disabled{opacity:.55}#battle-hp{color:#ac4568;font-size:18px;letter-spacing:2px}#battle-exit{background:#fff0d1}#dialog .training-card{display:grid;gap:7px;text-align:left;margin:12px 0;font-size:13px}#dialog .training-card div{background:#f2e6f7;border-radius:12px;padding:10px}@media(max-width:420px){#mini-map-button{top:156px;right:8px;max-width:92px}#mini-map{width:79px;height:79px}#mini-map-label{font-size:9px}#music-toggle{top:262px;right:8px;font-size:11px;padding:6px 8px}#adventure-hud{left:8px;top:157px;font-size:11px}#battle-controls button{font-size:13px;padding:10px}}@media(max-width:500px){#mode-row button{font-size:11px;padding:8px 5px;min-height:36px}}#mode-row{display:flex;gap:4px}#mode-row button{font-size:12px;padding:8px 6px;white-space:nowrap}#mode-row button:disabled{opacity:.45} .td-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.td-member{display:grid;justify-items:center;gap:4px;border:1px solid #cdd1e6;border-radius:14px;background:linear-gradient(145deg,#f7f5fc,#e8edf9);padding:6px;min-width:0;color:#403b62;font-weight:700}.td-member img{height:156px;max-width:100%;object-fit:contain}.td-member:last-child:nth-child(odd){grid-column:1/-1}.td-note{font-size:12px;color:#655f7c}
+ .village-shop-row{background:#fff7f1;border:1px solid #e8d4c5;border-radius:12px;padding:8px;margin:8px;text-align:left}.village-shop-row small{display:block;color:#725d75;font-size:12px;margin:3px 0}.village-shop-row button{margin:4px 0!important;width:100%}.village-shop-row button:disabled{opacity:.5}
 </style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span><br><small id="look">Original</small></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><button id="nubi-greet" hidden>🦊 Saludar a Nubi</button><button id="explore-action" hidden></button><div id="path-toast" hidden></div><button id="mini-map-button" aria-label="Abrir mapa completo"><canvas id="mini-map" width="160" height="160"></canvas><span id="mini-map-label">Mapa</span></button><button id="music-toggle" aria-label="Activar música original">🎵 Música</button><div id="adventure-hud" hidden></div><div id="bottom"><div id="navigation"><div id="mode-row"><button id="uar-mode">💗 UAR</button><button id="concert-mode">🎤 Concierto</button></div><button id="story">📖 Historia</button><button id="map-button">🗺️ Mapa</button><button id="train">🚆 Tren</button><button id="exit-help" hidden>Volver a K/DA</button><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wave">👋 Saludar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button><button id="photo">📷 Foto de grupo</button></div><div id="battle-controls" hidden><button id="battle-attack">✨ Pulso mágico</button><button id="battle-shield">🛡️ Escudo</button><button id="battle-potion">🧪 Poción</button><button id="battle-exit">Salir del combate</button></div></div><div id="dialog" class="panel"></div><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {createWorldWeather} from './world-weather.js';
 const scene=new T.Scene();scene.background=new T.Color(0xe7dff6);scene.fog=new T.Fog(0xe7dff6,35,80);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(r.domElement);scene.add(new T.HemisphereLight(0xfff4ff,0xb4b0d1,2.3));const sun=new T.DirectionalLight(0xfff0dc,3);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});scene.add(sun);
 // Anime-style stepped lighting, shared across meshes.
 const ramp=new T.DataTexture(new Uint8Array([85,150,220,255]),4,1,T.RedFormat);ramp.minFilter=T.NearestFilter;ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
@@ -524,7 +526,7 @@ function areaBounds(id){const c=areaInfo(id).center;return areaInfo(id).secret?{
 const worldOffsets={plaza:[0,0],garden:[-19.5-170,0],urban:[-34.5-90,0],cafe:[19.5-210,0],gala:[34.5-130,0],valley:[-250,-22.8],brumaflor:[-370,-22],nubesol:[-370,36],auroral:[-410,-59],tregua:[-406,-22],wild:[0,0]};
 function offsetFor(a){return a.room>=0?[0,0]:worldOffsets[a.area]||[0,0]}
 function worldPos(a){const o=offsetFor(a),p=a.p.position;return {x:p.x+o[0],z:p.z+o[1]}}
-function cameraTo(a){const p=worldPos(a);camera.position.set(p.x+2.6,(a.area==='valley'||secretIds.includes(a.area))?6.5:4.8,p.z+((a.area==='valley'||secretIds.includes(a.area))?10.5:8.3))}
+function cameraTo(a){const p=worldPos(a),large=a.room<0&&(a.area==='valley'||secretIds.includes(a.area));camera.position.set(p.x+2.6,a.room>=0?3.8:large?6.5:4.8,p.z+(a.room>=0?5.6:large?10.5:8.3))}
 function boundsWorld(id){const b=areaBounds(id),o=worldOffsets[id];return {minX:b.minX+o[0],maxX:b.maxX+o[0],minZ:b.minZ+o[1],maxZ:b.maxZ+o[1]}}
 function regionAt(x,z){
  for(const id of ['plaza','valley','garden','cafe','urban','gala',...secretIds]){const b=boundsWorld(id);if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ)return id}
@@ -813,7 +815,7 @@ function drawMinimap(a){
  if(t<nextMini)return;nextMini=t+.12;
  const q=miniCtx,w=160,h=160;
  q.clearRect(0,0,w,h);q.fillStyle=a.area==='valley'||a.area==='wild'?'#c6dfad':'#f2e4ca';q.fillRect(0,0,w,h);
- const b=a.room>=0?{minX:a.room?35:-45,maxX:a.room?45:-35,minZ:-5,maxZ:5}:a.area==='wild'?{minX:a.p.position.x-22,maxX:a.p.position.x+22,minZ:a.p.position.z-22,maxZ:a.p.position.z+22}:areaBounds(a.area),X=x=>12+(x-b.minX)/(b.maxX-b.minX)*136,Y=z=>12+(z-b.minZ)/(b.maxZ-b.minZ)*136;
+ const b=a.room>=0?roomBounds(a):a.area==='wild'?{minX:a.p.position.x-22,maxX:a.p.position.x+22,minZ:a.p.position.z-22,maxZ:a.p.position.z+22}:areaBounds(a.area),X=x=>12+(x-b.minX)/(b.maxX-b.minX)*136,Y=z=>12+(z-b.minZ)/(b.maxZ-b.minZ)*136;
  q.strokeStyle='#ad9d83';q.strokeRect(7,7,146,146);
  const dot=(x,z,color,r=4)=>{q.fillStyle=color;q.beginPath();q.arc(X(x),Y(z),r,0,Math.PI*2);q.fill()};
  if(a.area==='valley'){
@@ -830,10 +832,10 @@ function drawMinimap(a){
   q.fillStyle='#c6dfad';q.fillRect(8,8,144,144);
   for(const id of mapOrder){const o=worldOffsets[id],x=areaInfo(id).center+o[0],z=o[1],xx=X(x),zz=Y(z);if(xx>10&&xx<150&&zz>10&&zz<150)dot(x,z,'#2088a0',5)}
   const px=a.p.position.x,pz=a.p.position.z,v=Math.atan2(-pz,-px);q.fillStyle='#604b76';q.font='bold 14px system-ui';q.textAlign='center';q.fillText('Plaza',80+Math.cos(v)*52,80+Math.sin(v)*52);
- }else if(a.room<0){const d=districts[a.area],station=stationFor(a);if(station)dot(station.x,station.z,'#c1955f',5);if(d)dot(d.home.x,d.home.z,'#2088a0',5);else if(freeAreas[a.area]?.landmark){const l=freeAreas[a.area].landmark;dot(l.x,l.z,'#2088a0',4)}if(a.area==='plaza')dot(fox.position.x,fox.position.z,'#db984b',4)}
+ }else if(a.room<0){const d=districts[a.area],station=stationFor(a);if(station)dot(station.x,station.z,'#c1955f',5);if(villageZones.includes(a.area)){for(const v of villageDoors.filter(x=>x.zone===a.area))dot(v.x,v.z,'#b79365',5);for(const n of villageNpcs.filter(x=>x.zone===a.area))dot(n.x,n.z,'#2088a0',4)}if(d)dot(d.home.x,d.home.z,'#2088a0',5);else if(freeAreas[a.area]?.landmark){const l=freeAreas[a.area].landmark;dot(l.x,l.z,'#2088a0',4)}if(a.area==='plaza')dot(fox.position.x,fox.position.z,'#db984b',4)}
  if(a.room<0){q.font='bold 13px system-ui';q.textAlign='center';q.fillStyle='#604b76';for(const side of Object.keys(connections[a.area]||{})){const at={left:[9,80],right:[151,80],up:[80,13],down:[80,153]}[side];q.fillText(directions[side],at[0],at[1])}}
  dot(a.p.position.x,a.p.position.z,'#6942a2',7);dot(a.p.position.x,a.p.position.z,'#fff5dc',3);
- document.querySelector('#mini-map-label').textContent=a.room>=0?'Boutique':a.area==='valley'?'Valle':areaInfo(a.area).name.split(' ').slice(0,2).join(' ');
+ document.querySelector('#mini-map-label').textContent=a.room>=2?(villageRooms.get(a.room)?.kind==='shop'?'Tienda':'Casa'):a.room>=0?'Boutique':a.area==='valley'?'Valle':areaInfo(a.area).name.split(' ').slice(0,2).join(' ');
  document.body.dataset.minimap=a.area;
 }
 document.querySelector('#mini-map-button').onclick=openWorldMap;
@@ -858,7 +860,7 @@ function playChime(note,length){if(musicOn&&ctx?.state==='running')tone(note,ctx
 function worldMusicKey(){
  if(battle)return 'battle';
  const a=rivalControl?rivalControl.actor:chars[active];
- if(a.room>=0)return 'plaza';
+ if(a.room>=0)return a.room>=2?'secret':'plaza';
  if(a.area==='urban'||a.area==='gala')return a.area;
  if(secretIds.includes(a.area))return 'secret';
  if(['garden','valley','wild'].includes(a.area))return 'nature';
@@ -974,7 +976,7 @@ function updateSecrets(a){
  for(const item of secretPickups){
   const active=item.zone==='brumaflor'?!secretProgress.herbs.includes(item.idx):secretProgress.letter==='offered';
   item.sprite.visible=active;
-  if(active&&a.area===item.zone&&!battle&&dialog.style.display!=='block'&&dist(item,a.p.position)<.95){
+  if(active&&a.room<0&&a.area===item.zone&&!battle&&dialog.style.display!=='block'&&dist(item,a.p.position)<.95){
    if(item.zone==='brumaflor'){secretProgress.herbs.push(item.idx);pathToast.textContent='🌸 Flor brillante '+secretProgress.herbs.length+'/3'}
    else{secretProgress.letter='found';pathToast.textContent='✉️ ¡Carta encontrada!'}
    item.sprite.visible=false;saveSecrets();toastUntil=t+1.6;playChime(76,.16);
@@ -989,6 +991,167 @@ for(const [id,d] of Object.entries(freeAreas)){
  travelProp(d.group,'tree',d.center+6.6,-2.9,4.0,5.1,true);
  if(id==='garden'){travelProp(d.group,'tree',d.center+6.5,5.9,3.4,4.1,true);travelProp(d.group,'fountain',d.center-2.6,-.8,1.55,2.2,true)}
 }
+// Village life: no real-money transactions, no map markers for undiscovered settlements.
+const villageZones=['brumaflor','nubesol'],villageRooms=new Map(),villageDoors=[],villageNpcs=[],villageErrands=[];
+let villageSaved;try{villageSaved=JSON.parse(localStorage.getItem('kda-village-life-v1')||'{}')}catch{villageSaved={}}
+const villageState={coins:Number.isInteger(villageSaved?.coins)?Math.max(0,Math.min(999,villageSaved.coins)):6,lantern:villageSaved?.lantern===true,ribbon:villageSaved?.ribbon===true,
+ opened:Array.isArray(villageSaved?.opened)?[...new Set(villageSaved.opened.filter(n=>n===2||n===4))]:[],tasks:{}};
+for(const id of villageZones){const q=villageSaved?.tasks?.[id];villageState.tasks[id]={day:Number.isSafeInteger(q?.day)&&q.day>=1?q.day:0,stage:['offered','found','done'].includes(q?.stage)?q.stage:'none'}}
+function saveVillage(){try{localStorage.setItem('kda-village-life-v1',JSON.stringify(villageState))}catch{}}
+function villageCoins(){return '🪙 '+villageState.coins+' estrellas'}
+function roomBounds(a){
+ if(a.room<2){const c=a.room?40:-40;return {minX:c-5,maxX:c+5,minZ:-5,maxZ:5}}
+ const d=villageRooms.get(a.room),c=d?.center||0;return {minX:c-5,maxX:c+5,minZ:-5,maxZ:5}
+}
+function villageFloor(group,isShop,zone){
+ const floor=document.createElement('canvas');floor.width=floor.height=768;const q=floor.getContext('2d');
+ q.fillStyle='#e0c3a0';q.fillRect(0,0,768,768);
+ for(let y=0;y<768;y+=64){q.fillStyle=y%128?'#e2c4a3':'#d9b993';q.fillRect(0,y,768,62);q.strokeStyle='#b89574';q.lineWidth=2;q.beginPath();q.moveTo(0,y);q.lineTo(768,y);q.stroke();for(let x=-(y%128?96:0);x<768;x+=192){q.strokeRect(x,y,192,64);q.strokeStyle='#d1ad86';q.beginPath();q.moveTo(x+12,y+19);q.quadraticCurveTo(x+90,y+25,x+170,y+20);q.stroke()}}
+ q.fillStyle=zone==='brumaflor'?'#b7b4d6':'#b7c9bd';q.beginPath();q.roundRect(176,235,416,335,45);q.fill();q.strokeStyle='#f7e8ce';q.lineWidth=10;q.stroke();q.lineWidth=3;q.strokeStyle='#fff3de';q.beginPath();q.roundRect(194,253,380,299,35);q.stroke();for(let y=275;y<548;y+=55){for(let x=218;x<560;x+=55){q.fillStyle='#fff6e526';q.beginPath();q.arc(x,y,8,0,Math.PI*2);q.fill()}}
+ const tex=new T.CanvasTexture(floor);tex.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(12,12),new T.MeshBasicMaterial({map:tex,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=.02;group.add(m);
+ const wall=document.createElement('canvas');wall.width=1024;wall.height=480;const w=wall.getContext('2d');
+ const gr=w.createLinearGradient(0,0,0,480);gr.addColorStop(0,'#fff8e7');gr.addColorStop(1,zone==='brumaflor'?'#e7dae8':'#dae6db');w.fillStyle=gr;w.fillRect(0,0,1024,480);
+ for(let x=0;x<1024;x+=85){w.fillStyle='#fff9f42b';w.fillRect(x,0,39,480)}w.fillStyle='#b99c79';w.fillRect(0,390,1024,90);w.fillStyle='#9f805f';w.fillRect(0,390,1024,9);w.fillRect(0,469,1024,11);
+ for(const x of [120,750]){w.fillStyle='#c49e76';w.beginPath();w.roundRect(x,64,155,220,53);w.fill();w.fillStyle='#b3dbec';w.beginPath();w.roundRect(x+12,78,131,190,40);w.fill();w.fillStyle='#9dba9a';w.fillRect(x+12,210,131,58);w.fillStyle='#fff3df';w.fillRect(x+70,80,12,188);w.fillRect(x+12,168,131,11);w.fillStyle='#c49e76';w.fillRect(x-5,266,165,12)}
+ const wt=new T.CanvasTexture(wall);wt.colorSpace=T.SRGBColorSpace;const back=new T.Mesh(new T.PlaneGeometry(12,5.4),new T.MeshBasicMaterial({map:wt,toneMapped:false}));back.position.set(0,2.7,-5.9);group.add(back)
+}
+function buildVillageLife(){
+ const defs=[
+  {id:2,zone:'brumaflor',kind:'house',name:'Casita de las flores',center:-160,dx:-7,z:-3.1},
+  {id:3,zone:'brumaflor',kind:'shop',name:'Tienda Pétalo',center:-180,dx:7,z:-3.8},
+  {id:4,zone:'nubesol',kind:'house',name:'Casita del mensajero',center:-200,dx:-7,z:-3.1},
+  {id:5,zone:'nubesol',kind:'shop',name:'Tienda Nubecita',center:-220,dx:7,z:-3.8}
+ ];
+ for(const d of defs){
+  const zone=freeAreas[d.zone];d.x=zone.center+d.dx;villageDoors.push(d);villageRooms.set(d.id,d);
+  questMarker(zone.group,d.kind==='shop'?'🛍':'🏠',d.x,d.z+.2);
+  const g=new T.Group();g.position.x=d.center;g.visible=false;scene.add(g);rooms[d.id]=g;d.group=g;
+  villageFloor(g,d.kind==='shop',d.zone);sign(g,d.name,0,4.15,-5.7,'#674b6b');
+  const prop=(id,x,z,h,w)=>valleySprite(g,'scenery/village-'+id+'.webp',x,z,h,w);
+  prop('shelf',4.0,-4.45,3.05,2.65);
+  if(d.kind==='house'){
+   prop('bed',-3.45,-3.9,2.8,3.45);prop('table',3.35,-1.8,1.65,2.5);
+   prop('chair',-3.7,1.5,1.9,1.9);prop('chest',3.35,2.1,1.15,1.65);
+   d.actions=[{x:d.center-2.7,z:-2.0,label:'🛏 Descansar',type:'rest'},{x:d.center+2.6,z:2.75,label:'🎁 Abrir cofre',type:'chest'}];
+   questMarker(g,'☾',-2.7,-2);questMarker(g,'✦',2.6,2.75);
+  }else{
+   prop('counter',0,-3.85,2.8,3.9);prop('chair',-3.7,-1.7,1.9,1.9);prop('table',3.4,1.55,1.65,2.5);
+   d.actions=[{x:d.center,z:-1.5,label:'🛒 Ver tienda',type:'shop'}];questMarker(g,'🛍',0,-1.5);
+  }
+ }
+ for(const n of [{zone:'brumaflor',name:'Lina',asset:'lina-village'},{zone:'nubesol',name:'Timo',asset:'timo-village'}]){
+  const d=freeAreas[n.zone];valleySprite(d.group,'avatars/'+n.asset+'.webp',d.center+1.2,-1.4,2.6,1.55)
+ }
+ for(const n of [
+  {zone:'brumaflor',name:'Mara',asset:'mara-village',item:'canasta de flores',gift:'🌸',positions:[[-3.5,4.3],[0.6,2.4],[3.3,4.6],[-5.8,-1.0]],pickup:[4.1,6.3]},
+  {zone:'nubesol',name:'Nico',asset:'nico-village',item:'paquete de libros',gift:'📚',positions:[[-3.6,4.0],[4.1,0.5],[1.1,4.3],[-5.8,-1.0]],pickup:[4.3,6.3]}
+ ]){
+  const d=freeAreas[n.zone],x=d.center+n.positions[0][0],z=n.positions[0][1];n.x=x;n.z=z;n.idle='idle';n.waveUntil=0;
+  n.sprite=valleySprite(d.group,'avatars/'+n.asset+'.webp',x,z,2.65,2.65*310/520);
+  travelLoads.push(loadFrameStrip('animations/'+n.asset+'.webp',['idle','step','wave']).then(frames=>{n.frames=frames}));
+  villageNpcs.push(n);
+  const [px,pz]=n.pickup,sprite=questMarker(d.group,n.gift,d.center+px,pz);sprite.visible=false;
+  villageErrands.push({zone:n.zone,x:d.center+px,z:pz,sprite});
+ }
+}
+buildVillageLife();
+const lanternArt=document.createElement('canvas');lanternArt.width=lanternArt.height=128;const lq=lanternArt.getContext('2d'),lg=lq.createRadialGradient(64,64,3,64,64,64);lg.addColorStop(0,'#ffe4a688');lg.addColorStop(.6,'#ffd08155');lg.addColorStop(1,'#ffd08100');lq.fillStyle=lg;lq.fillRect(0,0,128,128);
+const lanternGlow=new T.Mesh(new T.PlaneGeometry(4.6,4.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(lanternArt),transparent:true,depthWrite:false,toneMapped:false}));lanternGlow.rotation.x=-Math.PI/2;lanternGlow.visible=false;scene.add(lanternGlow);
+function villageRoutine(n){
+ const h=worldWeather.state.hour,w=worldWeather.state.weather;
+ if(w==='lluvia')return {label:'se refugia de la lluvia',target:[5.5,-2.1]};
+ const step=h>=6&&h<10?0:h>=10&&h<16?1:h>=16&&h<20?2:3;
+ return {label:['pasea por las flores','hace recados','descansa en la fuente','vuelve a su casa'][step],target:n.positions[step]}
+}
+function villageTaskStatus(id){
+ const task=villageState.tasks[id];if(task.stage==='done'&&task.day!==worldWeather.state.day)return 'none';return task.stage
+}
+function updateVillageLife(a,dt){
+ const indoor=a.room>=0;
+ for(const n of villageNpcs){
+  const r=villageRoutine(n),d=freeAreas[n.zone],tx=d.center+r.target[0],tz=r.target[1],dx=tx-n.x,dz=tz-n.z,dist=Math.hypot(dx,dz);
+  n.routine=r.label;let moving=false;
+  if(a.area!==n.zone||indoor){n.x=tx;n.z=tz}
+  else if(dist>.18&&dialog.style.display!=='block'){const speed=Math.min(dist,1.28*dt);n.x+=dx/dist*speed;n.z+=dz/dist*speed;moving=true}
+  n.sprite.position.x=n.x;n.sprite.position.z=n.z;
+  const pose=n.waveUntil>t?'wave':moving&&Math.floor(t*4)%2?'step':'idle';if(n.frames&&pose!==n.idle){n.idle=pose;n.sprite.material.map=n.frames[pose].texture;n.sprite.material.needsUpdate=true}
+ }
+ for(const item of villageErrands){
+  const offered=villageState.tasks[item.zone].stage==='offered';item.sprite.visible=offered;
+  if(offered&&!indoor&&!battle&&a.area===item.zone&&dialog.style.display!=='block'&&dist(item,a.p.position)<1.1){
+   villageState.tasks[item.zone].stage='found';saveVillage();item.sprite.visible=false;toastUntil=t+2;pathToast.textContent='🎁 ¡Encargo encontrado!';playChime(80,.18)
+  }
+ }
+ const phase=worldWeather.state.phase;lanternGlow.visible=villageState.lantern&&!indoor&&(phase==='noche'||phase==='amanecer');if(lanternGlow.visible){const p=worldPos(a);lanternGlow.position.set(p.x,.055,p.z)}
+ document.body.dataset.villageCoins=String(villageState.coins);
+ document.body.dataset.villageRoom=a.room>=2?String(a.room):'';
+ if(villageZones.includes(a.area)&&!indoor){const n=villageNpcs.find(v=>v.zone===a.area);document.body.dataset.villagerRoutine=n?.routine||''}else document.body.dataset.villagerRoutine='';
+}
+function nearestVillageDoor(a){if(a.room>=0||!villageZones.includes(a.area))return null;return villageDoors.filter(d=>d.zone===a.area).reduce((best,d)=>!best||dist(d,a.p.position)<dist(best,a.p.position)?d:best,null)}
+function enterVillage(d){
+ const a=chars[active];if(!d||a.room>=0||a.area!==d.zone||dist(d,a.p.position)>2.7||rivalControl||battle)return;
+ a.room=d.id;a.p.position.set(d.center,0,3.8);clearKeys();dancing=0;cameraTo(a);updateHUD();closeDialog()
+}
+function exitVillage(){
+ const a=chars[active],d=villageRooms.get(a.room);if(!d)return;
+ a.room=-1;a.area=d.zone;a.p.position.set(d.x,0,d.z+1);clearKeys();cameraTo(a);updateHUD();closeDialog()
+}
+function villageTalk(n){
+ const a=chars[active];if(a.room>=0||a.area!==n.zone||dist(n,a.p.position)>2.9)return;
+ n.waveUntil=t+1.2;const stage=villageTaskStatus(n.zone),task=villageState.tasks[n.zone];
+ let text=stage==='none'?'¡Hola! Ahora '+n.routine+'. ¿Puedes buscar mi '+n.item+' cerca de la fuente? Te daré cuatro estrellas.':stage==='offered'?'Mi '+n.item+' está cerca de la fuente. ¡Gracias por ayudarme!':stage==='found'?'¡Encontraste mi '+n.item+'! ¿Me lo entregas?':'¡Gracias por tu ayuda! Ahora '+n.routine+'. Vuelve mañana si quieres otro encargo.';
+ show('<h2>💬 '+n.name+'</h2><img src="avatars/'+n.asset+'.webp" alt="'+n.name+'" style="height:175px;max-width:100%;object-fit:contain"><p>'+text+'</p><p>'+villageCoins()+'</p>'+(stage==='none'?'<button id="village-errand" class="story-cta">Aceptar encargo</button>':stage==='found'?'<button id="village-deliver" class="story-cta">Entregar encargo · +4 🪙</button>':'')+'<button onclick="closeDialog()">Nos vemos</button>');
+ const accept=dialog.querySelector('#village-errand');if(accept)accept.onclick=()=>{if(villageTaskStatus(n.zone)!=='none')return;task.day=worldWeather.state.day;task.stage='offered';saveVillage();closeDialog();toastUntil=t+2;pathToast.textContent='🎁 Nuevo encargo: '+n.item};
+ const deliver=dialog.querySelector('#village-deliver');if(deliver)deliver.onclick=()=>{if(task.stage!=='found')return;task.stage='done';task.day=worldWeather.state.day;villageState.coins=Math.min(999,villageState.coins+4);saveVillage();playChime(84,.24);villageTalk(n)}
+}
+const villageGoods=[
+ {id:'potion',name:'🧪 Poción de corazones',price:3,detail:'Recupera dos corazones en una batalla.'},
+ {id:'lantern',name:'🏮 Farol dorado',price:5,detail:'Ilumina el suelo alrededor de ti por la noche.'},
+ {id:'ribbon',name:'🌸 Cinta de flores',price:4,detail:'Un bonito recuerdo en tu colección.'}
+];
+function villageShop(d,message=''){
+ const a=chars[active];if(a.room!==d.id)return;
+ const row=g=>{const owned=g.id==='potion'?secretProgress.potions>=3:villageState[g.id];return '<div class="village-shop-row"><b>'+g.name+'</b><small>'+g.detail+'</small><button data-village-buy="'+g.id+'" '+(owned||villageState.coins<g.price?'disabled':'')+'>'+(owned?(g.id==='potion'?'Bolsa llena':'✓ Ya lo tienes'):'Comprar · '+g.price+' 🪙')+'</button></div>'};
+ show('<h2>🛍 '+d.name+'</h2><p>'+villageCoins()+' · Solo monedas del juego</p>'+(message?'<p class="challenge-tag">'+message+'</p>':'')+villageGoods.map(row).join('')+'<button onclick="closeDialog()">Salir del mostrador</button>');
+ dialog.querySelectorAll('[data-village-buy]').forEach(b=>b.onclick=()=>{
+  const g=villageGoods.find(x=>x.id===b.dataset.villageBuy);
+  if(!g||chars[active].room!==d.id||villageState.coins<g.price)return;
+  if(g.id==='potion'){if(secretProgress.potions>=3)return;secretProgress.potions++;saveSecrets()}
+  else{if(villageState[g.id])return;villageState[g.id]=true}
+  villageState.coins-=g.price;saveVillage();playChime(84,.22);villageShop(d,'¡Comprado! '+g.name)
+ });
+}
+function villageInsideAction(d,action){
+ if(action.type==='shop'){villageShop(d);return}
+ if(action.type==='rest'){
+  show('<h2>🛏 Descansar</h2><p>¿Descansar hasta mañana? Los aldeanos volverán a sus rutinas de la mañana y podrás hacer nuevos encargos.</p><button id="rest-village" class="story-cta">Dormir hasta las 07:00</button><button onclick="closeDialog()">Seguir explorando</button>');
+  dialog.querySelector('#rest-village').onclick=()=>{worldWeather.restUntilMorning(7);closeDialog();toastUntil=t+2;pathToast.textContent='☀️ ¡Buenos días!'};return
+ }
+ if(villageState.opened.includes(d.id)){show('<h2>🎁 Cofre de la casa</h2><p>Ya recogiste el regalo de bienvenida.</p><button onclick="closeDialog()">Cerrar</button>');return}
+ show('<h2>🎁 Regalo de bienvenida</h2><p>Una nota dice: «Para las viajeras que visiten nuestra aldea». ¡Hay tres estrellas en el cofre!</p><button id="open-village-chest" class="story-cta">Recoger 3 🪙</button><button onclick="closeDialog()">Después</button>');
+ dialog.querySelector('#open-village-chest').onclick=()=>{if(villageState.opened.includes(d.id))return;villageState.opened.push(d.id);villageState.coins=Math.min(999,villageState.coins+3);saveVillage();playChime(84,.22);closeDialog();toastUntil=t+2;pathToast.textContent='🪙 +3 estrellas'};
+}
+function refreshVillageButtons(a){
+ const enter=document.querySelector('#enter'),d=a.room>=2?villageRooms.get(a.room):null,door=nearestVillageDoor(a);
+ enter.disabled=!!rivalControl||!!battle||(!d&&a.area!=='plaza'&&(!door||dist(door,a.p.position)>2.7));
+ const label=d?'🚪 Salir a la aldea':door&&dist(door,a.p.position)<=2.7?'🚪 Entrar '+(door.kind==='shop'?'tienda':'casa'):'🚪 Entrar / salir';
+ if(enter.textContent!==label)enter.textContent=label;
+ if(d){
+  const nearest=d.actions.reduce((best,v)=>!best||dist(v,a.p.position)<dist(best,a.p.position)?v:best,null),distance=dist(nearest,a.p.position);
+  exploreButton.hidden=false;exploreButton.disabled=distance>2.7;exploreButton.textContent=distance>2.7?'✦ Acércate · '+Math.ceil(distance)+' pasos':nearest.label;exploreButton.onclick=()=>villageInsideAction(d,nearest);
+  return true;
+ }
+ if(a.room<0&&villageZones.includes(a.area)&&!battle){
+  const free=freeAreas[a.area],options=[{...free.landmark,label:free.icon+' '+free.visit,limit:3.2,action:()=>visitLandmark(free)},
+    ...villageNpcs.filter(n=>n.zone===a.area).map(n=>({x:n.x,z:n.z,label:'💬 Hablar con '+n.name,limit:2.7,action:()=>villageTalk(n)})),
+    ...villageDoors.filter(v=>v.zone===a.area).map(v=>({x:v.x,z:v.z,label:'🚪 '+v.name,limit:2.7,action:()=>enterVillage(v)}))];
+  const n=options.reduce((best,v)=>!best||dist(v,a.p.position)<dist(best,a.p.position)?v:best,null),distance=dist(n,a.p.position);
+  exploreButton.hidden=false;exploreButton.disabled=distance>n.limit;exploreButton.textContent=distance>n.limit?'✦ Acércate · '+Math.ceil(distance)+' pasos':n.label;exploreButton.onclick=n.action;
+  return true
+ }
+ return false
+}
+
 function pathSign(group,id,side,target){
  if(side==='up'||side==='down'){
   const c=areaInfo(id).center,b=areaBounds(id),z=side==='up'?b.minZ+.5:b.maxZ-.5;
@@ -1166,7 +1329,7 @@ function revisitRival(d,id){
  const offer=dialog.querySelector('#rival-offer');if(offer)offer.onclick=()=>{v.quest='offered';saveVisits();revisitRival(d,id)};
  const receive=dialog.querySelector('#rival-reward');if(receive)receive.onclick=()=>{v.quest='done';saveVisits();show('<h2>🎁 ¡Misión cumplida!</h2><p>'+reward+' se ha guardado en tu colección.</p><button id="rival-keepsakes">🎒 Ver recuerdos</button><button onclick="closeDialog()">Continuar</button>');dialog.querySelector('#rival-keepsakes').onclick=openKeepsakes};
 }
-function openKeepsakes(){show('<h2>🎒 Mis recuerdos</h2><p>'+(followVisits.urban.quest==='done'?'🎧 Insignia de True Damage ✓':'🎧 Insignia de True Damage · pendiente')+'</p><p>'+(followVisits.gala.quest==='done'?'💚 Broche de HEARTSTEEL ✓':'💚 Broche de HEARTSTEEL · pendiente')+'</p><p>🧪 Pociones mágicas: '+secretProgress.potions+'/3</p>'+(secretProgress.letter==='done'?'<p>🏡 Sello de Nubesol ✓</p>':'')+(secretProgress.castle?'<p>👑 Sello de Aurora ✓</p>':'')+(secretProgress.peaceWins?'<p>🕊️ Emblema de la Tregua ✓</p>':'')+'<button id="keepsake-journal">📒 Diario</button><button onclick="closeDialog()">Cerrar</button>');dialog.querySelector('#keepsake-journal').onclick=openSecretJournal}
+function openKeepsakes(){show('<h2>🎒 Mis recuerdos</h2><p>'+(followVisits.urban.quest==='done'?'🎧 Insignia de True Damage ✓':'🎧 Insignia de True Damage · pendiente')+'</p><p>'+(followVisits.gala.quest==='done'?'💚 Broche de HEARTSTEEL ✓':'💚 Broche de HEARTSTEEL · pendiente')+'</p><p>🧪 Pociones mágicas: '+secretProgress.potions+'/3</p><p>'+villageCoins()+'</p>'+(villageState.lantern?'<p>🏮 Farol dorado ✓</p>':'')+(villageState.ribbon?'<p>🌸 Cinta de flores ✓</p>':'')+(secretProgress.letter==='done'?'<p>🏡 Sello de Nubesol ✓</p>':'')+(secretProgress.castle?'<p>👑 Sello de Aurora ✓</p>':'')+(secretProgress.peaceWins?'<p>🕊️ Emblema de la Tregua ✓</p>':'')+'<button id="keepsake-journal">📒 Diario</button><button onclick="closeDialog()">Cerrar</button>');dialog.querySelector('#keepsake-journal').onclick=openSecretJournal}
 function startRivalQuest(d,id){
  if(adventure[id]){revisitRival(d,id);return}
  cinematic([{title:'Un encuentro inesperado',bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:d.rival,line:d.intro},{title:'Una mano amiga',bg:d.asset,portrait:outfitURL(active,chars[active].style).replace('avatars/','').replace('.webp',''),speaker:profiles[active].name,line:'¡Claro! Te ayudaré. Vamos a buscarlo.'},{title:'Ahora controlas a '+d.rival,bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:'Misión',line:'Usa las flechas para llegar a la caja 📦. Recógela y regresa a la estrella ✦.'}],()=>{
@@ -1195,6 +1358,7 @@ function refreshTravelUI(a){
   zone.homeMarker.visible=rivalControl?.id===id&&rivalControl.hasItem;
  }
  for(const [id,zone] of Object.entries(freeAreas))zone.group.visible=a.room<0;
+ if(refreshVillageButtons(a))return;
  if(d){
   let label,disabled,handler;
   if(rivalControl){
@@ -1219,20 +1383,21 @@ function updateAdventureHUD(){
  const a=chars[active];if(rivalControl){const d=districts[rivalControl.id];who.textContent=d.icon+' '+d.rival;look.textContent='Ayudando a '+d.team;}
  selectButton.textContent=rivalControl?'Ayudando al rival':battle?'Entrenamiento':'Cambiar personaje ↔';
  for(const id of ['switch','wardrobe','contest','photo','enter','dance','wave','story','uar-mode','concert-mode'])document.querySelector('#'+id).disabled=!!rivalControl||!!battle;
- document.querySelector('#enter').disabled=!!rivalControl||!!battle||a.area!=='plaza';
+ document.querySelector('#enter').disabled=!!rivalControl||!!battle||(a.room<2&&a.area!=='plaza'&&!villageZones.includes(a.area));
 }
 trainButton.onclick=openTrain;exitHelp.onclick=abandonHelp;
 document.querySelector("#uar-mode").onclick=()=>{if(!battle&&!rivalControl)location.href="concert.html#uar"};document.querySelector("#concert-mode").onclick=()=>{if(!battle&&!rivalControl)location.href="concert.html#concert"};
 
 
-document.querySelector('#enter').onclick=()=>{let a=chars[active];if(rivalControl||a.area!=='plaza')return;if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2);storyVisit(a.room)}camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);closeDialog()};
+document.querySelector('#enter').onclick=()=>{let a=chars[active];if(rivalControl||battle)return;if(a.room>=2){exitVillage();return}if(villageZones.includes(a.area)){enterVillage(nearestVillageDoor(a));return}if(a.area!=='plaza')return;if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2);storyVisit(a.room)}camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);closeDialog()};
 document.querySelector('#dance').onclick=()=>{if(rivalControl)return;dancing=3;storyDance(active);closeDialog()};
 document.querySelector('#wave').onclick=()=>{if(rivalControl)return;clearKeys();dancing=0;const c=chars[active];c.waveAt=t;c.waveUntil=t+1.05;closeDialog()};
+const worldWeather=createWorldWeather({getArea:()=>chars[active].area,getIndoor:()=>chars[active].room>=0,hudParent:document.querySelector('#hud')});
 updateHUD();cameraTo(chars[active]);
 Promise.allSettled(ready).then(results=>{document.body.dataset.avatarsReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
 Promise.allSettled(poseReady).then(results=>{document.body.dataset.posesReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
 function loop(now){
- requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;t+=dt;
+ requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;t+=dt;worldWeather.update(dt);
  foxPlaceholder.rotation.y=Math.sin(t*.9)*.15;tail.rotation.y=-.65+Math.sin(t*7)*.12;tip.position.x=.67+Math.sin(t*7)*.035;
  nubiSprite.position.y=.035;nubiSprite.rotation.z=0;
  let a=rivalControl?rivalControl.actor:chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
@@ -1240,7 +1405,7 @@ function loop(now){
  if(moving){let len=Math.hypot(dx,dz);const x=oldX+dx/len*4.7*dt,z=oldZ+dz/len*4.7*dt;
  const prev=worldPos(a);
  if(a.room<0&&!rivalControl&&!battle&&travelLoaded)crossWorld(a,x,z);
- else{const b=a.room>=0?{minX:a.room?35:-45,maxX:a.room?45:-35,minZ:-5,maxZ:5}:areaBounds(a.area);
+ else{const b=a.room>=0?roomBounds(a):areaBounds(a.area);
  a.p.position.x=T.MathUtils.clamp(x,b.minX,b.maxX);a.p.position.z=T.MathUtils.clamp(z,b.minZ,b.maxZ)}
  const next=worldPos(a);distance=Math.hypot(next.x-prev.x,next.z-prev.z);
  }
@@ -1280,10 +1445,10 @@ function loop(now){
  for(const [id,g] of Object.entries(outdoorGroups)){const b=boundsWorld(id);g.visible=a.room<0&&wp.x>=b.minX-22&&wp.x<=b.maxX+22&&wp.z>=b.minZ-22&&wp.z<=b.maxZ+22;}
 
  document.body.dataset.worldX=wp.x.toFixed(3);document.body.dataset.worldZ=wp.z.toFixed(3);
- refreshTravelUI(a);updateTDGestures();updateWild(a);updateSecrets(a);updateBattle(a,dt);setBattleUI();drawMinimap(a);
+ updateVillageLife(a,dt);refreshTravelUI(a);updateTDGestures();updateWild(a);updateSecrets(a);updateBattle(a,dt);setBattleUI();drawMinimap(a);
  for(const [id,g] of Object.entries(outdoorGroups)){const b=boundsWorld(id);g.visible=a.room<0&&wp.x>=b.minX-22&&wp.x<=b.maxX+22&&wp.z>=b.minZ-22&&wp.z<=b.maxZ+22;}
  for(const sprite of sceneryFacing)if(sprite.parent.visible)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x-sprite.parent.position.x,camera.position.z-sprite.position.z-sprite.parent.position.z);
- const cam=new T.Vector3(wp.x+(a.room<0?2.6:2.4),(a.area==='valley'||secretIds.includes(a.area))?6.5:a.room<0?4.8:3.8,wp.z+((a.area==='valley'||secretIds.includes(a.area))?10.5:a.room<0?8.3:5.6));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(wp.x,1.35,wp.z);
+ const cam=new T.Vector3(wp.x+(a.room<0?2.6:2.4),a.room>=0?3.8:(a.area==='valley'||secretIds.includes(a.area))?6.5:4.8,wp.z+(a.room>=0?5.6:(a.area==='valley'||secretIds.includes(a.area))?10.5:8.3));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(wp.x,1.35,wp.z);
  for(const c of chars){const o=offsetFor(c),cp=worldPos(c);c.renderRoot.position.set(o[0],0,o[1]);c.p.visible=c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
  for(const d of Object.values(districts)){const cp=worldPos(d.actor);d.actor.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
  nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0;
@@ -1293,7 +1458,7 @@ function loop(now){
  const reacting=nubiUntil>t;
  setNubiPose(reacting?(nubiUntil-t>.65?'paw':'smile'):'idle');
  document.body.dataset.nubiPose=nubiPose;
- const nextStatus=nearbyPath(a)||(a.area!=='plaza'?areaInfo(a.area).icon+' '+areaInfo(a.area).name+(rivalControl?' · Ayuda':battle?(battle.zone==='tregua'?' · Guerra de las banderas':' · Entrenamiento'):''):reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda');
+ const nextStatus=a.room>=2?'🏡 '+villageRooms.get(a.room).name+' · '+villageCoins():nearbyPath(a)||(a.area!=='plaza'?areaInfo(a.area).icon+' '+areaInfo(a.area).name+(villageZones.includes(a.area)?' · '+villageCoins():'')+(rivalControl?' · Ayuda':battle?(battle.zone==='tregua'?' · Guerra de las banderas':' · Entrenamiento'):''):reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda');
  if(status.textContent!==nextStatus)status.textContent=nextStatus;
  r.render(scene,camera)
 }requestAnimationFrame(loop);
