@@ -92,19 +92,50 @@ function areaAt(x,y){
  return 'Plaza de las flores';
 }
 function toast(text){$('world-toast').textContent=text;$('world-toast').hidden=false;toastUntil=elapsed+3}
+// Hints are transient: enabling one never changes the player's saved progress.
+let hintFriend=null;
+function directionHint(x,y){
+ const dx=x-player.x,dy=y-player.y,d=Math.hypot(dx,dy),steps=Math.max(1,Math.ceil(d/28));
+ const compass=['→ Derecha','↘ Abajo y derecha','↓ Abajo','↙ Abajo e izquierda','← Izquierda','↖ Arriba e izquierda','↑ Arriba','↗ Arriba y derecha'];
+ const angle=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8;
+ return compass[angle]+' · ≈ '+steps+(steps===1?' paso':' pasos')+(d<70?' · ¡Muy cerca!':'');
+}
+function updateQuestHUD(friendId){
+ const v=saved.journeys[friendId],j=JOURNEYS[friendId],f=FRIENDS.find(f=>f.id===friendId);
+ const panel=$('quest-hud'),summary=$('quest-summary'),button=$('quest-hint-button'),clue=$('quest-hint');
+ const active=v.active&&!v.done,returning=v.found.length===j.points.length;
+ panel.hidden=!active&&!v.done;button.hidden=!active;
+ if(!active&&hintFriend===friendId)hintFriend=null;
+ if(active)summary.textContent=returning?'↩ Vuelve a '+f.name:'✨ '+j.name+' · '+v.found.length+'/'+j.points.length;
+ else summary.textContent=v.done?'🎁 '+j.reward:'';
+ const showing=active&&hintFriend===friendId;
+ button.setAttribute('aria-pressed',String(showing));button.textContent=showing?'🙈 Ocultar pista':'🔎 Pista';
+ clue.hidden=!showing;
+ if(!showing){clue.textContent='';return}
+ if(returning){
+  clue.textContent=distance(player,f)<150?'💬 Ya estás cerca: pulsa Hablar con '+f.name+'.':'Regresa con '+f.name+': '+directionHint(f.x,f.y);
+  return;
+ }
+ let nearest=null,best=Infinity;
+ j.points.forEach(([x,y],i)=>{if(v.found.includes(i))return;const d=distance(player,{x,y});if(d<best){best=d;nearest={x,y}}});
+ clue.textContent=nearest?'Objeto más cercano: '+directionHint(nearest.x,nearest.y):'';
+}
+$('quest-hint-button').onclick=()=>{
+ const friendId=IDOLS[idol].friend,v=saved.journeys[friendId];
+ if(!v.active||v.done||modalOpen())return;
+ hintFriend=hintFriend===friendId?null:friendId;updateQuestHUD(friendId);
+};
 function updateHUD(){
  const profile=IDOLS[idol];$('player-name').textContent=profile.icon+' '+profile.name;$('world-hud-title').textContent=profile.trial?'💗 UAR · De prueba':'💗 UAR · Modo Mundo';
  $('world-count').textContent=Object.keys(saved.encounters).length+'/'+FRIENDS.length+' encuentros · '+Object.keys(saved.moments).length+'/'+FRIENDS.length+' momentos';
  const area=areaAt(player.x,player.y);if($('area-label').textContent!==area)$('area-label').textContent=area;
- const friendId=profile.friend,v=saved.journeys[friendId],j=JOURNEYS[friendId];$('quest-hud').hidden=!v.active&&!v.done;
- if(v.active){$('quest-hud').textContent=(v.found.length===3?'↩ Vuelve a ':'✨ '+j.name+' · ')+(v.found.length===3?FRIENDS.find(f=>f.id===friendId).name:v.found.length+'/3')}
- else if(v.done)$('quest-hud').textContent='🎁 '+j.reward;
+ updateQuestHUD(profile.friend);
  $('interact').disabled=!near||Boolean(activeBeat);$('interact').textContent=activeBeat?'🎬 ¡Mira la reacción!':near?'💬 Hablar con '+near.name:'💬 Acércate';
  $('world-help').textContent=near?'¡Estás cerca!':'Flechas o toca el camino.';
 }
 function clearMove(){keys.clear();target=null;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed')}
 function setIdol(id){
- if(!IDOLS[id])return;cancelSurprise();idol=id;clearMove();waveUntil=0;lastApproach='';$('idol-dialog').hidden=true;save();updateHUD();toast('Exploras con '+IDOLS[id].name);
+ if(!IDOLS[id])return;cancelSurprise();hintFriend=null;idol=id;clearMove();waveUntil=0;lastApproach='';$('idol-dialog').hidden=true;save();updateHUD();toast('Exploras con '+IDOLS[id].name);
 }
 function openIdols(){
  clearMove();$('idol-dialog').hidden=false;
