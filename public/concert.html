@@ -2,9 +2,47 @@
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 80% 0,#573b79 0,transparent 42%),linear-gradient(160deg,#161129,#241d40);font:16px system-ui;color:#fff4ff}main{max-width:900px;margin:auto;padding:14px 14px 36px}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}h1{font-size:clamp(24px,5vw,36px);margin:3px 0;letter-spacing:-.04em}h2{font-size:22px;margin:10px 0}h3{margin:9px 0}p{line-height:1.45;margin:8px 0 12px}.muted{color:#d7c7e7;font-size:13px}button,a.button{font:inherit;border:0;border-radius:14px;background:#44365d;color:white;padding:12px 15px;cursor:pointer;text-decoration:none;font-weight:700;touch-action:manipulation;min-height:44px}button:disabled{opacity:.42;cursor:default}button.primary{background:linear-gradient(100deg,#ce7ac7,#7971ec);box-shadow:0 6px 20px #8d5bd155}button.secondary{background:#24445b}button[aria-pressed=true],button[aria-current=true]{outline:2px solid #d5b4ff;background:#644b86}button:focus-visible,a:focus-visible{outline:3px solid #fff2a6}nav{display:flex;gap:8px;margin-bottom:14px}nav button{flex:1}.eyebrow{font-size:11px;letter-spacing:.2em;color:#f2b9e7;text-transform:uppercase;font-weight:800}.panel{border:1px solid #d7b6ff33;border-radius:20px;background:#2a2345dd;padding:14px;margin-bottom:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>button{flex:1}.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.picker button{min-width:0;padding:5px 0;font-size:12px;display:flex;flex-direction:column;align-items:center}.picker img{width:100%;height:73px;object-fit:contain}.stage-wrap{border-radius:20px;overflow:hidden;border:1px solid #987cc880;background:#120d25;box-shadow:0 16px 40px #09061870;margin-bottom:12px}.stage-wrap canvas{display:block;width:100%;height:auto}.stage-info{display:flex;align-items:center;justify-content:space-between;background:#241a3b;padding:11px;gap:8px}.meter{height:9px;background:#4b3b69;border-radius:9px;overflow:hidden;margin:12px 0}.meter>div{height:100%;background:linear-gradient(90deg,#86d6f0,#ed9bde);width:0%;transition:width .15s}.rhythm{width:100%;font-size:21px;min-height:60px;background:#54417b}.rhythm.hit{background:#d28de1;color:#1d1532;box-shadow:0 0 35px #f9a0e9}.pill{display:inline-block;background:#483764;border-radius:30px;padding:5px 10px;font-size:12px;font-weight:bold}.light{color:#b3f9db}.invite{width:100%;background:#1c172d;color:#eee1ff;border:1px solid #6e598b;border-radius:9px;padding:11px;font:13px system-ui}.scene{position:relative;overflow:hidden;background:linear-gradient(160deg,#513c74,#2a315a);border-radius:18px;min-height:220px;text-align:center;padding:12px}.scene img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.36;filter:blur(1px)}.scene-people{position:relative;display:flex;justify-content:center;gap:9px;align-items:flex-end}.scene-people img{width:40%;height:clamp(180px,49vw,300px);object-fit:contain;filter:drop-shadow(0 8px 12px #160a30)}.dialogue{background:#392a55;border-radius:16px;padding:13px 15px;border:1px solid #8d73b7;color:#fff}.dialogue b{color:#ffc5e9}.choice{width:100%;margin:5px 0}.small{font-size:13px}.hide,[hidden]{display:none!important}.toast{min-height:22px;color:#ffd4fa;font-weight:bold}.room-status{font-size:15px;color:#c2f7df;min-height:23px}.scoreboard{display:flex;gap:8px;flex-wrap:wrap}.scoreboard span{flex:1;text-align:center;background:#382b51;padding:8px;border-radius:10px}.room-actions{display:grid;gap:8px}.star{color:#fde2a0}.uar-info{border-left:3px solid #f1a8cc;padding-left:12px}.select{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.select button{font-size:13px;padding:8px 10px}.title-row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 @media(min-width:720px){#concert{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}.stage-column{min-width:0}.control-column{min-width:0}.picker img{height:100px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* UAR: illustrated, branching short stories. Scoped so the shared concert is unchanged. */
+#uar .uar-pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#uar .pair-card{display:flex;flex-direction:column;background:#36294e;border:1px solid #8b71b844;border-radius:16px;padding:0;overflow:hidden;text-align:left;min-width:0}
+#uar .pair-card .pair-picture{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#201934}
+#uar .pair-card span{display:block;padding:11px 12px 2px;font-size:16px}#uar .pair-card small{padding:0 12px 12px;color:#e6cff5;line-height:1.4;font-weight:400}
+#uar .pair-card[aria-pressed=true]{outline:2px solid #f1b2df}
+#uar .story-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#uar .scene{padding:0;min-height:0;aspect-ratio:4/3}
+#uar .scene-event{display:block;width:100%;height:100%;object-fit:cover}
+#uar .scene-caption{position:absolute;bottom:0;left:0;right:0;text-align:left;padding:22px 13px 10px;background:linear-gradient(transparent,#100e20d9);color:#fff;font-weight:800;font-size:14px}
+#uar .dialogue{line-height:1.55;min-height:82px}
+#uar .choice{text-align:left;min-height:48px}
+#uar .story-controls{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+#uar .story-controls button{flex:1;min-width:120px}
+#uar .story-progress{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+#uar .story-progress .pill{font-size:11px}
+#uar .album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#uar .album-card{background:#36294e;border-radius:12px;overflow:hidden;text-align:center;font-size:13px;padding-bottom:9px}
+#uar .album-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;margin-bottom:7px}
+#uar .album-card .locked{width:100%;aspect-ratio:4/3;display:grid;place-items:center;font-size:25px;background:linear-gradient(160deg,#261c40,#544071)}
+#uar .album-card b,#uar .album-card small{display:block;padding:0 8px}
+@media(max-width:600px){#uar .uar-pairs{grid-template-columns:1fr}#uar .pair-card{display:grid;grid-template-columns:44% 1fr;grid-template-rows:1fr 1fr}#uar .pair-card .pair-picture{grid-row:1/3;aspect-ratio:4/3;height:100%}#uar .pair-card span{font-size:15px;align-self:end}#uar .pair-card small{padding-bottom:10px}#uar .album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style></head><body><main><header><div><div class="eyebrow">K/DA · Fashion World</div><h1 id="page-title">Conciertos</h1></div><a class="button" href="./" aria-label="Volver a la plaza">← Mundo</a></header>
 <nav><button id="tab-concert" aria-current="true">🎤 Conciertos</button><button id="tab-uar" aria-current="false">💗 UAR</button></nav>
-<section id="uar" hidden><div class="panel"><div class="eyebrow">Universo Alternativo Romance</div><h2>Una historia que tú decides</h2><p class="uar-info">En UAR puedes imaginar relaciones entre personajes. Es un universo aparte: nada cambia en la historia normal de K/DA.</p><div class="row"><button class="primary" id="uar-start">✨ Un baile bajo las estrellas</button></div></div><div class="panel" id="uar-story" hidden><div id="uar-step" class="eyebrow"></div><div class="scene"><img class="bg" src="scenery/star-garden.webp" alt=""><div class="scene-people"><img src="avatars/ahri-gala.webp" alt="Ahri"><img src="avatars/sett-rival.webp" alt="Sett"></div></div><h2 id="uar-title"></h2><div class="dialogue" id="uar-dialogue"></div><div id="uar-choices"></div></div></section>
+<section id="uar" hidden>
+<div class="panel" id="uar-menu"><div class="eyebrow">Universo Alternativo Romance</div><h2>Elige tu historia</h2><p class="uar-info">Tres historias imaginarias en un universo aparte. Tú decides si los personajes se enamoran, viven una pequeña aventura o siguen siendo amigos. Nada cambia en la historia normal de K/DA.</p>
+<div class="uar-pairs">
+<button class="pair-card" id="uar-start" data-pair="ahri" aria-pressed="false"><img class="pair-picture" src="uar/ahri-sett.webp" alt="Ahri y Sett en un jardín de estrellas"><span>🦊 Ahri y Sett</span><small>Un baile bajo las estrellas<br><b data-pair-progress="ahri">0/3 finales</b></small></button>
+<button class="pair-card" data-pair="kayn" aria-pressed="false"><img class="pair-picture" src="uar/kayn-akali.webp" alt="Kayn y Akali en la azotea neón"><span>⚡ Kayn y Akali</span><small>Reto en la azotea<br><b data-pair-progress="kayn">0/3 finales</b></small></button>
+<button class="pair-card" data-pair="ezreal" aria-pressed="false"><img class="pair-picture" src="uar/ezreal-kaisa.webp" alt="Ezreal y Kai’Sa en el observatorio"><span>💎 Ezreal y Kai’Sa</span><small>El secreto del cometa<br><b data-pair-progress="ezreal">0/3 finales</b></small></button>
+</div></div>
+<div class="panel" id="uar-story" hidden>
+<div class="story-top"><div id="uar-step" class="eyebrow"></div><button id="uar-back" class="secondary" aria-label="Volver a elegir pareja">← Parejas</button></div>
+<div class="story-progress"><span class="pill" id="uar-path">✨ Nueva aventura</span><span class="pill" id="uar-potion" hidden>🧪 Poción mágica</span></div>
+<div class="scene"><img class="scene-event" id="uar-image" src="uar/ahri-sett.webp" alt="Escena de Ahri y Sett"><span class="scene-caption" id="uar-place"></span></div>
+<h2 id="uar-title" aria-live="polite"></h2><div class="dialogue" id="uar-dialogue"></div><div id="uar-choices"></div>
+<div class="story-controls"><button id="uar-previous" class="secondary">↶ Decisión anterior</button><button id="uar-replay">↻ Reiniciar historia</button></div></div>
+<div class="panel" id="uar-album"><div class="title-row"><h3>📖 Álbum de recuerdos</h3><span class="pill" id="uar-count">0/9 finales</span></div><p class="muted">Descubre finales distintos con cada pareja para llenar tu álbum. Todas las historias se pueden repetir.</p><div class="album-grid" id="uar-gallery"></div></div>
+</section>
 <section id="concert"><div class="stage-column"><div class="stage-wrap"><canvas id="stage" width="660" height="405" aria-label="Escenario de concierto con las idols"></canvas><div class="stage-info"><span id="stage-label" class="pill">✦ Ensayo</span><button id="audio" aria-pressed="false">🔇 Sonido</button></div></div><div class="panel"><div class="title-row"><h3>Ritmo del concierto</h3><span class="pill" id="rhythm-count">0 / 16</span></div><div class="meter"><div id="progress"></div></div><button class="rhythm" id="beat" disabled>🎵 Espera la luz</button><p id="performance" class="toast" aria-live="polite">Toca cuando el botón brille.</p><div class="scoreboard"><span id="my-score">Tú · 0</span><span id="friend-score" hidden>Dúo · 0</span></div><div class="select"><button id="cheer" disabled>👏 Aplaudir</button><button id="solo" class="primary">▶ Concierto solitario</button></div></div></div>
 <div class="control-column"><div class="panel"><h3>Elige tu idol</h3><div class="picker" id="picker"></div><h3>Vestuario</h3><div class="select" id="looks"></div><h3>Escenario</h3><div class="select"><button id="theme-neon" aria-pressed="true">💜 Estrellas neón</button><button id="theme-rose" aria-pressed="false">🩷 Jardín rosa</button></div></div>
 <div class="panel"><div class="eyebrow">Concierto en dúo · 2 jugadores</div><h2>👯 Sala privada</h2><p class="muted">Invita solo a alguien que conozcas, con ayuda de un adulto. Sin nombres reales, chat ni salas públicas. La sala dura 30 minutos.</p><p id="room-status" class="room-status" aria-live="polite">Aún no estás en una sala.</p><button id="create" class="primary">Crear sala e invitar</button><button id="join" class="primary" hidden>Solicitar entrada</button><div id="room-actions" hidden class="room-actions"><label id="invite-label" hidden>Enlace de invitación<input id="invite" class="invite" readonly></label><button id="copy" hidden>📋 Copiar enlace</button><button id="approve" hidden class="primary">Aceptar invitado</button><button id="start-duo" hidden class="primary" disabled>🎤 Empezar concierto juntos</button><button id="leave">Salir de sala</button></div></div></div></section>
@@ -26,16 +64,92 @@ function setTheme(t){if(running())return;theme=t;$('theme-neon').setAttribute('a
 $('theme-neon').onclick=()=>setTheme('neon');$('theme-rose').onclick=()=>setTheme('rose');
 function selectTab(tab){if(tab==='uar'&&room){$('room-status').textContent='Sal de la sala antes de abrir UAR.';return}if(tab==='uar'&&running())return;$('uar').hidden=tab!=='uar';$('concert').hidden=tab==='uar';$('page-title').textContent=tab==='uar'?'Universo UAR':'Conciertos';$('tab-uar').setAttribute('aria-current',String(tab==='uar'));$('tab-concert').setAttribute('aria-current',String(tab!=='uar'));if(!room)history.replaceState(null,'',tab==='uar'?'#uar':'#concert')}
 $('tab-uar').onclick=()=>selectTab('uar');$('tab-concert').onclick=()=>selectTab('concert');
-// The fictional story is outside the main universe and branches based on the player's selection.
-const uarStory={
-  start:{title:'Después del ensayo',speaker:'Ahri',line:'El jardín está precioso esta noche. ¿Te apetece quedarte un rato, Sett?',choices:[['Continuar','sett']]},
-  sett:{title:'La invitación',speaker:'Sett',line:'¡Claro! Hay música en la plaza. ¿Bailamos o vamos a mirar las estrellas?',choices:[['💗 Un baile romántico (UAR)','dance'],['🌟 Mirar estrellas como amigos','friends']]},
-  dance:{title:'Una canción bajo las luces',speaker:'Ahri',line:'En este universo diferente, me gustaría que este baile fuera un poco especial. ¿Te parece bien?',choices:[['Sett acepta y bailan','romanceEnd'],['Prefieren ser amigos','friends']]},
-  romanceEnd:{title:'Final UAR · Baile de estrellas',speaker:'Sett',line:'Me gustó compartir este momento contigo. ¡Fue un baile muy bonito! En este mundo, puede empezar una historia nueva.',choices:[['Volver a elegir','start']]},
-  friends:{title:'Final UAR · Amigos de las estrellas',speaker:'Sett',line:'¡Las estrellas se ven increíbles! Me alegra tener una amiga como tú, Ahri. Mañana nos vemos en el escenario.',choices:[['Volver a elegir','start']]}
+// UAR is fictional, independent of the main universe, and deliberately never changes concert profiles or outfits.
+const uarPairs={
+ ahri:{name:'Ahri y Sett',image:'uar/ahri-sett.webp',opening:'start',place:'Jardín de las estrellas',alt:'Ahri y Sett bajo la luz de las estrellas',nodes:{
+  start:{title:'Después del ensayo',speaker:'Ahri',line:'El jardín está precioso esta noche. ¿Te apetece quedarte un rato, Sett?',choices:[['Continuar','sett'],['🧪 Investigar la fuente luminosa','fountain']]},
+  sett:{title:'La invitación',speaker:'Sett',line:'¡Claro! Hay música en la plaza. ¿Bailamos, miramos las estrellas o preparamos una sorpresa para la banda?',choices:[['💗 Un baile romántico (UAR)','dance'],['🌟 Mirar estrellas como amigos','friends'],['🎁 Preparar una sorpresa','gift']]},
+  dance:{title:'Una canción bajo las luces',speaker:'Ahri',line:'En este universo diferente, me gustaría que este baile fuera un poco especial. ¿Te parece bien?',choices:[['Sett acepta y bailan','romanceEnd'],['Prefieren ser amigos','friends'],['✨ Primero encender las luces','fountain']]},
+  fountain:{title:'La fuente de las luciérnagas',speaker:'Ahri',line:'¡Mira! Una botella de luz encantada. No es para beber: su magia enciende luciérnagas decorativas. ¿La usamos para iluminar el jardín?',image:'uar/magic-potions.webp',imageAlt:'Botellas de luz mágica decorativa',potion:'Luz',place:'Fuente secreta del jardín',choices:[['🧪 Guardar la poción de luz','light'],['Volver al jardín','sett']]},
+  light:{title:'Una noche brillante',speaker:'Sett',line:'¡Las luciérnagas iluminan todo! Podemos invitar a los demás a una fiesta, o disfrutar el paisaje como amigos.',potion:'Luz',choices:[['🎉 Invitar a todo el grupo','gift'],['🌟 Disfrutar del paisaje','friends']]},
+  gift:{title:'Una sorpresa para la banda',speaker:'Ahri',line:'Colgaré las guirnaldas. Tú puedes repartir invitaciones a nuestros compañeros. ¡La plaza será preciosa!',choices:[['🎊 Abrir la fiesta','party'],['Cambiar de idea y bailar','dance']]},
+  romanceEnd:{title:'Final UAR · Baile de estrellas',speaker:'Sett',line:'Me gustó compartir este momento contigo. ¡Fue un baile muy bonito! En este universo puede empezar una historia nueva.',final:'romanceEnd',choices:[['Volver a elegir','start']]},
+  friends:{title:'Final UAR · Amigos de las estrellas',speaker:'Sett',line:'¡Las estrellas se ven increíbles! Me alegra tener una amiga como tú, Ahri. Mañana nos vemos en el escenario.',final:'friends',choices:[['Volver a elegir','start']]},
+  party:{title:'Final UAR · Fiesta de luciérnagas',speaker:'Ahri',line:'¡Llegaron todos! La noche se convirtió en una celebración luminosa. Nuestro recuerdo de hoy será la fiesta que organizamos juntos.',final:'ahri-party',choices:[['Volver a elegir','start']]}
+ },endings:[['romanceEnd','💗 Baile de estrellas'],['friends','🌟 Amigos de las estrellas'],['ahri-party','🎊 Fiesta de luciérnagas']]},
+ kayn:{name:'Kayn y Akali',image:'uar/kayn-akali.webp',opening:'k-start',place:'Azotea neón',alt:'Kayn y Akali durante una noche de neón',nodes:{
+  'k-start':{title:'Una invitación inesperada',speaker:'Kayn',line:'¿Te atreves a inventar un ritmo conmigo? Encontré una azotea con una vista espectacular.',choices:[['🎧 Aceptar el reto musical','k-beat'],['🧪 Mirar el frasco resplandeciente','k-potion'],['🌆 Disfrutar de la ciudad','k-view']]},
+  'k-beat':{title:'El desafío neón',speaker:'Akali',line:'¡Trato hecho! Yo invento el primer compás, tú el siguiente. ¿Hacemos un dúo para el concierto o un pequeño desafío de baile?',choices:[['🎤 Preparar un dúo amistoso','k-duo'],['💗 Proponer un baile especial','k-dance'],['✨ Buscar una sorpresa luminosa','k-potion']]},
+  'k-potion':{title:'La botella de estrellas',speaker:'Kayn',line:'Es una poción imaginaria que hace bailar las luces. ¡No se bebe! Podemos llevarla al escenario y crear efectos de colores.',image:'uar/magic-potions.webp',imageAlt:'Botellas de luz mágica decorativa',potion:'Neón',choices:[['🧪 Guardar la poción neón','k-show'],['🎧 Volver al reto','k-beat']]},
+  'k-view':{title:'Encima de las luces',speaker:'Akali',line:'¡Qué tranquila se ve la ciudad desde aquí! Me alegra que me hayas enseñado este lugar. ¿Nos quedamos a inventar canciones como amigos?',choices:[['🌟 Sí, como amigos','k-friends'],['🎧 Ensayar un dúo','k-beat'],['💗 Hablar de nuestros sentimientos','k-dance']]},
+  'k-duo':{title:'Un ritmo compartido',speaker:'Kayn',line:'¡Lo conseguimos! Tu idea hizo que mi parte suene increíble. Somos un gran equipo. ¿Lo estrenamos juntos?',choices:[['🤝 Estrenar como amigos','k-friends'],['🎊 Añadir luces mágicas','k-show']]},
+  'k-dance':{title:'Una pregunta bajo el neón',speaker:'Akali',line:'Esta noche me ha encantado. En este universo alternativo podríamos compartir un baile romántico, si a ti también te apetece. ¿Qué opinas?',choices:[['💗 Los dos aceptan bailar','k-romance'],['🌟 Prefieren seguir siendo amigos','k-friends'],['🎤 Proponer un concierto','k-show']]},
+  'k-show':{title:'La azotea se ilumina',speaker:'Akali',line:'¡Las luces forman estrellas! Invitemos al grupo a escuchar nuestro estreno. Cada uno puede aportar una melodía original.',choices:[['🎉 Estrenar la sorpresa','k-neon'],['🤝 Terminar el ensayo como amigos','k-friends']]},
+  'k-romance':{title:'Final UAR · Neón y corazones',speaker:'Kayn',line:'¡Qué buen baile, Akali! En esta historia alternativa, los dos deciden volver a bailar juntos otro día.',final:'k-romance',choices:[['Volver a elegir','k-start']]},
+  'k-friends':{title:'Final UAR · Compañeros de ritmo',speaker:'Akali',line:'¡Así me gusta! Dos amigos, una azotea y un ritmo que inventamos juntos. ¡Nos vemos en el próximo ensayo!',final:'k-friends',choices:[['Volver a elegir','k-start']]},
+  'k-neon':{title:'Final UAR · Festival neón',speaker:'Kayn',line:'¡El estreno fue una fiesta de colores! Toda la banda aplaudió nuestra sorpresa. Guardemos este recuerdo en el álbum.',final:'k-neon',choices:[['Volver a elegir','k-start']]}
+ },endings:[['k-romance','💗 Neón y corazones'],['k-friends','🌟 Compañeros de ritmo'],['k-neon','🎊 Festival neón']]},
+ ezreal:{name:'Ezreal y Kai’Sa',image:'uar/ezreal-kaisa.webp',opening:'e-start',place:'Observatorio del cometa',alt:'Ezreal y Kai’Sa ante un cielo de cometas',nodes:{
+  'e-start':{title:'Un descubrimiento sorpresa',speaker:'Ezreal',line:'Kai’Sa, encontré un observatorio antiguo. ¡Dicen que esta noche pasa un cometa azul! ¿Me ayudas a descubrir dónde se encuentra?',choices:[['🔭 Buscar el cometa','e-map'],['🧪 Investigar el cristal brillante','e-potion'],['🎵 Escuchar el viento desde la terraza','e-talk']]},
+  'e-map':{title:'El mapa de las estrellas',speaker:'Kai’Sa',line:'Las constelaciones forman una pista. Si miramos al este, veremos el cometa justo antes del amanecer. ¡Sigamos las estrellas!',choices:[['✨ Ir a la terraza','e-view'],['🧪 Encender el farol mágico','e-potion'],['🌟 Dibujar los descubrimientos','e-sketch']]},
+  'e-potion':{title:'Una brújula mágica',speaker:'Ezreal',line:'Esta poción fantástica no es para beber: al ponerla junto al cristal, aparecen estrellas que señalan el camino. ¿La llevamos al telescopio?',image:'uar/magic-potions.webp',imageAlt:'Botellas de luz mágica decorativa',potion:'Cometa',choices:[['🧪 Guardar la poción del cometa','e-view'],['🔭 Usar el mapa normal','e-map']]},
+  'e-talk':{title:'Una pausa en el cielo',speaker:'Kai’Sa',line:'A veces lo mejor de una aventura es escuchar y hablar con alguien. Podemos hacer una promesa de amistad o imaginar una salida romántica en UAR.',choices:[['🤝 Prometer otra aventura de amigos','e-friends'],['💗 Proponer una salida especial','e-romanceTalk'],['🔭 Seguir buscando el cometa','e-map']]},
+  'e-view':{title:'¡El cometa azul!',speaker:'Ezreal',line:'¡Lo veo! Parece una cinta de luz cruzando el cielo. ¿Hacemos un dibujo para el grupo, pedimos un deseo de amistad o compartimos un momento especial?',choices:[['✏️ Dibujar un recuerdo','e-sketch'],['🌟 Pedir un deseo de amistad','e-friends'],['💗 Compartir un momento romántico','e-romanceTalk']]},
+  'e-sketch':{title:'Un recuerdo del observatorio',speaker:'Kai’Sa',line:'Dibujemos el cometa tal como se ve y llevemos el dibujo al ensayo. ¡Así nuestros amigos también podrán imaginar la noche!',choices:[['🎁 Terminar el regalo','e-discovery'],['🔭 Volver al telescopio','e-view']]},
+  'e-romanceTalk':{title:'Un deseo compartido',speaker:'Ezreal',line:'Me gustó esta aventura contigo. En este universo alternativo, ¿quieres que planifiquemos juntos una salida especial? También podemos seguir siendo amigos.',choices:[['💗 Ambos quieren otra cita','e-romance'],['🌟 Prefieren amistad','e-friends'],['✨ Dibujar el cielo','e-sketch']]},
+  'e-romance':{title:'Final UAR · Dos deseos y un cometa',speaker:'Kai’Sa',line:'¡Sí! En esta historia alternativa, los dos deciden quedar otra vez para explorar el cielo y compartir un momento especial.',final:'e-romance',choices:[['Volver a elegir','e-start']]},
+  'e-friends':{title:'Final UAR · Exploradores amigos',speaker:'Ezreal',line:'¡Somos un equipo de grandes exploradores! Nuestra próxima aventura tendrá más estrellas y pistas por resolver.',final:'e-friends',choices:[['Volver a elegir','e-start']]},
+  'e-discovery':{title:'Final UAR · El mapa del cometa',speaker:'Kai’Sa',line:'Nuestro dibujo ya está en el mural de la banda. Todos quieren visitar el observatorio. ¡Misión cumplida!',final:'e-discovery',choices:[['Volver a elegir','e-start']]}
+ },endings:[['e-romance','💗 Dos deseos y un cometa'],['e-friends','🌟 Exploradores amigos'],['e-discovery','🎁 El mapa del cometa']]}
 };
-function story(k){const node=uarStory[k];$('uar-story').hidden=false;$('uar-step').textContent=node.title.startsWith('Final')?'✨ Final desbloqueado':'Capítulo 1 · Ahri y Sett';$('uar-title').textContent=node.title;$('uar-dialogue').innerHTML='<b>'+node.speaker+':</b><br>'+node.line;$('uar-choices').innerHTML=node.choices.map(([label,next])=>'<button class="choice primary" data-next="'+next+'">'+label+'</button>').join('');$('uar-choices').querySelectorAll('button').forEach(b=>b.onclick=()=>story(b.dataset.next));if(node.title.startsWith('Final')){try{const endings=JSON.parse(localStorage.getItem('kda-uar-endings')||'[]');if(!endings.includes(k))localStorage.setItem('kda-uar-endings',JSON.stringify([...endings,k]))}catch{}}}
-$('uar-start').onclick=()=>story('start');
+let uarPair='ahri',uarNode='',uarHistory=[],uarPotion='';
+const allEndings=Object.values(uarPairs).flatMap(p=>p.endings.map(e=>e[0]));
+let uarEndings=[];try{const arr=JSON.parse(localStorage.getItem('kda-uar-endings')||'[]');if(Array.isArray(arr))uarEndings=[...new Set(arr.filter(e=>allEndings.includes(e)))]}catch{}
+function updateUarAlbum(){
+ $('uar-count').textContent=uarEndings.length+'/9 finales';
+ $('uar-gallery').replaceChildren();
+ for(const [pairId,pair] of Object.entries(uarPairs)){
+  const found=pair.endings.filter(([id])=>uarEndings.includes(id)).length;
+  document.querySelector('[data-pair-progress="'+pairId+'"]').textContent=found+'/3 finales';
+  for(const [id,label] of pair.endings){
+   const card=document.createElement('div');card.className='album-card';
+   const unlocked=uarEndings.includes(id);
+   if(unlocked){const img=new Image();img.src=pair.image;img.alt=pair.alt;card.append(img)}else{const locked=document.createElement('div');locked.className='locked';locked.textContent='🔒';card.append(locked)}
+   const caption=document.createElement('b');caption.textContent=unlocked?label:'Recuerdo sin descubrir';card.append(caption);
+   const name=document.createElement('small');name.textContent=pair.name;card.append(name);$('uar-gallery').append(card);
+  }
+ }
+}
+function renderUarNode(k,{scroll=true}={}){
+ const pair=uarPairs[uarPair],node=pair.nodes[k];if(!node)return;
+ uarNode=k;
+ $('uar-story').hidden=false;
+ $('uar-menu').hidden=true;
+ $('uar-step').textContent=node.final?'✨ Final desbloqueado':pair.name+' · Escena '+(uarHistory.length+1);
+ $('uar-title').textContent=node.title;
+ $('uar-path').textContent=node.final?'🏅 Recuerdo conseguido':uarHistory.length?'Escena '+(uarHistory.length+1):'✨ Nueva aventura';
+ $('uar-potion').hidden=!uarPotion;$('uar-potion').textContent=uarPotion?'🧪 Poción de '+uarPotion:'';
+ $('uar-place').textContent=node.place||pair.place;
+ const img=$('uar-image'),path=node.image||pair.image;if(img.getAttribute('src')!==path)img.src=path;img.alt=node.imageAlt||pair.alt;
+ const speaker=document.createElement('b');speaker.textContent=node.speaker+':';
+ $('uar-dialogue').replaceChildren(speaker,document.createElement('br'),document.createTextNode(node.line));
+ $('uar-choices').replaceChildren();
+ for(const [label,next] of node.choices){
+  const button=document.createElement('button');button.className='choice primary';button.dataset.next=next;button.textContent=label;
+  button.onclick=()=>{if(next===pair.opening){startUarPair(uarPair);return}uarHistory.push({node:uarNode,potion:uarPotion});if(node.potion&&label.includes('Guardar la poción'))uarPotion=node.potion;renderUarNode(next)};$('uar-choices').append(button);
+ }
+ $('uar-previous').disabled=!uarHistory.length;
+ if(node.final&&!uarEndings.includes(node.final)){
+  uarEndings.push(node.final);try{localStorage.setItem('kda-uar-endings',JSON.stringify(uarEndings))}catch{}updateUarAlbum();
+ }
+ if(scroll)requestAnimationFrame(()=>$('uar-story').scrollIntoView({block:'start',behavior:'auto'}));
+}
+function startUarPair(pair){if(!uarPairs[pair])return;uarPair=pair;uarHistory=[];uarPotion='';document.querySelectorAll('[data-pair]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pair===pair)));renderUarNode(uarPairs[pair].opening)}
+document.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>startUarPair(b.dataset.pair));
+$('uar-back').onclick=()=>{$('uar-menu').hidden=false;$('uar-story').hidden=true;document.querySelectorAll('[data-pair]').forEach(b=>b.setAttribute('aria-pressed','false'));$('uar-menu').scrollIntoView({block:'start'})};
+$('uar-replay').onclick=()=>startUarPair(uarPair);
+$('uar-previous').onclick=()=>{const old=uarHistory.pop();if(!old)return;uarPotion=old.potion;renderUarNode(old.node)};
+updateUarAlbum();
 const stage=$('stage'),ctx=stage.getContext('2d'),imageCache=new Map();
 function pic(url){if(!imageCache.has(url)){const a=new Image();a.src=url;imageCache.set(url,a)}return imageCache.get(url)}
 for(let i=0;i<4;i++){pic(outfitURL(i,3));pic('animations/'+profiles[i][1]+'.webp')}
