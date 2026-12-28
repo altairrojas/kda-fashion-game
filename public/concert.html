@@ -55,7 +55,7 @@
 <div class="story-controls"><button id="uar-previous" class="secondary">↶ Decisión anterior</button><button id="uar-replay">↻ Reiniciar historia</button></div></div>
 <div class="panel" id="uar-album"><div class="title-row"><h3>📖 Álbum de recuerdos</h3><span class="pill" id="uar-count">0/9 finales</span></div><p class="muted">Descubre finales distintos con cada pareja para llenar tu álbum. Todas las historias se pueden repetir.</p><div class="album-grid" id="uar-gallery"></div></div>
 </section>
-<section id="concert"><div class="stage-column"><div class="stage-wrap"><canvas id="stage" width="660" height="405" aria-label="Escenario de concierto con las idols"></canvas><div class="stage-info"><span id="stage-label" class="pill">✦ Ensayo</span><button id="audio" aria-pressed="false">🔇 Sonido</button></div></div><div class="panel"><div class="title-row"><h3>Ritmo del concierto</h3><span class="pill" id="rhythm-count">0 / 16</span></div><div class="meter"><div id="progress"></div></div><button class="rhythm" id="beat" disabled>🎵 Espera la luz</button><p id="performance" class="toast" aria-live="polite">Toca cuando el botón brille.</p><div class="scoreboard"><span id="my-score">Tú · 0</span><span id="friend-score" hidden>Dúo · 0</span></div><div class="select"><button id="cheer" disabled>👏 Aplaudir</button><button id="solo" class="primary">▶ Concierto solitario</button></div></div></div>
+<section id="concert"><div class="stage-column"><div class="stage-wrap"><canvas id="stage" width="660" height="405" aria-label="Escenario de concierto con las idols"></canvas><div class="stage-info"><span id="stage-label" class="pill">✦ Ensayo</span><button id="audio" aria-pressed="false">🔇 Sonido</button></div></div><p class="muted" id="soundtrack-name" style="margin:7px 4px 10px">🎶 Chispas de neón · música original</p><div class="panel"><div class="title-row"><h3>Ritmo del concierto</h3><span class="pill" id="rhythm-count">0 / 16</span></div><div class="meter"><div id="progress"></div></div><button class="rhythm" id="beat" disabled>🎵 Espera la luz</button><p id="performance" class="toast" aria-live="polite">Toca cuando el botón brille.</p><div class="scoreboard"><span id="my-score">Tú · 0</span><span id="friend-score" hidden>Dúo · 0</span></div><div class="select"><button id="cheer" disabled>👏 Aplaudir</button><button id="solo" class="primary">▶ Concierto solitario</button></div></div></div>
 <div class="control-column"><div class="panel"><h3>Elige tu idol</h3><div class="picker" id="picker"></div><h3>Vestuario</h3><div class="select" id="looks"></div><h3>Escenario</h3><div class="select"><button id="theme-neon" aria-pressed="true">💜 Estrellas neón</button><button id="theme-rose" aria-pressed="false">🩷 Jardín rosa</button></div></div>
 <div class="panel"><div class="eyebrow">Concierto en dúo · 2 jugadores</div><h2>👯 Sala privada</h2><p class="muted">Invita solo a alguien que conozcas, con ayuda de un adulto. Sin nombres reales, chat ni salas públicas. La sala dura 30 minutos.</p><p id="room-status" class="room-status" aria-live="polite">Aún no estás en una sala.</p><button id="create" class="primary">Crear sala e invitar</button><button id="join" class="primary" hidden>Solicitar entrada</button><div id="room-actions" hidden class="room-actions"><label id="invite-label" hidden>Enlace de invitación<input id="invite" class="invite" readonly></label><button id="copy" hidden>📋 Copiar enlace</button><button id="approve" hidden class="primary">Aceptar invitado</button><button id="start-duo" hidden class="primary" disabled>🎤 Empezar concierto juntos</button><button id="leave">Salir de sala</button></div></div></div></section>
 </main><script type="module">
@@ -72,7 +72,7 @@ function renderPicker(){
  $('looks').innerHTML=available(idol).map(n=>'<button data-style="'+n+'" aria-pressed="'+(style===n)+'">'+(n===4?(idol===1?'Cometa neón':'Viajera estelar'):lookNames[n])+'</button>').join('');
  $('looks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(running())return;style=+b.dataset.style;renderPicker();syncSoon()});
 }
-function setTheme(t){if(running())return;theme=t;$('theme-neon').setAttribute('aria-pressed',String(t==='neon'));$('theme-rose').setAttribute('aria-pressed',String(t==='rose'))}
+function setTheme(t){if(running())return;theme=t;$('theme-neon').setAttribute('aria-pressed',String(t==='neon'));$('theme-rose').setAttribute('aria-pressed',String(t==='rose'));updateSoundtrackLabel()}
 $('theme-neon').onclick=()=>setTheme('neon');$('theme-rose').onclick=()=>setTheme('rose');
 function selectTab(tab){if(tab==='uar'&&room){$('room-status').textContent='Sal de la sala antes de abrir UAR.';return}if(tab==='uar'&&running())return;$('uar').hidden=tab!=='uar';$('concert').hidden=tab==='uar';$('page-title').textContent=tab==='uar'?'Universo UAR':'Conciertos';$('tab-uar').setAttribute('aria-current',String(tab==='uar'));$('tab-concert').setAttribute('aria-current',String(tab!=='uar'));if(!room)history.replaceState(null,'',tab==='uar'?'#uar':'#concert')}
 $('tab-uar').onclick=()=>selectTab('uar');$('tab-concert').onclick=()=>selectTab('concert');
@@ -180,20 +180,58 @@ updateUarAlbum();
 const stage=$('stage'),ctx=stage.getContext('2d'),imageCache=new Map();
 function pic(url){if(!imageCache.has(url)){const a=new Image();a.src=url;imageCache.set(url,a)}return imageCache.get(url)}
 for(let i=0;i<4;i++){pic(outfitURL(i,3));pic('animations/'+profiles[i][1]+'.webp')}
-let room=null,partner=null,round=null,score=0,hitNotes=new Set(),cheer=0,lastNote=-1,finalized=false,sound=null,soundOn=false,serverOffset=0,polling=false,pollTimer=0,lastError='';
+let room=null,partner=null,round=null,score=0,hitNotes=new Set(),cheer=0,finalized=false,sound=null,soundOn=false,serverOffset=0,polling=false,pollTimer=0,lastError='';
 const NOTE_COUNT=16,INTERVAL=1100,LEAD=1300,DURATION=23000;
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),a=>a.toString(16).padStart(2,'0')).join('');
 function clockNow(){return room?Date.now()+serverOffset:Date.now()}
 function elapsed(){return round?clockNow()-round.start:-Infinity}
 function running(){return !!round&&elapsed()<DURATION}
-function newRound(r){if(!r||r.id===round?.id)return;round=r;theme=r.theme;score=0;hitNotes=new Set();lastNote=-1;finalized=false;$('performance').textContent='¡Prepárate!';requestAnimationFrame(()=>$('stage').scrollIntoView({block:'start',behavior:'smooth'}));$('theme-neon').setAttribute('aria-pressed',String(theme==='neon'));$('theme-rose').setAttribute('aria-pressed',String(theme==='rose'))}
+function newRound(r){if(!r||r.id===round?.id)return;stopConcertTrack();round=r;theme=r.theme;score=0;hitNotes=new Set();finalized=false;updateSoundtrackLabel();syncConcertTrack();$('performance').textContent='¡Prepárate!';requestAnimationFrame(()=>$('stage').scrollIntoView({block:'start',behavior:'smooth'}));$('theme-neon').setAttribute('aria-pressed',String(theme==='neon'));$('theme-rose').setAttribute('aria-pressed',String(theme==='rose'))}
 function localLook(){return {idol,style,score,cheer,round:round?.id||''}}
-function audioTick(i){
- if(!soundOn||!sound||sound.state!=='running')return;
- const at=sound.currentTime,beat=sound.createOscillator(),gain=sound.createGain();beat.type='sine';beat.frequency.setValueAtTime(135,at);beat.frequency.exponentialRampToValueAtTime(48,at+.13);gain.gain.setValueAtTime(.20,at);gain.gain.exponentialRampToValueAtTime(.001,at+.19);beat.connect(gain).connect(sound.destination);beat.start(at);beat.stop(at+.2);
- const notes=[57,60,64,67,62,65,69,64,57,64,60,67,62,57,65,69],hz=440*Math.pow(2,(notes[i%notes.length]-69)/12),o=sound.createOscillator(),g=sound.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.055,at+.03);g.gain.exponentialRampToValueAtTime(.001,at+.42);o.connect(g).connect(sound.destination);o.start(at);o.stop(at+.44);
+// Original 23-second stereo arrangements. A quarter note is 550 ms, so every
+// scored light aligns with two beats, from the shared 1.3-second downbeat.
+// Use the authoritative round clock, not repeated oscillator clicks or a drifting timer.
+const soundtrackInfo={neon:{name:'Chispas de neón',url:'audio/concert-neon.mp3'},rose:{name:'Jardín lunar',url:'audio/concert-rose.mp3'}};
+let musicSource=null,musicRound=null,musicEpoch=0;
+const musicBuffers=new Map();
+function updateSoundtrackLabel(){$('soundtrack-name').textContent='🎶 '+soundtrackInfo[theme].name+' · música original'}
+function getTrackBuffer(t){
+ if(!musicBuffers.has(t)){
+  const promise=fetch(soundtrackInfo[t].url).then(res=>{if(!res.ok)throw Error('No se pudo cargar la música.');return res.arrayBuffer()}).then(bytes=>sound.decodeAudioData(bytes));
+  musicBuffers.set(t,promise);promise.catch(()=>{if(musicBuffers.get(t)===promise)musicBuffers.delete(t)});
+ }
+ return musicBuffers.get(t);
 }
-$('audio').onclick=async()=>{try{if(!sound)sound=new (window.AudioContext||window.webkitAudioContext)();soundOn=!soundOn;if(soundOn)await sound.resume();else await sound.suspend();$('audio').textContent=soundOn?'🎵 Sonido':'🔇 Sonido';$('audio').setAttribute('aria-pressed',String(soundOn))}catch{$('performance').textContent='El sonido no está disponible.'}};
+function stopConcertTrack(){
+ musicEpoch++;musicRound=null;
+ if(musicSource){try{musicSource.stop()}catch{}try{musicSource.disconnect()}catch{}musicSource=null}
+ document.body.dataset.musicState=soundOn?'ready':'muted';
+}
+async function syncConcertTrack(){
+ if(!round||!soundOn||!sound||sound.state!=='running'||elapsed()>=DURATION||musicRound===round.id)return;
+ const id=round.id,t=round.theme,epoch=musicEpoch;musicRound=id;document.body.dataset.musicState='loading';
+ try{
+  const buffer=await getTrackBuffer(t);
+  if(epoch!==musicEpoch||!soundOn||sound.state!=='running'||round?.id!==id)return;
+  const e=elapsed();if(e>=DURATION)return;
+  const offset=Math.max(0,e/1000),delay=Math.max(0,-e/1000),remaining=Math.min(buffer.duration-offset,DURATION/1000-offset);
+  if(remaining<=0)return;
+  const source=sound.createBufferSource();source.buffer=buffer;source.connect(sound.destination);musicSource=source;
+  source.onended=()=>{if(musicSource===source){musicSource=null;document.body.dataset.musicState='finished'}try{source.disconnect()}catch{}};
+  source.start(sound.currentTime+delay,offset,remaining);
+  document.body.dataset.musicState=delay>0?'scheduled':'playing';document.body.dataset.musicTheme=t;document.body.dataset.musicOffset=offset.toFixed(3);
+ }catch(err){if(epoch===musicEpoch){document.body.dataset.musicState='error';$('soundtrack-name').textContent='🎶 No se pudo cargar la música. Apaga y vuelve a activar el sonido.'}}
+}
+$('audio').onclick=async()=>{
+ const button=$('audio');button.disabled=true;
+ try{
+  if(!sound){sound=new (window.AudioContext||window.webkitAudioContext)();sound.onstatechange=()=>{if(!soundOn)return;if(sound.state==='running')syncConcertTrack();else stopConcertTrack()}}
+  if(soundOn){soundOn=false;stopConcertTrack();await sound.suspend()}
+  else{await sound.resume();soundOn=true;document.body.dataset.musicState='ready';updateSoundtrackLabel();getTrackBuffer(theme).catch(()=>{});getTrackBuffer(theme==='neon'?'rose':'neon').catch(()=>{});syncConcertTrack()}
+  button.textContent=soundOn?'🎵 Sonido':'🔇 Sonido';button.setAttribute('aria-pressed',String(soundOn));
+ }catch{$('performance').textContent='El sonido no está disponible.'}finally{button.disabled=false}
+};
+document.body.dataset.musicState='muted';updateSoundtrackLabel();
 function avatar(q,x,y,height,dance,phase){
  const p=profiles[q.idol]||profiles[2],n=q.style;
  let im=pic(outfitURL(q.idol,n)),sx=0,sy=0,sw=im.naturalWidth,sh=im.naturalHeight;
@@ -232,8 +270,8 @@ function updateRhythm(){
  $('progress').style.width=(Math.max(0,Math.min(100,e/DURATION*100)))+'%';$('beat').disabled=!active;
  $('beat').classList.toggle('hit',active&&near&&!hitNotes.has(idx));$('beat').textContent=e<0?'🎵 Prepárate…':active?near&&!hitNotes.has(idx)?'✨ ¡TOCA!':'🎵 Sigue el ritmo':'🎤 Concierto terminado';
  $('stage-label').textContent=e<0?'Cuenta atrás':active?'🎤 EN VIVO · '+passed+'/'+NOTE_COUNT:'✨ Resultado';
- if(active&&idx>=0&&idx<NOTE_COUNT&&e>=LEAD+idx*INTERVAL-70&&lastNote<idx){lastNote=idx;audioTick(idx)}
- if(e>=DURATION&&!finalized){finalized=true;$('performance').textContent='¡Concierto terminado! '+score+' de '+NOTE_COUNT+' aciertos. '+(score>=12?'🌟 ¡Estrella del escenario!':'✨ ¡Buen ensayo!');syncSoon();updateRoomUI()}
+ if(active&&document.body.dataset.musicState==='scheduled')document.body.dataset.musicState='playing';
+ if(e>=DURATION&&!finalized){finalized=true;stopConcertTrack();$('performance').textContent='¡Concierto terminado! '+score+' de '+NOTE_COUNT+' aciertos. '+(score>=12?'🌟 ¡Estrella del escenario!':'✨ ¡Buen ensayo!');syncSoon();updateRoomUI()}
 }
 setInterval(updateRhythm,50);
 $('beat').onclick=()=>{if(!running()||elapsed()<0)return;const e=elapsed(),i=Math.round((e-LEAD)/INTERVAL);if(i>=0&&i<NOTE_COUNT&&Math.abs(e-LEAD-i*INTERVAL)<=490&&!hitNotes.has(i)){hitNotes.add(i);score++;$('performance').textContent='¡Perfecto! ✨ '+score+'/'+NOTE_COUNT;syncSoon()}else $('performance').textContent='Escucha y espera la siguiente luz.'};
@@ -258,7 +296,7 @@ function useResponse(data){
  lastError='';if(Number.isFinite(data.serverNow))serverOffset=data.serverNow-Date.now();
  roomState=data;partner=data.partner||null;if(data.round)newRound(data.round);updateRoomUI();
 }
-function closeLocal(msg){room=null;partner=null;roomState=null;inviteURL='';lastError='';clearInterval(pollTimer);pollTimer=0;incoming=null;round=null;score=0;hitNotes.clear();history.replaceState(null,'','#concert');$('room-status').textContent=msg;$('beat').disabled=true;$('beat').textContent='🎵 Espera la luz';$('rhythm-count').textContent='0 / 16';$('my-score').textContent='Tú · 0';$('stage-label').textContent='✦ Ensayo';$('progress').style.width='0%';updateRoomUI()}
+function closeLocal(msg){stopConcertTrack();room=null;partner=null;roomState=null;inviteURL='';lastError='';clearInterval(pollTimer);pollTimer=0;incoming=null;round=null;score=0;hitNotes.clear();history.replaceState(null,'','#concert');$('room-status').textContent=msg;$('beat').disabled=true;$('beat').textContent='🎵 Espera la luz';$('rhythm-count').textContent='0 / 16';$('my-score').textContent='Tú · 0';$('stage-label').textContent='✦ Ensayo';$('progress').style.width='0%';updateRoomUI()}
 async function sync(){if(!room||polling||document.hidden)return;const current=room;polling=true;try{const response=await request('poll');if(room===current)useResponse(response)}catch(err){if(room===current){if(err.status===410||err.status===403||err.status===409){closeLocal(err.message)}else{lastError='Reconectando… '+err.message;updateRoomUI()}}}finally{polling=false}}
 function syncSoon(){/* scheduled polling sends the latest choices and score without flooding the server */}
 function beginPolling(){clearInterval(pollTimer);pollTimer=setInterval(sync,2200);sync()}
@@ -270,6 +308,6 @@ async function command(action,extra={}){const current=room,until=Date.now()+5000
 $('approve').onclick=()=>command('approve',{pending:roomState.pending.id});
 $('start-duo').onclick=()=>command('start',{theme});
 $('leave').onclick=async()=>{if(!room)return;$('leave').disabled=true;try{await request('leave')}catch{}finally{$('leave').disabled=false;closeLocal('Saliste de la sala.')}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();syncConcertTrack()}});
 renderPicker();if(incoming){$('room-status').textContent='¡Tienes una invitación! Solicita entrada a tu amigo.';updateRoomUI()}else if(location.hash==='#uar')selectTab('uar');else updateRoomUI();
 </script></body></html>
