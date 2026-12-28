@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K/DA Fashion World • Human Edition</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}#hud{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}#status{pointer-events:none}#dialog{z-index:5;max-height:70vh;overflow:auto;top:12%;box-shadow:0 12px 55px #59416e55;border:1px solid #f8e9ff}.char-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.char-picker button{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px}.char-picker img{height:115px;width:100%;object-fit:contain}.char-picker span{padding:5px}button[aria-current=true]{outline:2px solid #a76bd2}button:focus-visible{outline:3px solid #6a36a8}button:active{transform:translateY(1px)}@media(max-width:420px){#bottom{left:10px;right:10px}#pad{grid-template-columns:repeat(3,44px)}#pad button{height:44px}#actions button{padding:9px;font-size:13px}#switch{font-size:12px}#hud .panel{font-size:13px}#status{top:76px;font-size:12px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}#look{font-size:11px;color:#765782}.outfit-picker img{height:clamp(100px,17vh,155px)}.outfit-picker button{font-size:12px}.outfit-picker button span{min-height:35px;display:flex;align-items:center;justify-content:center}#dialog p{font-size:13px;margin:0 0 12px}#dialog h2{margin:10px 0}#dialog .char-picker{margin:8px 0}#dialog .challenge-list{display:grid;gap:8px;margin:10px 0}#dialog .challenge-list button{margin:0;min-height:54px;text-align:left;display:flex;align-items:center;gap:10px;background:#f4e8f9}#dialog .challenge-list button span{font-size:24px}#dialog .challenge-list button small{display:block;font-weight:400;color:#765782;margin-top:2px}.challenge-cards img{height:88px}.challenge-cards button small{font-weight:400;font-size:11px;color:#685276}.challenge-cards button[data-match=true]{background:#e1edd8;outline:1px solid #9fc58d}.challenge-tag{display:inline-block;border-radius:999px;padding:5px 10px;background:#e8d0f4;color:#68447f;font-size:12px;margin-bottom:8px}.challenge-result{display:grid;gap:7px;text-align:left;margin:10px 0}.challenge-result div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f5eafa;padding:9px;border-radius:12px;font-size:13px}.challenge-result div[data-match=true]{background:#e2efd9}.challenge-result strong{white-space:nowrap}.contest-win{color:#6a4788;font-size:19px;margin:14px 0}.challenge-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#dialog .challenge-actions button{margin:2px;font-size:13px;padding:10px}.match-label{color:#386447;font-size:11px}#dialog .outfit-picker button[data-match=true]{outline:2px solid #87b975}#nubi-greet{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#fff0d9;border:1px solid #e5bf92;padding:9px 15px;white-space:nowrap}#nubi-greet[hidden]{display:none}#nubi-greet:active{transform:translateX(-50%)}@media(max-width:420px){#nubi-greet{top:113px;font-size:13px}}#dialog.photo-mode{width:min(740px,94vw);top:6%;max-height:88vh}#group-portrait{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 18px #65477535}#dialog .photo-options{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}#dialog .photo-options button{padding:7px 12px;margin:0;font-size:13px}#photo-download{display:inline-block;text-decoration:none;border-radius:14px;padding:10px 16px;background:#7c549c;color:white;font-weight:bold}#photo-download[hidden],#photo-open[hidden],#group-portrait[hidden]{display:none}#photo-open{display:inline-block;text-decoration:none;padding:10px 12px;border-radius:14px;background:#ead6f7;color:#563d72;font-weight:bold;font-size:13px}#dialog .photo-pose-panel{margin:12px 0 4px;padding:8px;border-radius:14px;background:#f6eaf9;text-align:center}#dialog .photo-pose-panel h3{font-size:13px;margin:0 0 6px;color:#583b73}#dialog .photo-pose-actors,#dialog #photo-pose-options{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}#dialog .photo-pose-actors button,#dialog #photo-pose-options button,#dialog .photo-presets button{margin:0;padding:8px 10px;min-height:34px;font-size:12px;background:#fff8ff}#dialog .photo-pose-actors button[aria-pressed=true],#dialog #photo-pose-options button[aria-pressed=true]{background:#e7c7f6;outline:2px solid #a76bd2}#dialog #photo-pose-options{margin:8px 0}#dialog .photo-presets{display:flex;justify-content:center;gap:6px}#dialog .photo-presets button{background:#e9e0fa;color:#684c83}#navigation{display:grid;gap:9px;justify-items:start}#story{background:#e9d3ffed;border:1px solid #b28ccd;min-height:44px;max-width:158px;text-align:left}#story small{display:block;font-size:10px;font-weight:500;margin-top:3px}.story-routes{display:grid;gap:10px;margin:10px 0}.story-routes button{color:#fff!important;margin:0!important;text-align:left;min-height:76px;background:linear-gradient(135deg,#27354d,#43637b)!important}.story-routes button[data-rival=heartsteel]{background:linear-gradient(135deg,#624078,#ae6385)!important}.story-routes small{display:block;font-weight:400;color:#f1e8fb;margin-top:5px}.story-chapter{font-size:11px;font-weight:700;letter-spacing:.1em;color:#9671ae;text-transform:uppercase}.story-scene{margin:10px 0;padding:11px;background:linear-gradient(150deg,#f2e3fb,#fff3ef);border:1px solid #e8d3f4;border-radius:14px;text-align:left}.story-scene p{margin:7px 0!important;line-height:1.45}.story-missions{display:grid;gap:6px;margin:10px 0;text-align:left}.story-mission{display:flex;justify-content:space-between;align-items:center;padding:9px;border-radius:10px;background:#f2e8f6;font-size:13px;gap:8px}.story-mission.done{background:#e1efd9;color:#386447}.story-mission strong{white-space:nowrap;font-size:12px}.story-cta{background:#8054a5!important;color:white!important}.story-cta:disabled{opacity:.5;cursor:default}#dialog.story-result{top:6%;max-height:88vh}#dialog.story-result .challenge-result{gap:4px}#dialog.story-result .challenge-result div{padding:6px}.story-battle{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.story-battle div{background:#efe2f9;border-radius:12px;padding:8px}.story-battle strong{display:block;font-size:25px;color:#70449a}.story-battle div:last-child{background:#e0e9f4}.story-battle p{grid-column:1/-1;font-weight:bold;margin:4px 0!important}.story-trophy{font-size:45px;margin:8px}.story-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}#dialog .story-actions button{padding:9px;font-size:13px;margin:2px}@media(max-width:420px){#story{font-size:12px;padding:8px 10px;max-width:135px}}#train{background:#fdf0d6ed;border:1px solid #dbbc86;min-height:40px;max-width:155px;font-size:13px;text-align:left}#train small{display:block;font-size:10px;font-weight:400}#train[hidden],#explore-action[hidden],#exit-help[hidden]{display:none}#explore-action{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#e9d4fa;border:1px solid #bb91d5;padding:10px 14px;max-width:94vw;white-space:nowrap}#explore-action:disabled{opacity:.75;cursor:default}#exit-help{background:#fff1c9}#actions button:disabled,#switch:disabled,#story:disabled{opacity:.45;cursor:default}#dialog .travel-destinations{display:grid;gap:8px;margin:10px 0}#dialog .travel-destinations button{display:flex;align-items:center;gap:8px;text-align:left;min-height:70px;margin:0;background:#f0e4f9}#dialog .travel-destinations img{width:90px;height:66px;object-fit:contain}#dialog .travel-destinations small{display:block;font-weight:400;color:#735986;line-height:1.4}#dialog .travel-destinations button[data-locked=true]{background:#f2e8e4}#dialog .locked-look{opacity:.7}#dialog .locked-look span{color:#826b86}#dialog.cinematic-mode{width:min(650px,94vw);top:6%;max-height:88vh}#dialog .cinema-frame{position:relative;width:100%;height:clamp(210px,39vh,400px);border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#d7b9ed,#f3e4d2);border:2px solid #a885c6}#dialog .cinema-scene{width:100%;height:100%;object-fit:contain;position:absolute;bottom:0;left:0;animation:cinemaEnter .6s ease-out}#dialog .cinema-portrait{position:absolute;bottom:0;left:50%;height:82%;max-width:85%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 4px 8px #35283b55);animation:cinemaPortrait .5s ease-out}#dialog .cinema-dialogue{text-align:left;padding:10px;margin:8px 0;background:#f2e3fa;border-radius:12px;line-height:1.45}#dialog .cinema-label{font-size:11px;font-weight:700;color:#806390;letter-spacing:.1em}@keyframes cinemaEnter{from{opacity:.25;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}@keyframes cinemaPortrait{from{opacity:0;transform:translateX(-42%)}to{opacity:1;transform:translateX(-50%)}}@media(max-width:420px){#train{font-size:12px;padding:7px 10px;max-width:135px}#explore-action{top:113px;font-size:13px}}@media(prefers-reduced-motion:reduce){#dialog .cinema-scene,#dialog .cinema-portrait{animation:none}}#map-button{background:#dcecf5ee;border:1px solid #93b3cb;min-height:40px;font-size:13px;text-align:left;max-width:155px}#map-button small{display:block;font-size:10px;font-weight:400}#path-toast{position:absolute;top:155px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;background:#fff5edec;border:1px solid #d9b8d9;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:bold;white-space:nowrap}#path-toast[hidden]{display:none}#world-map{display:block;width:100%;height:auto;background:#f9efdc;border:2px solid #c5a8c8;border-radius:14px}#dialog.map-mode{width:min(580px,94vw);top:6%;max-height:88vh}#dialog .map-routes{display:grid;gap:6px;text-align:left;margin:9px 0;font-size:12px}#dialog .map-routes div{padding:8px;background:#efe5f3;border-radius:10px}#dialog .map-legend{font-size:11px;color:#725b7e;margin:6px 0}#dialog .map-progress{font-weight:bold;color:#77549b}#dialog .map-here{display:inline-block;background:#dcecf5;border-radius:12px;padding:5px 9px;margin:4px 0 8px;font-size:12px}@media(max-width:420px){#map-button{font-size:12px;padding:7px 10px;max-width:135px}#path-toast{top:153px;font-size:12px}}</style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span><br><small id="look">Original</small></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><button id="nubi-greet" hidden>🦊 Saludar a Nubi</button><button id="explore-action" hidden></button><div id="path-toast" hidden></div><div id="bottom"><div id="navigation"><button id="story">📖 Historia</button><button id="map-button">🗺️ Mapa</button><button id="train">🚆 Tren</button><button id="exit-help" hidden>Volver a K/DA</button><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wave">👋 Saludar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button><button id="photo">📷 Foto de grupo</button></div></div><div id="dialog" class="panel"></div><script type="module">
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K/DA Fashion World • Human Edition</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}#hud{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}#status{pointer-events:none}#dialog{z-index:5;max-height:70vh;overflow:auto;top:12%;box-shadow:0 12px 55px #59416e55;border:1px solid #f8e9ff}.char-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.char-picker button{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px}.char-picker img{height:115px;width:100%;object-fit:contain}.char-picker span{padding:5px}button[aria-current=true]{outline:2px solid #a76bd2}button:focus-visible{outline:3px solid #6a36a8}button:active{transform:translateY(1px)}@media(max-width:420px){#bottom{left:10px;right:10px}#pad{grid-template-columns:repeat(3,44px)}#pad button{height:44px}#actions button{padding:9px;font-size:13px}#switch{font-size:12px}#hud .panel{font-size:13px}#status{top:76px;font-size:12px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}#look{font-size:11px;color:#765782}.outfit-picker img{height:clamp(100px,17vh,155px)}.outfit-picker button{font-size:12px}.outfit-picker button span{min-height:35px;display:flex;align-items:center;justify-content:center}#dialog p{font-size:13px;margin:0 0 12px}#dialog h2{margin:10px 0}#dialog .char-picker{margin:8px 0}#dialog .challenge-list{display:grid;gap:8px;margin:10px 0}#dialog .challenge-list button{margin:0;min-height:54px;text-align:left;display:flex;align-items:center;gap:10px;background:#f4e8f9}#dialog .challenge-list button span{font-size:24px}#dialog .challenge-list button small{display:block;font-weight:400;color:#765782;margin-top:2px}.challenge-cards img{height:88px}.challenge-cards button small{font-weight:400;font-size:11px;color:#685276}.challenge-cards button[data-match=true]{background:#e1edd8;outline:1px solid #9fc58d}.challenge-tag{display:inline-block;border-radius:999px;padding:5px 10px;background:#e8d0f4;color:#68447f;font-size:12px;margin-bottom:8px}.challenge-result{display:grid;gap:7px;text-align:left;margin:10px 0}.challenge-result div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f5eafa;padding:9px;border-radius:12px;font-size:13px}.challenge-result div[data-match=true]{background:#e2efd9}.challenge-result strong{white-space:nowrap}.contest-win{color:#6a4788;font-size:19px;margin:14px 0}.challenge-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#dialog .challenge-actions button{margin:2px;font-size:13px;padding:10px}.match-label{color:#386447;font-size:11px}#dialog .outfit-picker button[data-match=true]{outline:2px solid #87b975}#nubi-greet{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#fff0d9;border:1px solid #e5bf92;padding:9px 15px;white-space:nowrap}#nubi-greet[hidden]{display:none}#nubi-greet:active{transform:translateX(-50%)}@media(max-width:420px){#nubi-greet{top:113px;font-size:13px}}#dialog.photo-mode{width:min(740px,94vw);top:6%;max-height:88vh}#group-portrait{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 18px #65477535}#dialog .photo-options{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}#dialog .photo-options button{padding:7px 12px;margin:0;font-size:13px}#photo-download{display:inline-block;text-decoration:none;border-radius:14px;padding:10px 16px;background:#7c549c;color:white;font-weight:bold}#photo-download[hidden],#photo-open[hidden],#group-portrait[hidden]{display:none}#photo-open{display:inline-block;text-decoration:none;padding:10px 12px;border-radius:14px;background:#ead6f7;color:#563d72;font-weight:bold;font-size:13px}#dialog .photo-pose-panel{margin:12px 0 4px;padding:8px;border-radius:14px;background:#f6eaf9;text-align:center}#dialog .photo-pose-panel h3{font-size:13px;margin:0 0 6px;color:#583b73}#dialog .photo-pose-actors,#dialog #photo-pose-options{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}#dialog .photo-pose-actors button,#dialog #photo-pose-options button,#dialog .photo-presets button{margin:0;padding:8px 10px;min-height:34px;font-size:12px;background:#fff8ff}#dialog .photo-pose-actors button[aria-pressed=true],#dialog #photo-pose-options button[aria-pressed=true]{background:#e7c7f6;outline:2px solid #a76bd2}#dialog #photo-pose-options{margin:8px 0}#dialog .photo-presets{display:flex;justify-content:center;gap:6px}#dialog .photo-presets button{background:#e9e0fa;color:#684c83}#navigation{display:grid;gap:9px;justify-items:start}#story{background:#e9d3ffed;border:1px solid #b28ccd;min-height:44px;max-width:158px;text-align:left}#story small{display:block;font-size:10px;font-weight:500;margin-top:3px}.story-routes{display:grid;gap:10px;margin:10px 0}.story-routes button{color:#fff!important;margin:0!important;text-align:left;min-height:76px;background:linear-gradient(135deg,#27354d,#43637b)!important}.story-routes button[data-rival=heartsteel]{background:linear-gradient(135deg,#624078,#ae6385)!important}.story-routes small{display:block;font-weight:400;color:#f1e8fb;margin-top:5px}.story-chapter{font-size:11px;font-weight:700;letter-spacing:.1em;color:#9671ae;text-transform:uppercase}.story-scene{margin:10px 0;padding:11px;background:linear-gradient(150deg,#f2e3fb,#fff3ef);border:1px solid #e8d3f4;border-radius:14px;text-align:left}.story-scene p{margin:7px 0!important;line-height:1.45}.story-missions{display:grid;gap:6px;margin:10px 0;text-align:left}.story-mission{display:flex;justify-content:space-between;align-items:center;padding:9px;border-radius:10px;background:#f2e8f6;font-size:13px;gap:8px}.story-mission.done{background:#e1efd9;color:#386447}.story-mission strong{white-space:nowrap;font-size:12px}.story-cta{background:#8054a5!important;color:white!important}.story-cta:disabled{opacity:.5;cursor:default}#dialog.story-result{top:6%;max-height:88vh}#dialog.story-result .challenge-result{gap:4px}#dialog.story-result .challenge-result div{padding:6px}.story-battle{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.story-battle div{background:#efe2f9;border-radius:12px;padding:8px}.story-battle strong{display:block;font-size:25px;color:#70449a}.story-battle div:last-child{background:#e0e9f4}.story-battle p{grid-column:1/-1;font-weight:bold;margin:4px 0!important}.story-trophy{font-size:45px;margin:8px}.story-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}#dialog .story-actions button{padding:9px;font-size:13px;margin:2px}@media(max-width:420px){#story{font-size:12px;padding:8px 10px;max-width:135px}}#train{background:#fdf0d6ed;border:1px solid #dbbc86;min-height:40px;max-width:155px;font-size:13px;text-align:left}#train small{display:block;font-size:10px;font-weight:400}#train[hidden],#explore-action[hidden],#exit-help[hidden]{display:none}#explore-action{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#e9d4fa;border:1px solid #bb91d5;padding:10px 14px;max-width:94vw;white-space:nowrap}#explore-action:disabled{opacity:.75;cursor:default}#exit-help{background:#fff1c9}#actions button:disabled,#switch:disabled,#story:disabled{opacity:.45;cursor:default}#dialog .travel-destinations{display:grid;gap:8px;margin:10px 0}#dialog .travel-destinations button{display:flex;align-items:center;gap:8px;text-align:left;min-height:70px;margin:0;background:#f0e4f9}#dialog .travel-destinations img{width:90px;height:66px;object-fit:contain}#dialog .travel-destinations small{display:block;font-weight:400;color:#735986;line-height:1.4}#dialog .travel-destinations button[data-locked=true]{background:#f2e8e4}#dialog .locked-look{opacity:.7}#dialog .locked-look span{color:#826b86}#dialog.cinematic-mode{width:min(650px,94vw);top:6%;max-height:88vh}#dialog .cinema-frame{position:relative;width:100%;height:clamp(210px,39vh,400px);border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#d7b9ed,#f3e4d2);border:2px solid #a885c6}#dialog .cinema-scene{width:100%;height:100%;object-fit:contain;position:absolute;bottom:0;left:0;animation:cinemaEnter .6s ease-out}#dialog .cinema-portrait{position:absolute;bottom:0;left:50%;height:82%;max-width:85%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 4px 8px #35283b55);animation:cinemaPortrait .5s ease-out}#dialog .cinema-dialogue{text-align:left;padding:10px;margin:8px 0;background:#f2e3fa;border-radius:12px;line-height:1.45}#dialog .cinema-label{font-size:11px;font-weight:700;color:#806390;letter-spacing:.1em}@keyframes cinemaEnter{from{opacity:.25;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}@keyframes cinemaPortrait{from{opacity:0;transform:translateX(-42%)}to{opacity:1;transform:translateX(-50%)}}@media(max-width:420px){#train{font-size:12px;padding:7px 10px;max-width:135px}#explore-action{top:113px;font-size:13px}}@media(prefers-reduced-motion:reduce){#dialog .cinema-scene,#dialog .cinema-portrait{animation:none}}#map-button{background:#dcecf5ee;border:1px solid #93b3cb;min-height:40px;font-size:13px;text-align:left;max-width:155px}#map-button small{display:block;font-size:10px;font-weight:400}#path-toast{position:absolute;top:155px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;background:#fff5edec;border:1px solid #d9b8d9;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:bold;white-space:nowrap}#path-toast[hidden]{display:none}#world-map{display:block;width:100%;height:auto;background:#f9efdc;border:2px solid #c5a8c8;border-radius:14px}#dialog.map-mode{width:min(580px,94vw);top:6%;max-height:88vh}#dialog .map-routes{display:grid;gap:6px;text-align:left;margin:9px 0;font-size:12px}#dialog .map-routes div{padding:8px;background:#efe5f3;border-radius:10px}#dialog .map-legend{font-size:11px;color:#725b7e;margin:6px 0}#dialog .map-progress{font-weight:bold;color:#77549b}#dialog .map-here{display:inline-block;background:#dcecf5;border-radius:12px;padding:5px 9px;margin:4px 0 8px;font-size:12px}@media(max-width:420px){#map-button{font-size:12px;padding:7px 10px;max-width:135px}#path-toast{top:153px;font-size:12px}}#mini-map-button{position:absolute;top:155px;right:12px;z-index:1;border-radius:17px;padding:5px;background:#fff9ecdf;border:1px solid #ad9bbb;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:120px}#mini-map{width:100px;height:100px;border-radius:12px;background:#d4e5bc}#mini-map-label{font-size:10px;color:#624e71;line-height:1.15}#music-toggle{position:absolute;top:283px;right:12px;z-index:1;padding:7px 10px;min-height:35px;font-size:12px;background:#f7e8ffdd}#adventure-hud{position:absolute;left:12px;top:155px;z-index:1;pointer-events:none;background:#fff7e9df;padding:7px 9px;border-radius:11px;font-size:12px;max-width:130px}#adventure-hud[hidden],#battle-controls[hidden],#actions[hidden]{display:none}#battle-controls{display:grid;gap:9px}#battle-controls button{font-size:14px;min-height:45px}#battle-attack{background:#ead6ff}#battle-shield{background:#d1e9f5}#battle-controls button:disabled{opacity:.55}#battle-hp{color:#ac4568;font-size:18px;letter-spacing:2px}#battle-exit{background:#fff0d1}#dialog .training-card{display:grid;gap:7px;text-align:left;margin:12px 0;font-size:13px}#dialog .training-card div{background:#f2e6f7;border-radius:12px;padding:10px}@media(max-width:420px){#mini-map-button{top:156px;right:8px;max-width:92px}#mini-map{width:79px;height:79px}#mini-map-label{font-size:9px}#music-toggle{top:262px;right:8px;font-size:11px;padding:6px 8px}#adventure-hud{left:8px;top:157px;font-size:11px}#battle-controls button{font-size:13px;padding:10px}}</style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span><br><small id="look">Original</small></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><button id="nubi-greet" hidden>🦊 Saludar a Nubi</button><button id="explore-action" hidden></button><div id="path-toast" hidden></div><button id="mini-map-button" aria-label="Abrir mapa completo"><canvas id="mini-map" width="160" height="160"></canvas><span id="mini-map-label">Mapa</span></button><button id="music-toggle" aria-label="Activar música original">🎵 Música</button><div id="adventure-hud" hidden></div><div id="bottom"><div id="navigation"><button id="story">📖 Historia</button><button id="map-button">🗺️ Mapa</button><button id="train">🚆 Tren</button><button id="exit-help" hidden>Volver a K/DA</button><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wave">👋 Saludar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button><button id="photo">📷 Foto de grupo</button></div><div id="battle-controls" hidden><button id="battle-attack">✨ Pulso mágico</button><button id="battle-shield">🛡️ Escudo</button><button id="battle-exit">Salir del combate</button></div></div><div id="dialog" class="panel"></div><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0xe7dff6);scene.fog=new T.Fog(0xe7dff6,35,80);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(r.domElement);scene.add(new T.HemisphereLight(0xfff4ff,0xb4b0d1,2.3));const sun=new T.DirectionalLight(0xfff0dc,3);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});scene.add(sun);
 // Anime-style stepped lighting, shared across meshes.
@@ -318,7 +318,7 @@ if(Number.isInteger(saved.active)&&saved.active>=0&&saved.active<4)active=saved.
 const selectButton=document.querySelector('#switch');
 function updateHUD(){const p=profiles[active],a=chars[active];who.textContent=p.icon+' '+p.name;look.textContent=a.appliedStyle===a.style?outfitName(active,a.style):'Cargando atuendo…';document.body.dataset.outfit=a.appliedURL||'';chars.forEach((c,i)=>c.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name);document.querySelector('#contest').textContent=challenge?'🏆 '+challenge.name:'🏆 Competir';document.querySelector('#contest').setAttribute('aria-label',challenge?'Competir: '+challenge.name:'Competir');updateStoryHUD();updateAdventureHUD()}
 function clearKeys(){keys={}}
-function switchTo(i){if(rivalControl)return;dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();const p=chars[i].p.position;camera.position.set(p.x+2.6,4.8,p.z+8.3)}
+function switchTo(i){if(rivalControl||battle)return;dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();const p=chars[i].p.position;camera.position.set(p.x+2.6,4.8,p.z+8.3)}
 selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'><img src="'+outfitURL(i,chars[i].style)+'" alt=""><span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 window.selectIdol=switchTo;
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true});
@@ -333,7 +333,7 @@ function releasePhotoURL(){if(photoBlobURL){URL.revokeObjectURL(photoBlobURL);ph
 function show(s){clearKeys();releasePhotoURL();dialog.classList.remove('photo-mode','story-result','cinematic-mode','map-mode');dialog.innerHTML=s;dialog.style.display='block'}
 window.closeDialog=()=>{releasePhotoURL();dialog.style.display='none';dialog.classList.remove('photo-mode','story-result','cinematic-mode','map-mode');dialog.innerHTML=''};
 window.dress=n=>{
- const a=chars[active];if(rivalControl)return;
+ const a=chars[active];if(rivalControl||battle)return;
  if(!isStyleAvailable(active,n)){show('<h2>🔒 Atuendo bloqueado</h2><p>Ayuda al rival en '+(active===1?'el Estudio urbano':'el Salón de gala')+' para conseguirlo.</p><button onclick="closeDialog()">Cerrar</button>');return}
  const required=areaInfo(a.area)?.style;if(Number.isInteger(required)&&n!==required){show('<h2>Vestuario del lugar</h2><p>Debes llevar '+styleNames[required]+' aquí. Sal por el camino o vuelve en tren a la plaza para cambiarte.</p><button onclick="closeDialog()">Cerrar</button>');return}
  setStyle(active,n);updateHUD();save();closeDialog()
@@ -482,28 +482,31 @@ const trainButton=document.querySelector('#train'),exploreButton=document.queryS
 // The five connected areas form a walkable network, independent from the train.
 const freeAreas={
  garden:{name:'Jardín de estrellas',icon:'🌸',center:170,style:null,asset:'star-garden',floor:'#b4cfaa',tile:'#d9e6bf',accent:'#84aa81',visit:'Mirar el jardín',line:'Un rincón tranquilo, con un puente y flores. ¡Perfecto para una pausa!'},
- cafe:{name:'Cafetería de ramen',icon:'🍜',center:210,style:null,asset:'ramen-cafe',floor:'#dfbfb0',tile:'#f7e5cf',accent:'#c99883',visit:'Visitar la cafetería',line:'¡Hora del ramen! Esta cafetería es el lugar perfecto para descansar después del ensayo.'}
+ cafe:{name:'Cafetería de ramen',icon:'🍜',center:210,style:null,asset:'ramen-cafe',floor:'#dfbfb0',tile:'#f7e5cf',accent:'#c99883',visit:'Visitar la cafetería',line:'¡Hora del ramen! Esta cafetería es el lugar perfecto para descansar después del ensayo.'},
+ valley:{name:'Valle de las luciérnagas',icon:'🌿',center:250,style:null,asset:'valley-shrine',floor:'#98c284',tile:'#b0d594',accent:'#658b57'}
 };
 const plazaInfo={name:'Plaza de la moda',icon:'🌷',center:0,style:null,asset:'pepino'};
-const connections={plaza:{left:'garden',right:'cafe'},garden:{left:'urban',right:'plaza'},urban:{right:'garden'},cafe:{left:'plaza',right:'gala'},gala:{left:'cafe'}};
+const connections={plaza:{left:'garden',right:'cafe',up:'valley'},garden:{left:'urban',right:'plaza'},urban:{right:'garden'},cafe:{left:'plaza',right:'gala'},gala:{left:'cafe'},valley:{down:'plaza'}};
 function areaInfo(id){return id==='plaza'?plazaInfo:districts[id]||freeAreas[id]}
-const mapOrder=['urban','garden','plaza','cafe','gala'];
+const mapOrder=['urban','garden','plaza','cafe','gala','valley'];
+function areaBounds(id){const c=areaInfo(id).center;return id==='valley'?{minX:c-22,maxX:c+22,minZ:-18,maxZ:20}:id==='plaza'?{minX:-12,maxX:12,minZ:-2.8,maxZ:12}:{minX:c-7.5,maxX:c+7.5,minZ:-4.5,maxZ:7.5}}
+const directions={left:'←',right:'→',up:'↑',down:'↓'},directionNames={left:'◀ Izquierda',right:'Derecha ▶',up:'▲ Arriba',down:'▼ Abajo'};
 const mapButton=document.querySelector('#map-button'),pathToast=document.querySelector('#path-toast');
 let oldDiscovery;try{oldDiscovery=JSON.parse(localStorage.getItem('kda-explore-v1')||'[]')}catch{oldDiscovery=[]}
 const discovered=new Set(['plaza',...(adventure.urban?['urban']:[]),...(adventure.gala?['gala']:[]),...(Array.isArray(oldDiscovery)?oldDiscovery.filter(id=>mapOrder.includes(id)):[])]);
 let toastUntil=0;
 function markVisited(id){
  if(!mapOrder.includes(id))return;if(!discovered.has(id)){discovered.add(id);try{localStorage.setItem('kda-explore-v1',JSON.stringify([...discovered]))}catch{}}
- const text='🗺️ Mapa<small>'+discovered.size+'/5 lugares</small>';if(mapButton.innerHTML!==text)mapButton.innerHTML=text;
+ const text='🗺️ Mapa<small>'+discovered.size+'/'+mapOrder.length+' lugares</small>';if(mapButton.innerHTML!==text)mapButton.innerHTML=text;
 }
 function openWorldMap(){
- const a=rivalControl?rivalControl.actor:chars[active],here=a.area;const layout={urban:[40,58,['Estudio','urbano']],garden:[78,133,['Jardín de','estrellas']],plaza:[160,102,['Plaza de','la moda']],cafe:[242,133,['Cafetería','de ramen']],gala:[280,58,['Salón','de gala']]};
+ const a=rivalControl?rivalControl.actor:chars[active],here=a.area;const layout={urban:[40,100,['Estudio','urbano']],garden:[78,175,['Jardín de','estrellas']],plaza:[160,139,['Plaza de','la moda']],cafe:[242,175,['Cafetería','de ramen']],gala:[280,100,['Salón','de gala']],valley:[160,27,['Valle de','luciérnagas']]};
  const nodes=mapOrder.map(id=>{const [x,y,labels]=layout[id],current=here===id,visited=discovered.has(id),d=areaInfo(id),lock=Number.isInteger(d.style)&&chars[active].style!==d.style;
   return '<g data-area-node="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="'+(current?20:17)+'" fill="'+(current?'#a976d3':visited?'#d7e3bd':'#f0dcbd')+'" stroke="'+(current?'#6f499b':'#ad9679')+'" stroke-width="'+(current?3:1.5)+'"/><text x="'+x+'" y="'+(y+5)+'" font-size="14" text-anchor="middle">'+(current?'★':lock?'🔒':d.icon)+'</text>'+labels.map((word,i)=>'<text x="'+x+'" y="'+(y+30+i*12)+'" font-size="10.5" font-weight="'+(current?'bold':'500')+'" fill="#59435e" text-anchor="middle">'+word+'</text>').join('')+'</g>';
  }).join('');
- const map='<svg id="world-map" viewBox="0 0 320 185" role="img" aria-label="Mapa de cinco lugares conectados a pie"><defs><pattern id="map-grass" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="1.5" fill="#b4c89b" opacity=".5"/><circle cx="18" cy="19" r="1" fill="#d6c5a5"/></pattern></defs><rect x="0" y="0" width="320" height="185" fill="url(#map-grass)"/><path d="M40 58 Q25 96 78 133 Q115 148 160 102 Q205 148 242 133 Q295 96 280 58" fill="none" stroke="#af946e" stroke-width="11" stroke-linecap="round"/><path d="M40 58 Q25 96 78 133 Q115 148 160 102 Q205 148 242 133 Q295 96 280 58" fill="none" stroke="#e9cea4" stroke-width="7" stroke-linecap="round"/><path d="M40 58 Q160 -20 280 58 M160 102 L160 19" fill="none" stroke="#9889b5" stroke-width="2.5" stroke-dasharray="4 4"/><text x="160" y="35" font-size="10" fill="#6e5b81" text-anchor="middle">🚆 Tren</text>'+nodes+'<text x="10" y="13" font-size="9" fill="#8e7e68">O ←</text><text x="311" y="13" font-size="9" fill="#8e7e68" text-anchor="end">→ E</text></svg>';
- const exits=connections[here]||{},exitRows=Object.entries(exits).map(([side,id])=>{const dest=areaInfo(id),required=dest.style;return '<div><b>'+(side==='left'?'◀ Izquierda':'Derecha ▶')+':</b> '+dest.name+(Number.isInteger(required)?'<br>👗 '+styleNames[required]+(chars[active].style===required?' · ✓':' · 🔒'):'')+'</div>'}).join('');
- show('<h2>🗺️ Mapa del mundo</h2><div class="map-here">★ Estás en '+areaInfo(here).name+'</div>'+map+'<p class="map-legend">Línea dorada: caminar · Línea punteada: tren</p><p class="map-progress">'+discovered.size+' de 5 lugares descubiertos'+(discovered.size===5?' · ¡Exploradora! ✨':'')+'</p><div class="map-routes">'+exitRows+'</div><p>Camina hacia el borde indicado para pasar al siguiente lugar. No hay que tocar el mapa para viajar.</p><button onclick="closeDialog()">Cerrar mapa</button>');
+ const map='<svg id="world-map" viewBox="0 0 320 227" role="img" aria-label="Mapa de seis lugares conectados a pie"><defs><pattern id="map-grass" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="1.5" fill="#b4c89b" opacity=".5"/><circle cx="18" cy="19" r="1" fill="#d6c5a5"/></pattern></defs><rect x="0" y="0" width="320" height="227" fill="url(#map-grass)"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#af946e" stroke-width="11" stroke-linecap="round"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#e9cea4" stroke-width="7" stroke-linecap="round"/><path d="M40 100 Q95 74 160 103 Q225 74 280 100 M160 139 L160 103" fill="none" stroke="#9889b5" stroke-width="2.5" stroke-dasharray="4 4"/><text x="105" y="83" font-size="10" fill="#6e5b81" text-anchor="middle">🚆 Tren</text>'+nodes+'<text x="10" y="13" font-size="9" fill="#8e7e68">O ←</text><text x="311" y="13" font-size="9" fill="#8e7e68" text-anchor="end">→ E</text></svg>';
+ const exits=connections[here]||{},exitRows=Object.entries(exits).map(([side,id])=>{const dest=areaInfo(id),required=dest.style;return '<div><b>'+directionNames[side]+':</b> '+dest.name+(Number.isInteger(required)?'<br>👗 '+styleNames[required]+(chars[active].style===required?' · ✓':' · 🔒'):'')+'</div>'}).join('');
+ show('<h2>🗺️ Mapa del mundo</h2><div class="map-here">★ Estás en '+areaInfo(here).name+'</div>'+map+'<p class="map-legend">Línea dorada: caminar · Línea punteada: tren</p><p class="map-progress">'+discovered.size+' de '+mapOrder.length+' lugares descubiertos'+(discovered.size===mapOrder.length?' · ¡Exploradora! ✨':'')+'</p><div class="map-routes">'+exitRows+'</div><p>Camina hacia el borde indicado para pasar al siguiente lugar. No hay que tocar el mapa para viajar.</p><button onclick="closeDialog()">Cerrar mapa</button>');
  dialog.classList.add('map-mode');
 }
 mapButton.onclick=openWorldMap;markVisited('plaza');
@@ -520,14 +523,15 @@ function travelProp(group,name,x,z,height,width,face=false){
 travelProp(outside,'train',plazaTrain.x-2.5,plazaTrain.z-.4,2.5,3.5);
 function districtFloor(d){
  const art=document.createElement('canvas');art.width=art.height=1024;const q=art.getContext('2d');
- q.fillStyle=d.floor;q.fillRect(0,0,1024,1024);
+ q.fillStyle='#accb93';q.fillRect(0,0,1024,1024);q.save();q.beginPath();q.roundRect(54,48,916,928,140);q.clip();q.fillStyle=d.floor;q.fillRect(0,0,1024,1024);
  for(let x=0;x<1024;x+=80)for(let z=0;z<1024;z+=80){
   q.fillStyle=((x+z)/80)%2?d.tile:d.floor;q.fillRect(x+2,z+2,76,76);
   q.strokeStyle='#ffffff80';q.strokeRect(x+5,z+5,70,70);
  }
- q.strokeStyle=d.accent;q.lineWidth=12;q.strokeRect(16,16,992,992);
+ q.restore();q.strokeStyle=d.accent;q.lineWidth=8;q.beginPath();q.roundRect(54,48,916,928,140);q.stroke();
  q.fillStyle=d.accent;q.globalAlpha=.18;q.beginPath();q.arc(512,512,210,0,Math.PI*2);q.fill();q.globalAlpha=1;
  const tex=new T.CanvasTexture(art);tex.colorSpace=T.SRGBColorSpace;
+ const turfBase=new T.Mesh(new T.PlaneGeometry(50,50),new T.MeshBasicMaterial({color:0xaccb93,toneMapped:false}));turfBase.rotation.x=-Math.PI/2;turfBase.position.set(d.center,-.015,1);d.group.add(turfBase);
  const floor=new T.Mesh(new T.PlaneGeometry(18,16),new T.MeshBasicMaterial({map:tex,toneMapped:false}));floor.rotation.x=-Math.PI/2;floor.position.set(d.center,.012,1);d.group.add(floor);
 }
 function questMarker(group,label,x,z){
@@ -552,8 +556,232 @@ for(const [id,d] of Object.entries(districts)){
  travelLoads.push(loadFrameStrip('animations/'+d.rivalAsset+'-rival.webp',['idle','step-left','step-right']).then(frames=>{d.actor.frames=frames;setRivalPose(d.actor,'idle');sprite.visible=true}));
 }
 
+// Open meadow exploration. Real animal cels, grass and nonviolent crystal training.
+const valley=freeAreas.valley;
+let oldValley;try{oldValley=JSON.parse(localStorage.getItem('kda-valley-v1')||'{}')}catch{oldValley={}}
+const crystalSpots=[[-6,14],[5,12],[-12,4],[10,2],[-15,-9],[3,-12],[15,-10],[9,9]];
+const valleyProgress={found:Array.isArray(oldValley?.found)?[...new Set(oldValley.found.filter(n=>Number.isInteger(n)&&n>=0&&n<crystalSpots.length))]:[],wins:Number.isSafeInteger(oldValley?.wins)&&oldValley.wins>=0?oldValley.wins:0};
+function saveValley(){try{localStorage.setItem('kda-valley-v1',JSON.stringify(valleyProgress))}catch{}}
+function crystalCount(){return valleyProgress.found.length+valleyProgress.wins*3}
+let battle=null,meadowPulse=null,shieldRing=null;
+const wildAnimals=[],valleyNpcs=[],valleyCrystals=[],guardians=[];
+const valleyTextureCache=new Map();
+const adventureHud=document.querySelector('#adventure-hud'),battleControls=document.querySelector('#battle-controls'),attackButton=document.querySelector('#battle-attack'),shieldButton=document.querySelector('#battle-shield'),battleExit=document.querySelector('#battle-exit');
+const miniCanvas=document.querySelector('#mini-map'),miniCtx=miniCanvas.getContext('2d');
+let nextMini=0;
+const vPoint=(x,z)=>({x:valley.center+x,z});
+function valleySprite(group,url,x,z,height,width){
+ const sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.025,depthWrite:true,toneMapped:false,side:T.DoubleSide}));
+ sprite.position.set(x,.045,z);sprite.scale.set(width,height,1);sprite.visible=false;group.add(sprite);sceneryFacing.push(sprite);
+ let loader=valleyTextureCache.get(url);
+ if(!loader){loader=new Promise((resolve,reject)=>new T.TextureLoader().load(url,tex=>{tex.colorSpace=T.SRGBColorSpace;resolve(tex)},undefined,reject));valleyTextureCache.set(url,loader)}
+ travelLoads.push(loader.then(tex=>{sprite.material.map=tex;sprite.material.needsUpdate=true;sprite.visible=true}));return sprite;
+}
+function groundRing(group,color,radius=.9){
+ const mesh=new T.Mesh(new T.RingGeometry(radius*.86,radius,48),new T.MeshBasicMaterial({color,transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide,toneMapped:false}));
+ mesh.rotation.x=-Math.PI/2;mesh.position.y=.09;mesh.visible=false;group.add(mesh);return mesh
+}
+function buildValley(d){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=2048;const q=canvas.getContext('2d'),W=56,H=50;
+ const px=x=>1024+x*2048/W,pz=z=>1024+z*2048/H;
+ const grass=q.createLinearGradient(0,0,2048,2048);grass.addColorStop(0,'#8eb97a');grass.addColorStop(.45,'#bcdb8c');grass.addColorStop(1,'#9ec983');q.fillStyle=grass;q.fillRect(0,0,2048,2048);
+ let seed=831013;const rnd=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<4300;i++){const x=rnd()*2048,y=rnd()*2048;q.strokeStyle=['#91b76d','#77a95b','#c2de91','#a5c878'][i%4];q.lineWidth=2+rnd()*3;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x-7,y-10,x-3,y-14-rnd()*11);q.stroke()}
+ // A curving path, not rectangular tiles; side paths lead to lake, clearing and shrine.
+ for(const [w,color] of [[115,'#93a56a'],[92,'#daca98'],[65,'#ead9ae']]){
+  q.strokeStyle=color;q.lineWidth=w;q.lineCap='round';q.lineJoin='round';q.beginPath();q.moveTo(px(0),pz(24));q.bezierCurveTo(px(-4),pz(14),px(5),pz(10),px(-1),pz(2));q.bezierCurveTo(px(-6),pz(-5),px(5),pz(-9),px(4),pz(-18));q.stroke();
+  q.beginPath();q.moveTo(px(-1),pz(2));q.quadraticCurveTo(px(-7),pz(1),px(-12),pz(6));q.stroke();
+  q.beginPath();q.moveTo(px(1),pz(-2));q.quadraticCurveTo(px(9),pz(-3),px(15),pz(-10));q.stroke();
+ }
+ // A pond with ripples, a sandy natural edge, scattered lily pads and reeds.
+ const lakeX=px(-12),lakeZ=pz(-5),lakeW=4.6*2048/W,lakeH=3.6*2048/H;
+ q.fillStyle='#dfd5a0';q.beginPath();q.ellipse(lakeX,lakeZ,lakeW+20,lakeH+17,.18,0,Math.PI*2);q.fill();
+ const water=q.createLinearGradient(lakeX-lakeW,lakeZ-lakeH,lakeX+lakeW,lakeZ+lakeH);water.addColorStop(0,'#b9e5dc');water.addColorStop(.5,'#79c9c1');water.addColorStop(1,'#419ca5');q.fillStyle=water;q.beginPath();q.ellipse(lakeX,lakeZ,lakeW,lakeH,.18,0,Math.PI*2);q.fill();
+ for(let i=0;i<30;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*.75,x=lakeX+Math.cos(a)*lakeW*r,y=lakeZ+Math.sin(a)*lakeH*r;q.strokeStyle='#e7ffed99';q.lineWidth=2;q.beginPath();q.moveTo(x-11,y);q.quadraticCurveTo(x,y-4,x+13,y);q.stroke();if(i%4===0){q.fillStyle='#8ac077';q.beginPath();q.ellipse(x,y,12,7,.3,0,Math.PI*2);q.fill()}}
+ for(let i=0;i<280;i++){const x=(rnd()-.5)*W,z=(rnd()-.5)*H;if(Math.abs(x)<3||Math.hypot((x+12)/4.8,(z+5)/3.9)<1.1)continue;const cx=px(x),cy=pz(z);q.fillStyle=['#f8e8a7','#e9a9c8','#fef9df','#c6a8ed'][i%4];for(let j=0;j<5;j++){const ang=j*Math.PI*2/5;q.beginPath();q.arc(cx+Math.cos(ang)*4,cy+Math.sin(ang)*4,3,0,Math.PI*2);q.fill()}q.fillStyle='#e8c96a';q.beginPath();q.arc(cx,cy,2.5,0,Math.PI*2);q.fill()}
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());
+ const turf=new T.Mesh(new T.PlaneGeometry(90,90),new T.MeshBasicMaterial({color:0x9ec983,toneMapped:false}));turf.rotation.x=-Math.PI/2;turf.position.set(d.center,-.025,0);d.group.add(turf);
+ const terrain=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:tex,toneMapped:false}));terrain.rotation.x=-Math.PI/2;terrain.position.set(d.center,.012,0);d.group.add(terrain);
+ // Trees and rocks make the boundary feel natural; player can freely traverse the meadow.
+ for(const [x,z,h] of [[-23,-14,6],[-22,-5,5.5],[-23,8,5.7],[-20,18,5],[-12,20,5],[-8,22,5.2],[8,22,5.3],[15,20,6],[23,13,5.8],[24,0,6],[21,-12,6],[-16,-19,5.8],[-5,-21,5.6],[9,-21,6],[18,-19,5.7],[-15,12,4.9],[11,14,5.3],[-16,-10,4.8],[15,-5,5.0]]){
+  valleySprite(d.group,'scenery/valley-tree.webp',d.center+x,z,h,h*1.18);
+ }
+ for(const [x,z] of [[-18,4],[16,4],[-6,-12],[12,-16],[-5,16],[19,14]])valleySprite(d.group,'scenery/valley-rock.webp',d.center+x,z,1.0,1.85);
+ valleySprite(d.group,'scenery/valley-shrine.webp',d.center+4,-16,4.3,3.75);
+ // Individual painted grass clumps, not 3D blocks.
+ const grassArt=document.createElement('canvas');grassArt.width=128;grassArt.height=96;const g=grassArt.getContext('2d');
+ for(let i=0;i<17;i++){const x=13+rnd()*102,h=18+rnd()*48;g.fillStyle=['#77a65d','#8ab86b','#a5c977','#5e964e'][i%4];g.beginPath();g.moveTo(x,86);g.quadraticCurveTo(x-10,75-h/2,x+(rnd()-.5)*35,86-h);g.quadraticCurveTo(x+7,81-h/2,x+5,86);g.fill()}
+ const gt=new T.CanvasTexture(grassArt);gt.colorSpace=T.SRGBColorSpace;
+ for(let i=0;i<75;i++){const x=(rnd()-.5)*42,z=(rnd()-.5)*36;if(Math.abs(x)<3||Math.hypot((x+12)/5,(z+5)/4)<1.15)continue;const clump=new T.Mesh(new T.PlaneGeometry(1.05,.78).translate(0,.5,0),new T.MeshBasicMaterial({map:gt,transparent:true,alphaTest:.04,depthWrite:true,toneMapped:false,side:T.DoubleSide}));clump.position.set(d.center+x,.02,z);d.group.add(clump);sceneryFacing.push(clump)}
+ for(const [name,x,z,asset] of [['Ekko',-2.8,7.5,'ekko-npc'],['Ezreal',7,-3,'ezreal-npc']]){
+  const sprite=valleySprite(d.group,'avatars/'+asset+'.webp',d.center+x,z,2.85,1.42);valleyNpcs.push({name,x:d.center+x,z,asset,sprite});
+ }
+ const wildGroups=[['rabbit',[-7,11],.7],['rabbit',[7,11],.66],['deer',[-10,-11],1.35],['deer',[15,-3],1.3],['bird',[4,3],.65],['bird',[-6,-7],.57]];
+ const wildCache=new Map();
+ for(let i=0;i<wildGroups.length;i++){
+  const [species,[x,z],height]=wildGroups[i],sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.022,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
+  sprite.position.set(d.center+x,.04,z);sprite.scale.set(height,height,1);sprite.visible=false;d.group.add(sprite);sceneryFacing.push(sprite);
+  const animal={species,x:d.center+x,z,phase:i*1.35,sprite,frames:null,current:null};wildAnimals.push(animal);
+  let promise=wildCache.get(species);if(!promise){promise=loadFrameStrip('animations/'+species+'-wild.webp',['idle','action']);wildCache.set(species,promise)}
+  travelLoads.push(promise.then(frames=>{animal.frames=frames;setWildPose(animal,'idle');sprite.visible=true}));
+ }
+ const gemArt=document.createElement('canvas');gemArt.width=96;gemArt.height=128;const c=gemArt.getContext('2d');c.fillStyle='#e2f7ff';c.strokeStyle='#8b65c4';c.lineWidth=4;c.beginPath();c.moveTo(48,4);c.lineTo(83,39);c.lineTo(48,121);c.lineTo(13,39);c.closePath();c.fill();c.stroke();c.fillStyle='#b78de8';c.beginPath();c.moveTo(48,4);c.lineTo(48,121);c.lineTo(83,39);c.fill();c.fillStyle='#fff4bc';c.beginPath();c.arc(29,34,6,0,Math.PI*2);c.fill();
+ const gemTex=new T.CanvasTexture(gemArt);gemTex.colorSpace=T.SRGBColorSpace;
+ crystalSpots.forEach(([x,z],i)=>{const m=new T.Mesh(new T.PlaneGeometry(.42,.6).translate(0,.5,0),new T.MeshBasicMaterial({map:gemTex,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false}));m.position.set(d.center+x,.12,z);m.visible=!valleyProgress.found.includes(i);d.group.add(m);sceneryFacing.push(m);valleyCrystals.push({i,x:d.center+x,z,m})});
+ for(let i=0;i<3;i++){
+  const g=new T.Group();d.group.add(g);g.visible=false;
+  const sprite=valleySprite(g,'avatars/crystal-guardian.webp',0,0,1.2,1.3);sceneryFacing.pop();
+  const warning=groundRing(g,0xf3a76b,1.75);guardians.push({g,sprite,warning,hp:2,windup:0,next:0,flash:0,alive:false});
+ }
+ meadowPulse=groundRing(d.group,0xc483f2,1.0);shieldRing=groundRing(d.group,0x78ccef,1.22);
+}
+function setWildPose(a,pose){if(!a.frames||a.current===pose)return;a.current=pose;a.sprite.material.map=a.frames[pose].texture;a.sprite.material.needsUpdate=true;}
+function updateWild(a){
+ if(a.area!=='valley')return;
+ for(const w of wildAnimals){
+  const phase=t+w.phase;
+  if(w.species==='rabbit'){const hop=Math.sin(phase*3)>0.66;setWildPose(w,hop?'action':'idle');w.sprite.position.x=w.x+Math.sin(phase*.7)*.7;w.sprite.position.y=.04+(hop?Math.abs(Math.sin(phase*3))*.19:0)}
+  else if(w.species==='deer'){const grazing=Math.sin(phase*.65)>.10;setWildPose(w,grazing?'action':'idle');w.sprite.position.x=w.x+Math.sin(phase*.32)*.35}
+  else{setWildPose(w,Math.sin(phase*5)>0?'action':'idle');w.sprite.position.x=w.x+Math.sin(phase*.8)*1.1;w.sprite.position.z=w.z+Math.cos(phase*.8)*.8;w.sprite.position.y=1.0+Math.sin(phase*1.1)*.17;}
+ }
+ if(dialog.style.display==='block'||battle)return;
+ for(const gem of valleyCrystals)if(gem.m.visible&&dist(gem,a.p.position)<.82){gem.m.visible=false;valleyProgress.found.push(gem.i);saveValley();toastUntil=t+1.25;pathToast.textContent='💎 Cristal +1';playChime(76,.16)}
+}
+function valleyDialogue(npc){
+ if(battle)return;
+ if(npc.name==='Ekko'){
+  cinematic([{title:'Entrenamiento de energía',bg:'valley-shrine',portrait:'ekko-npc',speaker:'Ekko',line:'¡Hola, K/DA! Estos guardianes de cristal son ilusiones de entrenamiento. ¿Practicas tus poderes conmigo?'}],()=>{
+   show('<h2>✨ Entrenamiento de magia</h2><div class="training-card"><div>💜 Pulso mágico: alcanza a los guardianes cercanos.</div><div>🛡️ Escudo: protege cuando un guardián prepara su ataque.</div><div>❤️ Tres corazones. Empiezas en el claro del valle. Camina para esquivar. Los animales están a salvo.</div></div><button class="story-cta" id="start-battle">¡Empezar batalla!</button><button onclick="closeDialog()">Más tarde</button>');
+   dialog.querySelector('#start-battle').onclick=startBattle;
+  });
+ }else cinematic([{title:'Explora el valle',bg:'valley-shrine',portrait:'ezreal-npc',speaker:'Ezreal',line:'¡Hay ocho cristales ocultos entre la hierba! Mira cerca del lago, los árboles y el santuario. Usa tu minimapa para orientarte.'}],()=>{});
+}
+function startBattle(){
+ if(chars[active].area!=='valley'||battle||rivalControl||!travelLoaded)return;
+ const p=chars[active].p.position;closeDialog();clearKeys();dancing=0;
+ // Step into the open clearing, separate from the peaceful NPCs and wildlife.
+ p.set(valley.center+5,0,7);camera.position.set(p.x+2.6,6.5,p.z+10.5);
+ battle={hp:3,attackReady:0,shieldReady:0,shieldUntil:0,pulseUntil:0,invulnerable:0};
+ const bounds=areaBounds('valley');
+ guardians.forEach((g,i)=>{const offset=[[-2.8,-3.0],[2.8,-3.0],[0,-4.8]][i];g.g.position.set(T.MathUtils.clamp(p.x+offset[0],bounds.minX+1,bounds.maxX-1),0,T.MathUtils.clamp(p.z+offset[1],bounds.minZ+1,bounds.maxZ-1));g.hp=2;g.alive=true;g.windup=0;g.next=t+1;g.g.visible=true;g.warning.visible=false;g.sprite.material.color.set(0xffffff)});
+ updateAdventureHUD();setBattleUI();
+}
+function setBattleUI(){
+ const activeBattle=!!battle;battleControls.hidden=!activeBattle;document.querySelector('#actions').hidden=activeBattle;
+ if(battle){attackButton.disabled=t<battle.attackReady;shieldButton.disabled=t<battle.shieldReady;attackButton.textContent=attackButton.disabled?'✨ Recargando':'✨ Pulso mágico';shieldButton.textContent=shieldButton.disabled?'🛡️ Recargando':'🛡️ Escudo'}
+ document.body.dataset.battle=activeBattle?'true':'false';document.body.dataset.hearts=battle?String(battle.hp):'';
+ document.body.dataset.guardians=battle?String(guardians.filter(g=>g.alive).length):'';document.body.dataset.nearestGuardian=battle?Math.min(...guardians.filter(g=>g.alive).map(g=>Math.hypot(g.g.position.x-chars[active].p.position.x,g.g.position.z-chars[active].p.position.z))).toFixed(2):'';
+ adventureHud.hidden=chars[active].area!=='valley';
+ if(!adventureHud.hidden){
+  const h=battle?'<span id="battle-hp">'+('♥'.repeat(battle.hp)+'♡'.repeat(3-battle.hp))+'</span><br>Guardianes '+guardians.filter(g=>g.alive).length+'/3<br>':'';
+  const html=h+'💎 '+crystalCount()+' '+(crystalCount()===1?'cristal':'cristales')+' · '+valleyProgress.found.length+'/8';
+  if(adventureHud.innerHTML!==html)adventureHud.innerHTML=html;
+ }
+}
+function magicAttack(){
+ if(!battle||t<battle.attackReady||dialog.style.display==='block')return;
+ battle.attackReady=t+.68;battle.pulseUntil=t+.50;
+ const c=chars[active];c.waveUntil=t+.38;c.waveAt=t;const p=c.p.position;
+ meadowPulse.position.set(p.x,.09,p.z);meadowPulse.visible=true;meadowPulse.scale.setScalar(.25);
+ playChime(69,.20);
+ for(const g of guardians)if(g.alive&&Math.hypot(g.g.position.x-p.x,g.g.position.z-p.z)<=3.65){
+  g.hp--;g.flash=t+.23;g.sprite.material.color.set(0xffd3fc);
+  if(g.hp<=0){g.alive=false;g.g.visible=false;g.warning.visible=false;g.windup=0}
+ }
+ if(guardians.every(g=>!g.alive)){finishBattle(true);return}setBattleUI();
+}
+function magicShield(){if(!battle||t<battle.shieldReady)return;battle.shieldReady=t+2.0;battle.shieldUntil=t+.95;shieldRing.visible=true;playChime(81,.18);setBattleUI()}
+function finishBattle(won,cancelled=false){
+ if(!battle)return;const p=chars[active].p.position;
+ battle=null;guardians.forEach(g=>{g.alive=false;g.g.visible=false;g.warning.visible=false});
+ meadowPulse.visible=false;shieldRing.visible=false;clearKeys();dancing=0;
+ if(won){valleyProgress.wins++;saveValley();playChime(84,.28)}
+ if(!won&&!cancelled){p.set(valley.center-2.8,0,9)}
+ updateAdventureHUD();setBattleUI();
+ if(cancelled)return;
+ show('<h2>'+(won?'🏆 ¡Entrenamiento superado!':'💜 Fin del entrenamiento')+'</h2><p>'+(won?'Calmaste a los tres guardianes de cristal. Ganaste 3 cristales.':'Ekko te ayuda a recuperar tus corazones. Puedes intentarlo otra vez sin perder atuendos ni cristales.')+'</p><p>💎 Cristales: '+crystalCount()+'</p><button id="battle-again">Repetir batalla</button><button onclick="closeDialog()">Explorar</button>');
+ dialog.querySelector('#battle-again').onclick=startBattle;
+}
+function updateBattle(a,dt){
+ if(!battle||a.area!=='valley')return;
+ if(dialog.style.display==='block'){setBattleUI();return}
+ const p=a.p.position;
+ if(t<battle.pulseUntil){const scale=.3+(1-(battle.pulseUntil-t)/.50)*3.4;meadowPulse.scale.setScalar(scale);meadowPulse.visible=true;meadowPulse.material.opacity=(battle.pulseUntil-t)*1.6}else meadowPulse.visible=false;
+ shieldRing.visible=t<battle.shieldUntil;if(shieldRing.visible)shieldRing.position.set(p.x,.10,p.z);
+ for(const g of guardians){
+  if(!g.alive)continue;
+  if(g.flash<t)g.sprite.material.color.set(0xffffff);
+  let dx=p.x-g.g.position.x,dz=p.z-g.g.position.z,len=Math.hypot(dx,dz);
+  if(g.windup){
+   g.warning.visible=true;
+   if(t>=g.windup){g.windup=0;g.next=t+1.7;g.warning.visible=false;
+    if(len<=2.05&&t>=battle.invulnerable){
+     if(t<battle.shieldUntil){toastUntil=t+.9;pathToast.textContent='🛡️ ¡Bloqueado!';playChime(79,.12)}
+     else{battle.hp--;battle.invulnerable=t+1.0;toastUntil=t+.9;pathToast.textContent='♥ Esquiva los círculos';playChime(55,.14);if(battle.hp<=0){finishBattle(false);return}}
+    }
+   }
+  }else if(len>1.48){const amount=Math.min(1.45*dt,len-1.42);g.g.position.x+=dx/len*amount;g.g.position.z+=dz/len*amount}
+  else if(t>=g.next){g.windup=t+.82;g.warning.visible=true}
+  g.sprite.rotation.y=Math.atan2(camera.position.x-g.g.position.x,camera.position.z-g.g.position.z);
+ }
+ setBattleUI();
+}
+attackButton.onclick=magicAttack;shieldButton.onclick=magicShield;battleExit.onclick=()=>finishBattle(false,true);
+function drawMinimap(a){
+ if(t<nextMini)return;nextMini=t+.12;
+ const q=miniCtx,w=160,h=160;
+ q.clearRect(0,0,w,h);q.fillStyle=a.area==='valley'?'#c6dfad':'#f2e4ca';q.fillRect(0,0,w,h);
+ const b=a.room>=0?{minX:a.room?35:-45,maxX:a.room?45:-35,minZ:-5,maxZ:5}:areaBounds(a.area),X=x=>12+(x-b.minX)/(b.maxX-b.minX)*136,Y=z=>12+(z-b.minZ)/(b.maxZ-b.minZ)*136;
+ q.strokeStyle='#ad9d83';q.strokeRect(7,7,146,146);
+ const dot=(x,z,color,r=4)=>{q.fillStyle=color;q.beginPath();q.arc(X(x),Y(z),r,0,Math.PI*2);q.fill()};
+ if(a.area==='valley'){
+  q.fillStyle='#73b9bd';q.beginPath();q.ellipse(X(valley.center-12),Y(-5),14,11,0,0,Math.PI*2);q.fill();
+  q.strokeStyle='#ddc69a';q.lineWidth=4;q.beginPath();q.moveTo(X(valley.center),Y(20));q.quadraticCurveTo(X(valley.center+6),Y(6),X(valley.center-1),Y(2));q.quadraticCurveTo(X(valley.center-5),Y(-7),X(valley.center+4),Y(-16));q.stroke();
+  valleyNpcs.forEach(n=>dot(n.x,n.z,'#2088a0',5));valleyCrystals.forEach(g=>{if(g.m.visible)dot(g.x,g.z,'#a65dd0',3)});
+  if(battle)guardians.forEach(g=>{if(g.alive)dot(g.g.position.x,g.g.position.z,'#d77d5d',5)});
+ }else if(a.room<0){const d=districts[a.area],station=stationFor(a);if(station)dot(station.x,station.z,'#c1955f',5);if(d)dot(d.home.x,d.home.z,'#2088a0',5);else if(freeAreas[a.area]?.landmark){const l=freeAreas[a.area].landmark;dot(l.x,l.z,'#2088a0',4)}if(a.area==='plaza')dot(fox.position.x,fox.position.z,'#db984b',4)}
+ if(a.room<0){q.font='bold 13px system-ui';q.textAlign='center';q.fillStyle='#604b76';for(const side of Object.keys(connections[a.area]||{})){const at={left:[9,80],right:[151,80],up:[80,13],down:[80,153]}[side];q.fillText(directions[side],at[0],at[1])}}
+ dot(a.p.position.x,a.p.position.z,'#6942a2',7);dot(a.p.position.x,a.p.position.z,'#fff5dc',3);
+ document.querySelector('#mini-map-label').textContent=a.room>=0?'Boutique':a.area==='valley'?'Valle':areaInfo(a.area).name.split(' ').slice(0,2).join(' ');
+ document.body.dataset.minimap=a.area;
+}
+document.querySelector('#mini-map-button').onclick=openWorldMap;
+// Original procedural music: entirely new modal phrases, no imported songs.
+const musicButton=document.querySelector('#music-toggle');let ctx=null,musicBus=null,musicOn=false,musicTimer=null,musicNext=0,musicStep=0;
+const noteFreq=n=>440*Math.pow(2,(n-69)/12);
+function tone(note,start,length,gain,type='sine'){
+ if(!ctx||!musicBus)return;
+ const osc=ctx.createOscillator(),amp=ctx.createGain();osc.type=type;osc.frequency.value=noteFreq(note);amp.gain.setValueAtTime(.0001,start);amp.gain.exponentialRampToValueAtTime(gain,start+.045);amp.gain.exponentialRampToValueAtTime(.0001,start+length);osc.connect(amp);amp.connect(musicBus);osc.start(start);osc.stop(start+length+.03);
+}
+function playChime(note,length){if(musicOn&&ctx?.state==='running')tone(note,ctx.currentTime,length,.09,'triangle')}
+const calmChords=[[50,57,64,69],[53,60,63,67],[48,55,62,65],[55,62,65,70]];
+const calmNotes=[74,null,69,72,67,null,72,76,75,70,null,67,69,65,null,72,72,null,77,74,67,70,null,65,76,72,70,null,74,69,67,null];
+const fightNotes=[67,72,null,70,74,70,65,67,69,null,74,70,72,65,67,null];
+function scheduleMusic(){
+ if(!musicOn||!ctx||ctx.state!=='running')return;
+ if(musicNext<ctx.currentTime-.25)musicNext=ctx.currentTime+.04;
+ const fast=!!battle,step=fast?.23:.37,notes=fast?fightNotes:calmNotes;
+ while(musicNext<ctx.currentTime+.12){
+  const i=musicStep%notes.length,bar=Math.floor(musicStep/8)%calmChords.length,ch=calmChords[bar],n=notes[i];
+  if(musicStep%8===0){ch.forEach((note,k)=>tone(note,musicNext+k*.02,step*7.6,.035,'sine'))}
+  if(n!==null)tone(n,musicNext,step*1.4,fast?.045:.038,'triangle');
+  if(fast&&musicStep%2===0)tone(ch[0]-12,musicNext,.16,.035,'triangle');
+  musicStep++;musicNext+=step;
+ }
+}
+async function toggleMusic(){
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio){musicButton.textContent='Sin audio';document.body.dataset.music='unavailable';return}
+ if(musicOn){musicOn=false;clearInterval(musicTimer);musicBus.gain.setTargetAtTime(.0001,ctx.currentTime,.06);ctx.suspend();musicButton.textContent='🎵 Música';musicButton.setAttribute('aria-label','Activar música original');document.body.dataset.music='off';return}
+ try{
+  if(!ctx){ctx=new Audio();musicBus=ctx.createGain();musicBus.gain.value=.24;musicBus.connect(ctx.destination)}
+  await ctx.resume();musicOn=true;musicBus.gain.setTargetAtTime(.24,ctx.currentTime,.06);musicNext=ctx.currentTime+.05;musicStep=0;musicTimer=setInterval(scheduleMusic,40);musicButton.textContent='🎵 Activada';musicButton.setAttribute('aria-label','Silenciar música');document.body.dataset.music=ctx.state==='running'?'on':'off';
+ }catch{document.body.dataset.music='error';musicButton.textContent='🎵 Reintentar'}
+}
+musicButton.onclick=toggleMusic;document.body.dataset.music='off';
+
 for(const [id,d] of Object.entries(freeAreas)){
- d.group=new T.Group();d.group.visible=false;scene.add(d.group);districtFloor(d);
+ d.group=new T.Group();d.group.visible=false;scene.add(d.group);if(id==='valley'){buildValley(d);continue}districtFloor(d);
  d.landmark={x:d.center,z:-1.5};
  travelProp(d.group,d.asset,d.center,-4.5,5.3,6.4);
  travelProp(d.group,'tree',d.center-6.6,-2.9,4.0,5.1,true);
@@ -561,6 +789,11 @@ for(const [id,d] of Object.entries(freeAreas)){
  if(id==='garden'){travelProp(d.group,'tree',d.center+6.5,5.9,3.4,4.1,true);travelProp(d.group,'fountain',d.center-2.6,-.8,1.55,2.2,true)}
 }
 function pathSign(group,id,side,target){
+ if(side==='up'||side==='down'){
+  const c=areaInfo(id).center,b=areaBounds(id),z=side==='up'?b.minZ+.5:b.maxZ-.5;
+  const marker=document.createElement('canvas');marker.width=512;marker.height=155;const q=marker.getContext('2d');q.fillStyle='#f8eacb';q.beginPath();q.roundRect(6,6,500,143,20);q.fill();q.lineWidth=6;q.strokeStyle='#ac976f';q.stroke();q.textAlign='center';q.fillStyle='#624a69';q.font='bold 30px system-ui';q.fillText(directions[side]+' '+areaInfo(target).name,256,60,480);q.font='24px system-ui';q.fillText('Camino libre',256,112);
+  const tex=new T.CanvasTexture(marker);tex.colorSpace=T.SRGBColorSpace;const sign=new T.Mesh(new T.PlaneGeometry(2.6,.8).translate(0,.5,0),new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false}));sign.position.set(c+2.6,.6,z);group.add(sign);sceneryFacing.push(sign);return;
+ }
  const center=areaInfo(id).center,bound=id==='plaza'?12:7.5,signX=center+(side==='left'?-1:1)*(bound+.15),dir=side==='left'?'←':'→';
  const cvs=document.createElement('canvas');cvs.width=512;cvs.height=180;const q=cvs.getContext('2d');
  q.fillStyle='#f8e9cc';q.beginPath();q.roundRect(6,6,500,168,22);q.fill();q.strokeStyle='#a98a6b';q.lineWidth=7;q.stroke();
@@ -627,7 +860,7 @@ function travelTo(id){
 }
 
 function walkToArea(a,target,side,z){
- const dest=areaInfo(target);if(!dest||rivalControl||!travelLoaded||a.room>=0)return false;
+ const dest=areaInfo(target);if(!dest||rivalControl||battle||!travelLoaded||a.room>=0)return false;
  const required=dest.style;
  if(Number.isInteger(required)&&a.style!==required){
   clearKeys();
@@ -635,24 +868,25 @@ function walkToArea(a,target,side,z){
   dialog.querySelector('#path-wardrobe').onclick=openWardrobe;return false;
  }
  a.area=target;a.room=-1;dancing=0;clearKeys();
- const bound=target==='plaza'?12:7.5;
- a.p.position.set(dest.center+(side==='left'?1:-1)*(bound-1.3),0,T.MathUtils.clamp(z,-2.5,7.0));
+ const bounds=areaBounds(target);
+ if(side==='up'||side==='down')a.p.position.set(dest.center,0,side==='up'?bounds.maxZ-2:bounds.minZ+1.3);
+ else a.p.position.set(side==='left'?bounds.maxX-1.3:bounds.minX+1.3,0,T.MathUtils.clamp(z,bounds.minZ+.3,bounds.maxZ-.5));
  if(districts[target]){const d=districts[target];d.actor.p.position.set(d.home.x,0,d.home.z);d.actor.phase=0;setRivalPose(d.actor,'idle')}
  markVisited(target);toastUntil=t+1.6;pathToast.textContent='📍 '+dest.name;
  camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);updateHUD();return true;
 }
 function exitAt(a,x,z){
- if(rivalControl||a.room>=0)return false;
- const info=areaInfo(a.area),bound=a.area==='plaza'?12:7.5;
- const side=x<info.center-bound?'left':x>info.center+bound?'right':null;
+ if(rivalControl||battle||a.room>=0)return false;
+ const info=areaInfo(a.area),b=areaBounds(a.area),central=Math.abs(x-info.center)<4;
+ const side=x<b.minX?'left':x>b.maxX?'right':central&&z<b.minZ?'up':central&&z>b.maxZ?'down':null;
  const target=side?connections[a.area]?.[side]:null;
  return target?walkToArea(a,target,side,z):false;
 }
 function nearbyPath(a){
- if(rivalControl||a.room>=0)return '';
- const info=areaInfo(a.area),bound=a.area==='plaza'?12:7.5,x=a.p.position.x-info.center;
- const side=x<-bound+2.5?'left':x>bound-2.5?'right':null,target=side?connections[a.area]?.[side]:null;
- return target?(side==='left'?'← ':'→ ')+areaInfo(target).name:'';
+ if(rivalControl||battle||a.room>=0)return '';
+ const info=areaInfo(a.area),b=areaBounds(a.area),x=a.p.position.x,z=a.p.position.z,central=Math.abs(x-info.center)<5;
+ const side=x<b.minX+2.5?'left':x>b.maxX-2.5?'right':central&&z<b.minZ+2?'up':central&&z>b.maxZ-3?'down':null,target=side?connections[a.area]?.[side]:null;
+ return target?directions[side]+' '+areaInfo(target).name:'';
 }
 function visitLandmark(d){
  cinematic([{title:d.name,bg:d.asset,portrait:outfitURL(active,chars[active].style).replace('avatars/','').replace('.webp',''),speaker:profiles[active].name,line:d.line}],()=>{});
@@ -674,7 +908,7 @@ function finishHelp(id){
 }
 function refreshTravelUI(a){
  const d=districts[a.area],free=freeAreas[a.area],station=stationFor(a);
- trainButton.hidden=!!rivalControl||a.room>=0||!station;exitHelp.hidden=!rivalControl;exploreButton.hidden=(!d&&!free)||a.room>=0;
+ trainButton.hidden=!!rivalControl||!!battle||a.room>=0||!station;exitHelp.hidden=!rivalControl;exploreButton.hidden=!!battle||(!d&&!free)||a.room>=0;
  pathToast.hidden=t>=toastUntil||dialog.style.display==='block';
  const distance=station?dist(station,a.p.position):0,trainHTML='🚆 Tren<small>'+(travelLoaded?distance<=3?'Subir al tren':'Estación · '+Math.ceil(distance)+' pasos':'Cargando rutas…')+'</small>';
  if(trainButton.innerHTML!==trainHTML)trainButton.innerHTML=trainHTML;
@@ -692,6 +926,10 @@ function refreshTravelUI(a){
    else{disabled=dist(d.home,a.p.position)>1.8;label=disabled?'✦ Regresa al estudio · '+Math.ceil(dist(d.home,a.p.position))+' pasos':'✦ Entregar objeto';handler=()=>finishHelp(a.area)}
   }else{disabled=dist(d.home,a.p.position)>2.5;label=disabled?'💬 Acércate a '+d.rival+' · '+Math.ceil(dist(d.home,a.p.position))+' pasos':'💬 Hablar con '+d.rival;handler=()=>startRivalQuest(d,a.area)}
   exploreButton.disabled=disabled;if(exploreButton.textContent!==label)exploreButton.textContent=label;exploreButton.onclick=handler;
+ }else if(free&&a.area==='valley'){
+  const npc=valleyNpcs.reduce((best,n)=>!best||dist(n,a.p.position)<dist(best,a.p.position)?n:best,null);
+  if(npc){const distance=dist(npc,a.p.position),disabled=distance>2.7,label=disabled?'💬 '+npc.name+' · '+Math.ceil(distance)+' pasos':'💬 Hablar con '+npc.name;
+   exploreButton.disabled=disabled;if(exploreButton.textContent!==label)exploreButton.textContent=label;exploreButton.onclick=()=>valleyDialogue(npc)}
  }else if(free){
   const distance=dist(free.landmark,a.p.position),disabled=distance>3.2,label=disabled?free.icon+' Acércate · '+Math.ceil(distance)+' pasos':free.icon+' '+free.visit;
   exploreButton.disabled=disabled;if(exploreButton.textContent!==label)exploreButton.textContent=label;exploreButton.onclick=()=>visitLandmark(free);
@@ -699,9 +937,9 @@ function refreshTravelUI(a){
 }
 function updateAdventureHUD(){
  const a=chars[active];if(rivalControl){const d=districts[rivalControl.id];who.textContent=d.icon+' '+d.rival;look.textContent='Ayudando a '+d.team;}
- selectButton.textContent=rivalControl?'Ayudando al rival':'Cambiar personaje ↔';
- for(const id of ['switch','wardrobe','contest','photo','enter','dance','wave','story'])document.querySelector('#'+id).disabled=!!rivalControl;
- document.querySelector('#enter').disabled=!!rivalControl||a.area!=='plaza';
+ selectButton.textContent=rivalControl?'Ayudando al rival':battle?'Entrenamiento':'Cambiar personaje ↔';
+ for(const id of ['switch','wardrobe','contest','photo','enter','dance','wave','story'])document.querySelector('#'+id).disabled=!!rivalControl||!!battle;
+ document.querySelector('#enter').disabled=!!rivalControl||!!battle||a.area!=='plaza';
 }
 trainButton.onclick=openTrain;exitHelp.onclick=abandonHelp;
 
@@ -719,10 +957,10 @@ function loop(now){
  let a=rivalControl?rivalControl.actor:chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  const moving=!!(dx||dz);let distance=0;const oldX=a.p.position.x,oldZ=a.p.position.z;
  if(moving){let len=Math.hypot(dx,dz);const x=oldX+dx/len*4.7*dt,z=oldZ+dz/len*4.7*dt;
- const zone=a.area==='plaza'?null:areaInfo(a.area);
+ const b=a.room>=0?{minX:a.room?35:-45,maxX:a.room?45:-35,minZ:-5,maxZ:5}:areaBounds(a.area);
  if(!exitAt(a,x,z)){
-  a.p.position.x=T.MathUtils.clamp(x,zone?zone.center-7.5:a.room<0?-12:(a.room?35:-45),zone?zone.center+7.5:a.room<0?12:(a.room?45:-35));
-  a.p.position.z=T.MathUtils.clamp(z,zone?-4.5:a.room<0?-2.8:-5,zone?7.5:a.room<0?12:5);distance=Math.hypot(a.p.position.x-oldX,a.p.position.z-oldZ);
+  a.p.position.x=T.MathUtils.clamp(x,b.minX,b.maxX);
+  a.p.position.z=T.MathUtils.clamp(z,b.minZ,b.maxZ);distance=Math.hypot(a.p.position.x-oldX,a.p.position.z-oldZ);
  }}
 
  for(const c of chars){
@@ -756,9 +994,9 @@ function loop(now){
 
  dancing=Math.max(0,dancing-dt);let p=a.p.position;
  outside.visible=a.area==='plaza'&&a.room<0;
- refreshTravelUI(a);
+ refreshTravelUI(a);updateWild(a);updateBattle(a,dt);setBattleUI();drawMinimap(a);
  for(const sprite of sceneryFacing)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x,camera.position.z-sprite.position.z);
- const cam=new T.Vector3(p.x+(a.room<0?2.6:2.4),a.room<0?4.8:3.8,p.z+(a.room<0?8.3:5.6));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(p.x,1.35,p.z);
+ const cam=new T.Vector3(p.x+(a.room<0?2.6:2.4),a.area==='valley'?6.5:a.room<0?4.8:3.8,p.z+(a.area==='valley'?10.5:a.room<0?8.3:5.6));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(p.x,1.35,p.z);
  for(const c of chars){c.p.visible=c.area===a.area&&c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-c.p.position.x,camera.position.z-c.p.position.z)}
  for(const d of Object.values(districts))d.actor.sprite.rotation.y=Math.atan2(camera.position.x-d.actor.p.position.x,camera.position.z-d.actor.p.position.z);
  nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0&&a.area==='plaza';
@@ -768,7 +1006,7 @@ function loop(now){
  const reacting=nubiUntil>t;
  setNubiPose(reacting?(nubiUntil-t>.65?'paw':'smile'):'idle');
  document.body.dataset.nubiPose=nubiPose;
- const nextStatus=nearbyPath(a)||(a.area!=='plaza'?areaInfo(a.area).icon+' '+areaInfo(a.area).name+(rivalControl?' · Ayuda':''):reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda');
+ const nextStatus=nearbyPath(a)||(a.area!=='plaza'?areaInfo(a.area).icon+' '+areaInfo(a.area).name+(rivalControl?' · Ayuda':battle?' · Entrenamiento':''):reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda');
  if(status.textContent!==nextStatus)status.textContent=nextStatus;
  r.render(scene,camera)
 }requestAnimationFrame(loop);
