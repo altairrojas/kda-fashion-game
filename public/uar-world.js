@@ -8,13 +8,13 @@ const IDOLS={
  ahri:{name:'Ahri',icon:'🦊',asset:'ahri',friend:'sett'},
  akali:{name:'Akali',icon:'⚡',asset:'akali',friend:'kayn'},
  kaisa:{name:'Kai’Sa',icon:'💎',asset:'kaisa',friend:'ezreal'},
- evelynn:{name:'Evelynn',icon:'🎭',asset:'evelynn',friend:'yone',trial:true}
+ evelynn:{name:'Evelynn',icon:'🎭',asset:'evelynn',friend:'yone'}
 };
 const FRIENDS=[
  {id:'sett',name:'Sett',x:535,y:735,asset:'avatars/sett-rival.webp',pair:'ahri',image:'uar/ahri-sett.webp',place:'Jardín de las flores'},
  {id:'kayn',name:'Kayn',x:1580,y:745,asset:'uar/kayn-avatar.webp',pair:'akali',image:'uar/kayn-akali.webp',place:'Paseo neón'},
  {id:'ezreal',name:'Ezreal',x:1050,y:415,asset:'avatars/ezreal-npc.webp',pair:'kaisa',image:'uar/ezreal-kaisa.webp',place:'Observatorio del cometa'},
- {id:'yone',name:'Yone',x:1510,y:1280,asset:'uar/yone-avatar.webp',pair:'evelynn',image:'uar/evelynn-yone.webp',place:'Terraza del ensayo · de prueba',trial:true}
+ {id:'yone',name:'Yone',x:1510,y:1280,asset:'uar/yone-avatar.webp',pair:'evelynn',image:'uar/evelynn-yone.webp',place:'Terraza del ensayo'}
 ];
 for(const f of FRIENDS){f.homeX=f.x;f.homeY=f.y}
 const surpriseArt={
@@ -67,12 +67,12 @@ for(const f of FRIENDS){image(f.asset);image(f.image)}
 const blushPath='uar/world/kayn-blush.webp',hugPath='uar/world/ezreal-kaisa-hug.webp';
 image(blushPath);image(hugPath);for(const paths of Object.values(surpriseArt))for(const path of paths)image(path);
 const scenery=[
- {asset:'star-garden',x:535,y:620,h:360},{asset:'studio',x:1580,y:625,h:355},{asset:'valley-shrine',x:1050,y:305,h:300},
+ {asset:'star-garden',x:535,y:620,h:360},{asset:'secret-stall',x:1580,y:625,h:245},{asset:'valley-shrine',x:1050,y:305,h:300},
  {asset:'fountain',x:1050,y:910,h:190},
  {asset:'tree',x:330,y:600,h:215},{asset:'tree',x:710,y:580,h:210},{asset:'tree',x:300,y:935,h:205},{asset:'tree',x:790,y:960,h:205},
  {asset:'valley-tree',x:875,y:320,h:195},{asset:'valley-tree',x:1240,y:315,h:195},{asset:'valley-rock',x:830,y:550,h:116},{asset:'valley-rock',x:1260,y:515,h:116},
  {asset:'tree',x:1350,y:615,h:203},{asset:'tree',x:1815,y:605,h:198},{asset:'valley-tree',x:1390,y:980,h:180},{asset:'valley-tree',x:1870,y:955,h:200},
- {asset:'ramen-cafe',x:780,y:1240,h:222},{asset:'gala-palace',x:1350,y:1240,h:235},
+ {asset:'ramen-cafe',x:780,y:1240,h:222},{asset:'village-table',x:1350,y:1240,h:140},{asset:'tree',x:1380,y:1115,h:180},
  {asset:'tree',x:910,y:1120,h:190},{asset:'tree',x:1190,y:1120,h:190},
  {asset:'valley-tree',x:210,y:280,h:225},{asset:'valley-tree',x:1900,y:320,h:225},{asset:'valley-tree',x:235,y:1210,h:240},{asset:'valley-tree',x:1880,y:1240,h:240}
 ];
@@ -126,7 +126,7 @@ $('quest-hint-button').onclick=()=>{
  hintFriend=hintFriend===friendId?null:friendId;updateQuestHUD(friendId);
 };
 function updateHUD(){
- const profile=IDOLS[idol];$('player-name').textContent=profile.icon+' '+profile.name;$('world-hud-title').textContent=profile.trial?'💗 UAR · De prueba':'💗 UAR · Modo Mundo';
+ const profile=IDOLS[idol];$('player-name').textContent=profile.icon+' '+profile.name;$('world-hud-title').textContent='💗 UAR · Modo Mundo';
  $('world-count').textContent=Object.keys(saved.encounters).length+'/'+FRIENDS.length+' encuentros · '+Object.keys(saved.moments).length+'/'+FRIENDS.length+' momentos';
  const area=areaAt(player.x,player.y);if($('area-label').textContent!==area)$('area-label').textContent=area;
  updateQuestHUD(profile.friend);
@@ -205,13 +205,13 @@ const STORIES={
   reward:{title:'¡El cometa azul!',speaker:'Kai’Sa',line:'¡Lo encontramos! Kai’Sa y Ezreal celebran con un gran saludo, orgullosos de su aventura.',reward:true}
  },
  yone:{
-  intro:{title:'Una pareja de prueba',speaker:'Yone',line:'Evelynn, son las cinco. Ensayo a las cinco, descanso a las cinco y cinco… ¿Has leído mi agenda?',choices:[['🎭 «¡Falta mi entrada espectacular!»','chaos'],['📋 Organizar el ensayo juntos','plan'],['🌟 Charlar como amigos','friends']]},
+  intro:{title:'La agenda contra el drama',speaker:'Yone',line:'Evelynn, son las cinco. Ensayo a las cinco, descanso a las cinco y cinco… ¿Has leído mi agenda?',choices:[['🎭 «¡Falta mi entrada espectacular!»','chaos'],['📋 Organizar el ensayo juntos','plan'],['🌟 Charlar como amigos','friends']]},
   chaos:{title:'¡Eso NO estaba en el horario!',speaker:'Yone',line:'Evelynn pide luces, pétalos y aplausos. Yone levanta su agenda, sorprendido: «¿También tengo que programar tus aplausos?» ¡Los dos se ríen!',image:surpriseArt.yone[0],portrait:true,choices:[['🎬 Ver a Yone recuperarse del drama','surprise'],['📋 Hacer un plan juntos','plan'],['♫ Buscar tarjetas de ensayo','quest']]},
   aftermath:{title:'¡El drama está aprobado!',speaker:'Yone',line:'«17:05, drama terminado. 17:06, respirar», lee Yone de su agenda. Eve sonríe: «¿Ves? ¡Organizar el caos también es un talento!»',image:surpriseArt.yone[0],portrait:true,momentSeen:true,choices:[['🌟 Quedarse como amigos','friends'],['♫ Buscar tarjetas del espectáculo','quest'],['💗 Imaginar un baile especial','dance'],['🔁 Repetir la entrada teatral','chaos']]},
   plan:{title:'Un ensayo organizado… más o menos',speaker:'Evelynn',line:'Tú controlas el horario y yo el estilo, ¿trato? Solo necesito cinco minutitos de espectáculo. ¡Nada de obligaciones!',choices:[['🤝 Colaborar como amigos','friends'],['♫ Preparar una misión de ensayo','quest'],['💗 Preguntar si quiere bailar','dance']]},
-  dance:{title:'Cinco minutos sin horario',speaker:'Yone',line:'En este universo de prueba, podemos imaginar un baile romántico solo si ambos queremos. También podemos seguir siendo amigos y preparar el ensayo.',choices:[['💗 Los dos aceptan bailar','romance'],['🤝 Prefieren amistad','friends'],['♫ Mejor organizar una aventura','quest']]},
+  dance:{title:'Cinco minutos sin horario',speaker:'Yone',line:'En este universo alternativo, podemos imaginar un baile romántico solo si ambos queremos. También podemos seguir siendo amigos y preparar el ensayo.',choices:[['💗 Los dos aceptan bailar','romance'],['🤝 Prefieren amistad','friends'],['♫ Mejor organizar una aventura','quest']]},
   friends:{title:'Amigos del calendario',speaker:'Evelynn',line:'¡La agenda del señor organizado y mis ideas dramáticas hacen un buen equipo! Los dos ríen y siguen colaborando como amigos.',outcome:'amigos'},
-  romance:{title:'Baile sin horario · de prueba',speaker:'Yone',line:'Ambos aceptan un baile romántico imaginario en el UAR. Yone guarda su reloj un momento y Eve hace una reverencia elegante. ¡Una historia alternativa!',outcome:'baile'},
+  romance:{title:'Baile sin horario',speaker:'Yone',line:'Ambos aceptan un baile romántico imaginario en el UAR. Yone guarda su reloj un momento y Eve hace una reverencia elegante. ¡Una historia alternativa!',outcome:'baile'},
   quest:{title:'Las tarjetas del ensayo',speaker:'Yone',line:'¡Tres tarjetas luminosas se volaron con la entrada dramática! Están cerca de la terraza. ¿Me ayudas a encontrarlas caminando y vuelves conmigo?',outcome:'aventura',quest:true},
   reward:{title:'¡La agenda del espectáculo!',speaker:'Evelynn',line:'¡Tres tarjetas recuperadas! Yone las coloca en orden y Eve celebra con una entrada teatral. «17:10: misión cumplida», anotan como recuerdo.',reward:true}
  }
@@ -226,7 +226,7 @@ function setEncounterOutcome(node){
 function renderDialogue(nodeId){
  if(!opened)return;
  const n=STORIES[opened.id][nodeId];if(!n)return;dialogNode=nodeId;
- $('encounter-title').textContent=n.title+(opened.trial&&!n.title.includes('prueba')?' · prueba':'');$('encounter-speaker').textContent=n.speaker;$('encounter-line').textContent=n.line;
+ $('encounter-title').textContent=n.title;$('encounter-speaker').textContent=n.speaker;$('encounter-line').textContent=n.line;
  const im=$('encounter-image'),path=n.image||opened.image;im.src=path;im.alt=n.title;im.classList.toggle('sprite-mode',Boolean(n.portrait));
  const choices=$('encounter-choices');choices.replaceChildren();
  for(const [title,next] of n.choices||[['✨ Volver a explorar','close']]){

@@ -14,7 +14,7 @@
 #uar .dialogue:after{content:"";display:block;clear:both}
 @media(max-width:410px){#uar .character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#uar .character-card img{height:143px}}
 
-#uar .uar-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#uar .trial-badge{display:inline-block;font-size:9px;margin-top:3px;font-style:normal;letter-spacing:.05em;color:#3c2356;background:#e5baf5;border-radius:7px;padding:3px 5px;vertical-align:middle}
+#uar .uar-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #uar .pair-card{display:flex;flex-direction:column;background:#36294e;border:1px solid #8b71b844;border-radius:16px;padding:0;overflow:hidden;text-align:left;min-width:0}
 #uar .pair-card .pair-picture{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#201934}
 #uar .pair-card span{display:block;padding:11px 12px 2px;font-size:16px}#uar .pair-card small{padding:0 12px 12px;color:#e6cff5;line-height:1.4;font-weight:400}
@@ -40,12 +40,12 @@
 </style></head><body><main><header><div><div class="eyebrow">K/DA · Fashion World</div><h1 id="page-title">Conciertos</h1></div><a class="button" href="./" aria-label="Volver a la plaza">← Mundo</a></header>
 <nav><button id="tab-concert" aria-current="true">🎤 Conciertos</button><button id="tab-uar" aria-current="false">💗 UAR</button></nav>
 <section id="uar" hidden>
-<div class="panel" id="uar-menu"><div class="eyebrow">Universo Alternativo Romance</div><h2>Elige cómo jugar</h2><div class="uar-mode-choices"><button id="uar-mode-history" class="primary" aria-current="true">📖 Modo Historia<small>Elige una pareja y decide qué sucede</small></button><a class="button uar-world-link" id="uar-mode-world" href="uar-world.html">🌸 Modo Mundo<small>Camina, explora y conoce a los personajes</small></a></div><h3>Historias del UAR</h3><p class="uar-info">Cuatro historias imaginarias en un universo aparte. Evelynn y Yone es una pareja de prueba. Tú decides si los personajes se enamoran, viven una pequeña aventura o siguen siendo amigos. Nada cambia en la historia normal de K/DA.</p>
+<div class="panel" id="uar-menu"><div class="eyebrow">Universo Alternativo Romance</div><h2>Elige cómo jugar</h2><div class="uar-mode-choices"><button id="uar-mode-history" class="primary" aria-current="true">📖 Modo Historia<small>Elige una pareja y decide qué sucede</small></button><a class="button uar-world-link" id="uar-mode-world" href="uar-world.html">🌸 Modo Mundo<small>Camina, explora y conoce a los personajes</small></a></div><h3>Historias del UAR</h3><p class="uar-info">Cuatro historias imaginarias en un universo aparte. Tú decides si los personajes se enamoran, viven una pequeña aventura o siguen siendo amigos. Nada cambia en la historia normal de K/DA.</p>
 <div class="uar-pairs">
 <button class="pair-card" id="uar-start" data-pair="ahri" aria-pressed="false"><img class="pair-picture" src="uar/ahri-sett.webp" alt="Ahri y Sett en un jardín de estrellas"><span>🦊 Ahri y Sett</span><small>Un baile bajo las estrellas<br><b data-pair-progress="ahri">0/3 finales</b></small></button>
 <button class="pair-card" data-pair="kayn" aria-pressed="false"><img class="pair-picture" src="uar/kayn-akali.webp" alt="Kayn y Akali en la azotea neón"><span>⚡ Kayn y Akali</span><small>Reto en la azotea<br><b data-pair-progress="kayn">0/3 finales</b></small></button>
 <button class="pair-card" data-pair="ezreal" aria-pressed="false"><img class="pair-picture" src="uar/ezreal-kaisa.webp" alt="Ezreal y Kai’Sa en el observatorio"><span>💎 Ezreal y Kai’Sa</span><small>El secreto del cometa<br><b data-pair-progress="ezreal">0/3 finales</b></small></button>
-<button class="pair-card" data-pair="yone" aria-pressed="false"><img class="pair-picture" src="uar/evelynn-yone.webp" alt="Evelynn y Yone preparando el ensayo"><span>🎭 Evelynn y Yone <em class="trial-badge">DE PRUEBA</em></span><small>El calendario del caos<br><b data-pair-progress="yone">0/3 finales</b></small></button>
+<button class="pair-card" data-pair="yone" aria-pressed="false"><img class="pair-picture" src="uar/evelynn-yone.webp" alt="Evelynn y Yone preparando el ensayo"><span>🎭 Evelynn y Yone</span><small>El calendario del caos<br><b data-pair-progress="yone">0/3 finales</b></small></button>
 </div>
 <details class="character-roster" id="uar-roster"><summary>🎨 Personajes del UAR · 8 diseños</summary><p class="muted">Los atuendos musicales de cada personaje, como aparecen en las historias.</p><div class="character-grid" id="uar-character-grid"></div></details>
 </div>
@@ -119,15 +119,15 @@ const uarPairs={
   'e-friends':{title:'Final UAR · Exploradores amigos',speaker:'Ezreal',line:'¡Somos un equipo de grandes exploradores! Nuestra próxima aventura tendrá más estrellas y pistas por resolver.',final:'e-friends',choices:[['Volver a elegir','e-start']]},
   'e-discovery':{title:'Final UAR · El mapa del cometa',speaker:'Kai’Sa',line:'Nuestro dibujo ya está en el mural de la banda. Todos quieren visitar el observatorio. ¡Misión cumplida!',final:'e-discovery',choices:[['Volver a elegir','e-start']]}
  },endings:[['e-romance','💗 Dos deseos y un cometa'],['e-friends','🌟 Exploradores amigos'],['e-discovery','🎁 El mapa del cometa']]},
- yone:{name:'Evelynn y Yone · de prueba',image:'uar/evelynn-yone.webp',opening:'y-start',place:'Terraza del ensayo',alt:'Evelynn y Yone organizando un ensayo teatral',nodes:{
+ yone:{name:'Evelynn y Yone',image:'uar/evelynn-yone.webp',opening:'y-start',place:'Terraza del ensayo',alt:'Evelynn y Yone organizando un ensayo teatral',nodes:{
   'y-start':{title:'La agenda contra el drama',speaker:'Yone',line:'17:00: ensayo. 17:05: descanso. 17:10: segunda parte. Tengo todo organizado. ¿Estás lista, Evelynn?',choices:[['🎭 «¡Falta mi entrada espectacular!»','y-chaos'],['📋 Ayudarle con la agenda','y-plan'],['☕ Tomar un descanso como amigos','y-friends']]},
   'y-chaos':{title:'¡Eso NO estaba en el horario!',speaker:'Yone',line:'Evelynn pide luces lilas, lluvia de pétalos y una entrada de estrella. Yone levanta la agenda: «¿También tengo que programar tus aplausos?» Los dos se ríen.',image:'uar/world/yone-reaction.webp',imageAlt:'Yone sorprendido con su agenda',portrait:true,choices:[['🎭 Preparar una sorpresa teatral','y-show'],['🗓️ Hacer un trato con Yone','y-plan'],['💗 Preguntar si quiere un baile especial','y-dance']]},
   'y-plan':{title:'Un trato organizado',speaker:'Evelynn',line:'Bien, señor horario: tú organizas los ensayos y yo el estilo. ¡Pero déjame cinco minutos para hacer una entrada de película!',choices:[['🤝 Trabajar juntos como amigos','y-friends'],['🎭 Crear un mini espectáculo','y-show'],['💗 Proponer un baile imaginario','y-dance']]},
   'y-show':{title:'El drama a las cinco y cinco',speaker:'Evelynn',line:'Las luces encienden a la hora exacta. Evelynn hace una pose espectacular. Yone mira su reloj: «17:05. Sorprendentemente, a tiempo». ¡Risas y aplausos!',choices:[['✨ Terminar la sorpresa del ensayo','y-adventure'],['🤝 Celebrarlo como compañeros','y-friends']]},
   'y-dance':{title:'Cinco minutos sin horario',speaker:'Yone',line:'En este universo imaginario, podemos probar un baile romántico si ambos queremos. Si prefieres, seguimos siendo amigos y compañeros de escenario.',choices:[['💗 Los dos eligen bailar','y-romance'],['🌟 Prefieren seguir como amigos','y-friends'],['🎭 ¡Mejor una entrada teatral!','y-show']]},
-  'y-romance':{title:'Final UAR · Baile sin horario',speaker:'Evelynn',line:'Los dos aceptan un baile romántico de fantasía. «¿Cinco minutos?», pregunta Eve. Yone sonríe: «Hoy, sin cronómetro». Un recuerdo del UAR de prueba.',final:'y-romance',choices:[['Volver a elegir','y-start']]},
+  'y-romance':{title:'Final UAR · Baile sin horario',speaker:'Evelynn',line:'Los dos aceptan un baile romántico de fantasía. «¿Cinco minutos?», pregunta Eve. Yone sonríe: «Hoy, sin cronómetro». Un recuerdo del UAR.',final:'y-romance',choices:[['Volver a elegir','y-start']]},
   'y-friends':{title:'Final UAR · Amigos del calendario',speaker:'Yone',line:'¡Funcionó! Su sentido del humor y mi agenda hacen un gran equipo. Evelynn promete llegar a tiempo… aproximadamente. Se ríen como buenos amigos.',final:'y-friends',choices:[['Volver a elegir','y-start']]},
-  'y-adventure':{title:'Final UAR · El calendario del caos',speaker:'Evelynn',line:'¡El espectáculo salió genial! Yone guarda una tarjeta de recuerdo: «Ensayo terminado, drama aprobado». ¡Una aventura de prueba completada!',final:'y-adventure',choices:[['Volver a elegir','y-start']]}
+  'y-adventure':{title:'Final UAR · El calendario del caos',speaker:'Evelynn',line:'¡El espectáculo salió genial! Yone guarda una tarjeta de recuerdo: «Ensayo terminado, drama aprobado». ¡Una aventura completada!',final:'y-adventure',choices:[['Volver a elegir','y-start']]}
  },endings:[['y-romance','💗 Baile sin horario'],['y-friends','🌟 Amigos del calendario'],['y-adventure','🎭 El calendario del caos']]}
 };
 const uarCharacters=[
@@ -137,8 +137,8 @@ const uarCharacters=[
  {name:'Akali',group:'K/DA',image:'avatars/akali.webp'},
  {name:'Ezreal',group:'HEARTSTEEL',image:'avatars/ezreal-npc.webp'},
  {name:'Kai’Sa',group:'K/DA',image:'avatars/kaisa.webp'},
- {name:'Evelynn',group:'K/DA · de prueba',image:'avatars/evelynn.webp'},
- {name:'Yone',group:'HEARTSTEEL · de prueba',image:'uar/yone-avatar.webp'}
+ {name:'Evelynn',group:'K/DA',image:'avatars/evelynn.webp'},
+ {name:'Yone',group:'HEARTSTEEL',image:'uar/yone-avatar.webp'}
 ];
 for(const character of uarCharacters){
  const card=document.createElement('div');card.className='character-card';
