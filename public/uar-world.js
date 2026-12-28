@@ -7,28 +7,33 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),distance=(a,b)=>Math.hypot(a.x-b.
 const IDOLS={
  ahri:{name:'Ahri',icon:'🦊',asset:'ahri',friend:'sett'},
  akali:{name:'Akali',icon:'⚡',asset:'akali',friend:'kayn'},
- kaisa:{name:'Kai’Sa',icon:'💎',asset:'kaisa',friend:'ezreal'}
+ kaisa:{name:'Kai’Sa',icon:'💎',asset:'kaisa',friend:'ezreal'},
+ evelynn:{name:'Evelynn',icon:'🎭',asset:'evelynn',friend:'yone',trial:true}
 };
 const FRIENDS=[
  {id:'sett',name:'Sett',x:535,y:735,asset:'avatars/sett-rival.webp',pair:'ahri',image:'uar/ahri-sett.webp',place:'Jardín de las flores'},
  {id:'kayn',name:'Kayn',x:1580,y:745,asset:'uar/kayn-avatar.webp',pair:'akali',image:'uar/kayn-akali.webp',place:'Paseo neón'},
- {id:'ezreal',name:'Ezreal',x:1050,y:415,asset:'avatars/ezreal-npc.webp',pair:'kaisa',image:'uar/ezreal-kaisa.webp',place:'Observatorio del cometa'}
+ {id:'ezreal',name:'Ezreal',x:1050,y:415,asset:'avatars/ezreal-npc.webp',pair:'kaisa',image:'uar/ezreal-kaisa.webp',place:'Observatorio del cometa'},
+ {id:'yone',name:'Yone',x:1510,y:1280,asset:'uar/yone-avatar.webp',pair:'evelynn',image:'uar/evelynn-yone.webp',place:'Terraza del ensayo · de prueba',trial:true}
 ];
 for(const f of FRIENDS){f.homeX=f.x;f.homeY=f.y}
 const surpriseArt={
  sett:['uar/world/sett-surprised.webp','uar/world/sett-laugh.webp'],
  kayn:['uar/world/kayn-dash1.webp','uar/world/kayn-dash2.webp'],
- ezreal:['uar/world/ezreal-jump.webp','uar/world/ezreal-cheer.webp']
+ ezreal:['uar/world/ezreal-jump.webp','uar/world/ezreal-cheer.webp'],
+ yone:['uar/world/yone-reaction.webp','uar/yone-avatar.webp']
 };
 const surpriseInfo={
  sett:{duration:2.8,toast:'✦ ¡Sett no se esperaba ese brillo! Vuelve a hablar con él.',start:'✨ ¡Mira la reacción de Sett!'},
  kayn:{duration:3.3,toast:'😅 Kayn volvió, más tranquilo. Puedes hablarle otra vez.',start:'💨 Kayn: ¡Una vuelta rápida y vuelvo!'},
- ezreal:{duration:2.8,toast:'🌟 ¡Ezreal celebró como si hubiera ganado un concierto!',start:'😆 ¡Ezreal salta de alegría!'}
+ ezreal:{duration:2.8,toast:'🌟 ¡Ezreal celebró como si hubiera ganado un concierto!',start:'😆 ¡Ezreal salta de alegría!'},
+ yone:{duration:2.7,toast:'📋 Yone recuperó su agenda: ¡drama aprobado! Vuelve a saludarlo.',start:'🎭 ¡Yone intenta organizar el drama!'}
 };
 const JOURNEYS={
  sett:{name:'Estrellas del jardín',icon:'✦',color:'#ffd877',reward:'La estrella amiga',points:[[400,805],[685,625],[620,930]]},
  kayn:{name:'Notas neón',icon:'♫',color:'#baffec',reward:'El ritmo compartido',points:[[1450,890],[1730,625],[1790,865]]},
- ezreal:{name:'Fragmentos de cometa',icon:'✧',color:'#b2e5ff',reward:'El cometa azul',points:[[900,440],[1205,335],[1180,515]]}
+ ezreal:{name:'Fragmentos de cometa',icon:'✧',color:'#b2e5ff',reward:'El cometa azul',points:[[900,440],[1205,335],[1180,515]]},
+ yone:{name:'Tarjetas de ensayo',icon:'♫',color:'#ffe3a6',reward:'La agenda del espectáculo',points:[[1450,1130],[1690,1240],[1570,1370]]}
 };
 function readSave(){
  let d={};try{d=JSON.parse(localStorage.getItem(GET_KEY)||'{}')||{}}catch{}
@@ -74,7 +79,7 @@ const scenery=[
 for(const s of scenery)image('scenery/'+s.asset+'.webp');
 const signs=[
  {x:775,y:925,label:'← Jardín de flores'},{x:1335,y:925,label:'Paseo neón →'},{x:1050,y:690,label:'↑ Observatorio'},
- {x:1050,y:1155,label:'Plaza de las flores'}
+ {x:1050,y:1155,label:'Plaza de las flores'},{x:1280,y:1130,label:'Terraza del ensayo →'}
 ];
 function save(){
  try{localStorage.setItem(GET_KEY,JSON.stringify({idol,x:player.x,y:player.y,encounters:saved.encounters,quests:saved.journeys,moments:saved.moments}))}catch{}
@@ -83,12 +88,13 @@ function areaAt(x,y){
  if(y<600&&x>750&&x<1350)return 'Observatorio del cometa';
  if(x<830&&y>480&&y<1080)return 'Jardín de las flores';
  if(x>1270&&y>480&&y<1080)return 'Paseo neón';
+ if(x>1250&&y>=1080)return 'Terraza del ensayo';
  return 'Plaza de las flores';
 }
 function toast(text){$('world-toast').textContent=text;$('world-toast').hidden=false;toastUntil=elapsed+3}
 function updateHUD(){
- const profile=IDOLS[idol];$('player-name').textContent=profile.icon+' '+profile.name;
- $('world-count').textContent=Object.keys(saved.encounters).length+'/3 encuentros · '+Object.keys(saved.moments).length+'/3 momentos';
+ const profile=IDOLS[idol];$('player-name').textContent=profile.icon+' '+profile.name+(profile.trial?' · prueba':'');
+ $('world-count').textContent=Object.keys(saved.encounters).length+'/'+FRIENDS.length+' encuentros · '+Object.keys(saved.moments).length+'/'+FRIENDS.length+' momentos';
  const area=areaAt(player.x,player.y);if($('area-label').textContent!==area)$('area-label').textContent=area;
  const friendId=profile.friend,v=saved.journeys[friendId],j=JOURNEYS[friendId];$('quest-hud').hidden=!v.active&&!v.done;
  if(v.active){$('quest-hud').textContent=(v.found.length===3?'↩ Vuelve a ':'✨ '+j.name+' · ')+(v.found.length===3?FRIENDS.find(f=>f.id===friendId).name:v.found.length+'/3')}
@@ -122,6 +128,7 @@ function updateSurprise(){
  if(!activeBeat)return;
  const b=activeBeat,f=b.friend,p=clamp((elapsed-b.at)/b.duration,0,1);
  if(f.id==='kayn'){f.x=f.homeX+Math.sin(p*Math.PI)*136;f.y=f.homeY+Math.sin(p*Math.PI)*28}
+ else if(f.id==='yone'){f.x=f.homeX+b.side*Math.sin(p*Math.PI)*58;f.y=f.homeY+8*Math.sin(p*Math.PI)}
  else{f.x=f.homeX+b.side*Math.sin(p*Math.PI)*116;f.y=f.homeY-12*Math.sin(p*Math.PI)}
  if(p>=1){
   f.x=f.homeX;f.y=f.homeY;saved.moments[f.id]='done';activeBeat=null;lastApproach=f.id+':'+idol;save();toast(surpriseInfo[f.id].toast);updateHUD()
@@ -165,6 +172,17 @@ const STORIES={
   romance:{title:'Un paseo entre cometas',speaker:'Kai’Sa',line:'Ambos eligen imaginar un paseo romántico en este universo alternativo. Miran juntos el cielo y hacen planes para otra aventura.',outcome:'baile'},
   quest:{title:'Tres fragmentos azules',speaker:'Ezreal',line:'Busca los tres fragmentos luminosos alrededor del observatorio y vuelve conmigo. ¡Son pedacitos mágicos de luz!',outcome:'aventura',quest:true},
   reward:{title:'¡El cometa azul!',speaker:'Kai’Sa',line:'¡Lo encontramos! Kai’Sa y Ezreal celebran con un gran saludo, orgullosos de su aventura.',reward:true}
+ },
+ yone:{
+  intro:{title:'Una pareja de prueba',speaker:'Yone',line:'Evelynn, son las cinco. Ensayo a las cinco, descanso a las cinco y cinco… ¿Has leído mi agenda?',choices:[['🎭 «¡Falta mi entrada espectacular!»','chaos'],['📋 Organizar el ensayo juntos','plan'],['🌟 Charlar como amigos','friends']]},
+  chaos:{title:'¡Eso NO estaba en el horario!',speaker:'Yone',line:'Evelynn pide luces, pétalos y aplausos. Yone levanta su agenda, sorprendido: «¿También tengo que programar tus aplausos?» ¡Los dos se ríen!',image:surpriseArt.yone[0],portrait:true,choices:[['🎬 Ver a Yone recuperarse del drama','surprise'],['📋 Hacer un plan juntos','plan'],['♫ Buscar tarjetas de ensayo','quest']]},
+  aftermath:{title:'¡El drama está aprobado!',speaker:'Yone',line:'«17:05, drama terminado. 17:06, respirar», lee Yone de su agenda. Eve sonríe: «¿Ves? ¡Organizar el caos también es un talento!»',image:surpriseArt.yone[0],portrait:true,momentSeen:true,choices:[['🌟 Quedarse como amigos','friends'],['♫ Buscar tarjetas del espectáculo','quest'],['💗 Imaginar un baile especial','dance'],['🔁 Repetir la entrada teatral','chaos']]},
+  plan:{title:'Un ensayo organizado… más o menos',speaker:'Evelynn',line:'Tú controlas el horario y yo el estilo, ¿trato? Solo necesito cinco minutitos de espectáculo. ¡Nada de obligaciones!',choices:[['🤝 Colaborar como amigos','friends'],['♫ Preparar una misión de ensayo','quest'],['💗 Preguntar si quiere bailar','dance']]},
+  dance:{title:'Cinco minutos sin horario',speaker:'Yone',line:'En este universo de prueba, podemos imaginar un baile romántico solo si ambos queremos. También podemos seguir siendo amigos y preparar el ensayo.',choices:[['💗 Los dos aceptan bailar','romance'],['🤝 Prefieren amistad','friends'],['♫ Mejor organizar una aventura','quest']]},
+  friends:{title:'Amigos del calendario',speaker:'Evelynn',line:'¡La agenda del señor organizado y mis ideas dramáticas hacen un buen equipo! Los dos ríen y siguen colaborando como amigos.',outcome:'amigos'},
+  romance:{title:'Baile sin horario · de prueba',speaker:'Yone',line:'Ambos aceptan un baile romántico imaginario en el UAR. Yone guarda su reloj un momento y Eve hace una reverencia elegante. ¡Una historia alternativa!',outcome:'baile'},
+  quest:{title:'Las tarjetas del ensayo',speaker:'Yone',line:'¡Tres tarjetas luminosas se volaron con la entrada dramática! Están cerca de la terraza. ¿Me ayudas a encontrarlas caminando y vuelves conmigo?',outcome:'aventura',quest:true},
+  reward:{title:'¡La agenda del espectáculo!',speaker:'Evelynn',line:'¡Tres tarjetas recuperadas! Yone las coloca en orden y Eve celebra con una entrada teatral. «17:10: misión cumplida», anotan como recuerdo.',reward:true}
  }
 };
 function setEncounterOutcome(node){
@@ -177,7 +195,7 @@ function setEncounterOutcome(node){
 function renderDialogue(nodeId){
  if(!opened)return;
  const n=STORIES[opened.id][nodeId];if(!n)return;dialogNode=nodeId;
- $('encounter-title').textContent=n.title;$('encounter-speaker').textContent=n.speaker;$('encounter-line').textContent=n.line;
+ $('encounter-title').textContent=n.title+(opened.trial&&!n.title.includes('prueba')?' · prueba':'');$('encounter-speaker').textContent=n.speaker;$('encounter-line').textContent=n.line;
  const im=$('encounter-image'),path=n.image||opened.image;im.src=path;im.alt=n.title;im.classList.toggle('sprite-mode',Boolean(n.portrait));
  const choices=$('encounter-choices');choices.replaceChildren();
  for(const [title,next] of n.choices||[['✨ Volver a explorar','close']]){
@@ -227,7 +245,7 @@ function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
 function ground(){
  const g=t.createLinearGradient(0,0,2100,1460);g.addColorStop(0,'#a5c7b5');g.addColorStop(.48,'#c9d6b7');g.addColorStop(1,'#bcbfd9');t.fillStyle=g;t.fillRect(0,0,WIDTH,HEIGHT);
  // Four landscaped zones blended into a continuous walkable town.
- for(const [x,y,r,inner,outer] of [[535,720,450,'#cbdcaf','#c6d6b000'],[1580,720,435,'#b8c7db','#b8c7db00'],[1050,310,380,'#b8d9d6','#b8d9d600'],[1050,1020,510,'#e1d5c7','#e1d5c700']]){
+ for(const [x,y,r,inner,outer] of [[535,720,450,'#cbdcaf','#c6d6b000'],[1580,720,435,'#b8c7db','#b8c7db00'],[1050,310,380,'#b8d9d6','#b8d9d600'],[1050,1020,510,'#e1d5c7','#e1d5c700'],[1540,1260,330,'#d9c7d0','#d9c7d000']]){
   const g=t.createRadialGradient(x,y,70,x,y,r);g.addColorStop(0,inner);g.addColorStop(1,outer);t.fillStyle=g;t.fillRect(x-r,y-r,2*r,2*r);
  }
  t.lineCap='round';t.lineJoin='round';
@@ -235,10 +253,11 @@ function ground(){
  const routes=[
   c=>{c.moveTo(1050,1320);c.bezierCurveTo(1065,1065,1030,900,1050,610);c.lineTo(1050,410)},
   c=>{c.moveTo(1050,1010);c.bezierCurveTo(820,1010,650,930,535,735);c.lineTo(535,600)},
-  c=>{c.moveTo(1050,1010);c.bezierCurveTo(1310,1010,1460,930,1580,745);c.lineTo(1580,600)}
+  c=>{c.moveTo(1050,1010);c.bezierCurveTo(1310,1010,1460,930,1580,745);c.lineTo(1580,600)},
+  c=>{c.moveTo(1050,1010);c.bezierCurveTo(1230,1080,1400,1100,1510,1280)}
  ];
  for(const route of routes){path(140,'#bdabbd',route);path(131,'#eee2d7',route);path(113,'#f8eddb',route)}
- for(const [x,y,rx,ry,col] of [[535,745,200,150,'#f3e5ca'],[1580,745,215,160,'#ded5f0'],[1050,410,220,151,'#dcebef'],[1050,990,260,200,'#f1e7d6']]){
+ for(const [x,y,rx,ry,col] of [[535,745,200,150,'#f3e5ca'],[1580,745,215,160,'#ded5f0'],[1050,410,220,151,'#dcebef'],[1050,990,260,200,'#f1e7d6'],[1510,1280,218,135,'#f0d7e1']]){
   t.fillStyle='#b8a4bd';t.beginPath();t.ellipse(x,y,rx+7,ry+7,0,0,Math.PI*2);t.fill();
   t.fillStyle=col;t.beginPath();t.ellipse(x,y,rx,ry,0,0,Math.PI*2);t.fill();
   t.strokeStyle='#ffffff73';t.lineWidth=2;t.beginPath();t.ellipse(x,y,rx-14,ry-14,0,0,Math.PI*2);t.stroke();
@@ -288,10 +307,10 @@ function drawFriend(f){
   if(loaded(c))im=c;
   if(f.id==='kayn')dir=p<.5?1:-1;
   else if(f.id==='ezreal')jump=Math.abs(Math.sin(p*Math.PI*3))*32;
-  else jump=Math.sin(p*Math.PI)*10;
+  else if(f.id!=='yone')jump=Math.sin(p*Math.PI)*10;
  }
  shadow(f.x,f.y+2,25,9);drawImageBottom(im,f.x,f.y-jump,154,dir);
- if(beat){ctx.save();ctx.globalAlpha=Math.sin(Math.PI*p)*.92;for(let i=0;i<7;i++){const ang=i*Math.PI*2/7+p*1.4,rad=43+16*Math.sin(p*Math.PI);ctx.fillStyle=i%2?'#ffdc8e':'#ffeafa';ctx.font='bold '+(17+i%3*3)+'px system-ui';ctx.textAlign='center';ctx.fillText(f.id==='kayn'?(i%2?'💨':'✦'):i%2?'✦':'✨',f.x+Math.cos(ang)*rad,f.y-125-jump+Math.sin(ang)*rad*.73)}ctx.restore()}
+ if(beat){ctx.save();ctx.globalAlpha=Math.sin(Math.PI*p)*.92;for(let i=0;i<7;i++){const ang=i*Math.PI*2/7+p*1.4,rad=43+16*Math.sin(p*Math.PI);ctx.fillStyle=i%2?'#ffdc8e':'#ffeafa';ctx.font='bold '+(17+i%3*3)+'px system-ui';ctx.textAlign='center';ctx.fillText(f.id==='kayn'?(i%2?'💨':'✦'):f.id==='yone'?(i%2?'♫':'✦'):i%2?'✦':'✨',f.x+Math.cos(ang)*rad,f.y-125-jump+Math.sin(ang)*rad*.73)}ctx.restore()}
  ctx.fillStyle='#fff2e5';ctx.strokeStyle='#cdaecb';ctx.lineWidth=2;roundedRect(ctx,f.x-38,f.y-185,76,22,10);ctx.fill();ctx.stroke();ctx.fillStyle='#634776';ctx.font='bold 13px system-ui';ctx.textAlign='center';
  ctx.fillText(f.name,f.x,f.y-170);
  if(distance(player,f)<180){ctx.fillStyle='#fff7d9';ctx.beginPath();ctx.arc(f.x+42,f.y-150,17,0,6.28);ctx.fill();ctx.fillStyle='#976cb3';ctx.font='bold 18px system-ui';ctx.fillText(active?'😳':'…',f.x+42,f.y-145)}

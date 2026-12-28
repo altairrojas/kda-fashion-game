@@ -14,7 +14,7 @@
 #uar .dialogue:after{content:"";display:block;clear:both}
 @media(max-width:410px){#uar .character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#uar .character-card img{height:143px}}
 
-#uar .uar-pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#uar .uar-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#uar .trial-badge{display:inline-block;font-size:9px;margin-top:3px;font-style:normal;letter-spacing:.05em;color:#3c2356;background:#e5baf5;border-radius:7px;padding:3px 5px;vertical-align:middle}
 #uar .pair-card{display:flex;flex-direction:column;background:#36294e;border:1px solid #8b71b844;border-radius:16px;padding:0;overflow:hidden;text-align:left;min-width:0}
 #uar .pair-card .pair-picture{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#201934}
 #uar .pair-card span{display:block;padding:11px 12px 2px;font-size:16px}#uar .pair-card small{padding:0 12px 12px;color:#e6cff5;line-height:1.4;font-weight:400}
@@ -40,13 +40,14 @@
 </style></head><body><main><header><div><div class="eyebrow">K/DA · Fashion World</div><h1 id="page-title">Conciertos</h1></div><a class="button" href="./" aria-label="Volver a la plaza">← Mundo</a></header>
 <nav><button id="tab-concert" aria-current="true">🎤 Conciertos</button><button id="tab-uar" aria-current="false">💗 UAR</button></nav>
 <section id="uar" hidden>
-<div class="panel" id="uar-menu"><div class="eyebrow">Universo Alternativo Romance</div><h2>Elige cómo jugar</h2><div class="uar-mode-choices"><button id="uar-mode-history" class="primary" aria-current="true">📖 Modo Historia<small>Elige una pareja y decide qué sucede</small></button><a class="button uar-world-link" id="uar-mode-world" href="uar-world.html">🌸 Modo Mundo<small>Camina, explora y conoce a los personajes</small></a></div><h3>Historias del UAR</h3><p class="uar-info">Tres historias imaginarias en un universo aparte. Tú decides si los personajes se enamoran, viven una pequeña aventura o siguen siendo amigos. Nada cambia en la historia normal de K/DA.</p>
+<div class="panel" id="uar-menu"><div class="eyebrow">Universo Alternativo Romance</div><h2>Elige cómo jugar</h2><div class="uar-mode-choices"><button id="uar-mode-history" class="primary" aria-current="true">📖 Modo Historia<small>Elige una pareja y decide qué sucede</small></button><a class="button uar-world-link" id="uar-mode-world" href="uar-world.html">🌸 Modo Mundo<small>Camina, explora y conoce a los personajes</small></a></div><h3>Historias del UAR</h3><p class="uar-info">Cuatro historias imaginarias en un universo aparte. Evelynn y Yone es una pareja de prueba. Tú decides si los personajes se enamoran, viven una pequeña aventura o siguen siendo amigos. Nada cambia en la historia normal de K/DA.</p>
 <div class="uar-pairs">
 <button class="pair-card" id="uar-start" data-pair="ahri" aria-pressed="false"><img class="pair-picture" src="uar/ahri-sett.webp" alt="Ahri y Sett en un jardín de estrellas"><span>🦊 Ahri y Sett</span><small>Un baile bajo las estrellas<br><b data-pair-progress="ahri">0/3 finales</b></small></button>
 <button class="pair-card" data-pair="kayn" aria-pressed="false"><img class="pair-picture" src="uar/kayn-akali.webp" alt="Kayn y Akali en la azotea neón"><span>⚡ Kayn y Akali</span><small>Reto en la azotea<br><b data-pair-progress="kayn">0/3 finales</b></small></button>
 <button class="pair-card" data-pair="ezreal" aria-pressed="false"><img class="pair-picture" src="uar/ezreal-kaisa.webp" alt="Ezreal y Kai’Sa en el observatorio"><span>💎 Ezreal y Kai’Sa</span><small>El secreto del cometa<br><b data-pair-progress="ezreal">0/3 finales</b></small></button>
+<button class="pair-card" data-pair="yone" aria-pressed="false"><img class="pair-picture" src="uar/evelynn-yone.webp" alt="Evelynn y Yone preparando el ensayo"><span>🎭 Evelynn y Yone <em class="trial-badge">DE PRUEBA</em></span><small>El calendario del caos<br><b data-pair-progress="yone">0/3 finales</b></small></button>
 </div>
-<details class="character-roster" id="uar-roster"><summary>🎨 Personajes del UAR · 6 diseños</summary><p class="muted">Los atuendos musicales de cada personaje, como aparecen en las historias.</p><div class="character-grid" id="uar-character-grid"></div></details>
+<details class="character-roster" id="uar-roster"><summary>🎨 Personajes del UAR · 8 diseños</summary><p class="muted">Los atuendos musicales de cada personaje, como aparecen en las historias.</p><div class="character-grid" id="uar-character-grid"></div></details>
 </div>
 <div class="panel" id="uar-story" hidden>
 <div class="story-top"><div id="uar-step" class="eyebrow"></div><button id="uar-back" class="secondary" aria-label="Volver a elegir pareja">← Parejas</button></div>
@@ -54,7 +55,7 @@
 <div class="scene"><img class="scene-event" id="uar-image" src="uar/ahri-sett.webp" alt="Escena de Ahri y Sett"><span class="scene-caption" id="uar-place"></span></div>
 <h2 id="uar-title" aria-live="polite"></h2><div class="dialogue" id="uar-dialogue"></div><div id="uar-choices"></div>
 <div class="story-controls"><button id="uar-previous" class="secondary">↶ Decisión anterior</button><button id="uar-replay">↻ Reiniciar historia</button></div></div>
-<div class="panel" id="uar-album"><div class="title-row"><h3>📖 Álbum de recuerdos</h3><span class="pill" id="uar-count">0/9 finales</span></div><p class="muted">Descubre finales distintos con cada pareja para llenar tu álbum. Todas las historias se pueden repetir.</p><div class="album-grid" id="uar-gallery"></div></div>
+<div class="panel" id="uar-album"><div class="title-row"><h3>📖 Álbum de recuerdos</h3><span class="pill" id="uar-count">0/12 finales</span></div><p class="muted">Descubre finales distintos con cada pareja para llenar tu álbum. Todas las historias se pueden repetir.</p><div class="album-grid" id="uar-gallery"></div></div>
 </section>
 <section id="concert"><div class="stage-column"><div class="stage-wrap"><canvas id="stage" width="660" height="405" aria-label="Escenario de concierto con las idols"></canvas><div class="stage-info"><span id="stage-label" class="pill">✦ Ensayo</span><button id="audio" aria-pressed="false">🔇 Sonido</button></div></div><p class="muted" id="soundtrack-name" style="margin:7px 4px 10px">🎶 Chispas de neón · música original</p><div class="panel"><div class="title-row"><h3>Ritmo del concierto</h3><span class="pill" id="rhythm-count">0 / 16</span></div><div class="meter"><div id="progress"></div></div><button class="rhythm" id="beat" disabled>🎵 Espera la luz</button><p id="performance" class="toast" aria-live="polite">Toca cuando el botón brille.</p><div class="scoreboard"><span id="my-score">Tú · 0</span><span id="friend-score" hidden>Dúo · 0</span></div><div class="select"><button id="cheer" disabled>👏 Aplaudir</button><button id="solo" class="primary">▶ Concierto solitario</button></div></div></div>
 <div class="control-column"><div class="panel"><h3>Elige tu idol</h3><div class="picker" id="picker"></div><h3>Vestuario</h3><div class="select" id="looks"></div><h3>Escenario</h3><div class="select"><button id="theme-neon" aria-pressed="true">💜 Estrellas neón</button><button id="theme-rose" aria-pressed="false">🩷 Jardín rosa</button></div></div>
@@ -117,7 +118,17 @@ const uarPairs={
   'e-romance':{title:'Final UAR · Dos deseos y un cometa',speaker:'Kai’Sa',line:'¡Sí! En esta historia alternativa, los dos deciden quedar otra vez para explorar el cielo y compartir un momento especial.',final:'e-romance',choices:[['Volver a elegir','e-start']]},
   'e-friends':{title:'Final UAR · Exploradores amigos',speaker:'Ezreal',line:'¡Somos un equipo de grandes exploradores! Nuestra próxima aventura tendrá más estrellas y pistas por resolver.',final:'e-friends',choices:[['Volver a elegir','e-start']]},
   'e-discovery':{title:'Final UAR · El mapa del cometa',speaker:'Kai’Sa',line:'Nuestro dibujo ya está en el mural de la banda. Todos quieren visitar el observatorio. ¡Misión cumplida!',final:'e-discovery',choices:[['Volver a elegir','e-start']]}
- },endings:[['e-romance','💗 Dos deseos y un cometa'],['e-friends','🌟 Exploradores amigos'],['e-discovery','🎁 El mapa del cometa']]}
+ },endings:[['e-romance','💗 Dos deseos y un cometa'],['e-friends','🌟 Exploradores amigos'],['e-discovery','🎁 El mapa del cometa']]},
+ yone:{name:'Evelynn y Yone · de prueba',image:'uar/evelynn-yone.webp',opening:'y-start',place:'Terraza del ensayo',alt:'Evelynn y Yone organizando un ensayo teatral',nodes:{
+  'y-start':{title:'La agenda contra el drama',speaker:'Yone',line:'17:00: ensayo. 17:05: descanso. 17:10: segunda parte. Tengo todo organizado. ¿Estás lista, Evelynn?',choices:[['🎭 «¡Falta mi entrada espectacular!»','y-chaos'],['📋 Ayudarle con la agenda','y-plan'],['☕ Tomar un descanso como amigos','y-friends']]},
+  'y-chaos':{title:'¡Eso NO estaba en el horario!',speaker:'Yone',line:'Evelynn pide luces lilas, lluvia de pétalos y una entrada de estrella. Yone levanta la agenda: «¿También tengo que programar tus aplausos?» Los dos se ríen.',image:'uar/world/yone-reaction.webp',imageAlt:'Yone sorprendido con su agenda',portrait:true,choices:[['🎭 Preparar una sorpresa teatral','y-show'],['🗓️ Hacer un trato con Yone','y-plan'],['💗 Preguntar si quiere un baile especial','y-dance']]},
+  'y-plan':{title:'Un trato organizado',speaker:'Evelynn',line:'Bien, señor horario: tú organizas los ensayos y yo el estilo. ¡Pero déjame cinco minutos para hacer una entrada de película!',choices:[['🤝 Trabajar juntos como amigos','y-friends'],['🎭 Crear un mini espectáculo','y-show'],['💗 Proponer un baile imaginario','y-dance']]},
+  'y-show':{title:'El drama a las cinco y cinco',speaker:'Evelynn',line:'Las luces encienden a la hora exacta. Evelynn hace una pose espectacular. Yone mira su reloj: «17:05. Sorprendentemente, a tiempo». ¡Risas y aplausos!',choices:[['✨ Terminar la sorpresa del ensayo','y-adventure'],['🤝 Celebrarlo como compañeros','y-friends']]},
+  'y-dance':{title:'Cinco minutos sin horario',speaker:'Yone',line:'En este universo imaginario, podemos probar un baile romántico si ambos queremos. Si prefieres, seguimos siendo amigos y compañeros de escenario.',choices:[['💗 Los dos eligen bailar','y-romance'],['🌟 Prefieren seguir como amigos','y-friends'],['🎭 ¡Mejor una entrada teatral!','y-show']]},
+  'y-romance':{title:'Final UAR · Baile sin horario',speaker:'Evelynn',line:'Los dos aceptan un baile romántico de fantasía. «¿Cinco minutos?», pregunta Eve. Yone sonríe: «Hoy, sin cronómetro». Un recuerdo del UAR de prueba.',final:'y-romance',choices:[['Volver a elegir','y-start']]},
+  'y-friends':{title:'Final UAR · Amigos del calendario',speaker:'Yone',line:'¡Funcionó! Su sentido del humor y mi agenda hacen un gran equipo. Evelynn promete llegar a tiempo… aproximadamente. Se ríen como buenos amigos.',final:'y-friends',choices:[['Volver a elegir','y-start']]},
+  'y-adventure':{title:'Final UAR · El calendario del caos',speaker:'Evelynn',line:'¡El espectáculo salió genial! Yone guarda una tarjeta de recuerdo: «Ensayo terminado, drama aprobado». ¡Una aventura de prueba completada!',final:'y-adventure',choices:[['Volver a elegir','y-start']]}
+ },endings:[['y-romance','💗 Baile sin horario'],['y-friends','🌟 Amigos del calendario'],['y-adventure','🎭 El calendario del caos']]}
 };
 const uarCharacters=[
  {name:'Ahri',group:'K/DA',image:'avatars/ahri.webp'},
@@ -125,7 +136,9 @@ const uarCharacters=[
  {name:'Kayn',group:'HEARTSTEEL',image:'uar/kayn-avatar.webp'},
  {name:'Akali',group:'K/DA',image:'avatars/akali.webp'},
  {name:'Ezreal',group:'HEARTSTEEL',image:'avatars/ezreal-npc.webp'},
- {name:'Kai’Sa',group:'K/DA',image:'avatars/kaisa.webp'}
+ {name:'Kai’Sa',group:'K/DA',image:'avatars/kaisa.webp'},
+ {name:'Evelynn',group:'K/DA · de prueba',image:'avatars/evelynn.webp'},
+ {name:'Yone',group:'HEARTSTEEL · de prueba',image:'uar/yone-avatar.webp'}
 ];
 for(const character of uarCharacters){
  const card=document.createElement('div');card.className='character-card';
@@ -136,7 +149,7 @@ let uarPair='ahri',uarNode='',uarHistory=[],uarPotion='';
 const allEndings=Object.values(uarPairs).flatMap(p=>p.endings.map(e=>e[0]));
 let uarEndings=[];try{const arr=JSON.parse(localStorage.getItem('kda-uar-endings')||'[]');if(Array.isArray(arr))uarEndings=[...new Set(arr.filter(e=>allEndings.includes(e)))]}catch{}
 function updateUarAlbum(){
- $('uar-count').textContent=uarEndings.length+'/9 finales';
+ $('uar-count').textContent=uarEndings.length+'/'+allEndings.length+' finales';
  $('uar-gallery').replaceChildren();
  for(const [pairId,pair] of Object.entries(uarPairs)){
   const found=pair.endings.filter(([id])=>uarEndings.includes(id)).length;
