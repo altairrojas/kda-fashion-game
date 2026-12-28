@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K/DA Fashion World • Human Edition</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}#hud{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}#status{pointer-events:none}#dialog{z-index:5;max-height:70vh;overflow:auto;top:12%;box-shadow:0 12px 55px #59416e55;border:1px solid #f8e9ff}.char-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.char-picker button{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px}.char-picker img{height:115px;width:100%;object-fit:contain}.char-picker span{padding:5px}button[aria-current=true]{outline:2px solid #a76bd2}button:focus-visible{outline:3px solid #6a36a8}button:active{transform:translateY(1px)}@media(max-width:420px){#bottom{left:10px;right:10px}#pad{grid-template-columns:repeat(3,44px)}#pad button{height:44px}#actions button{padding:9px;font-size:13px}#switch{font-size:12px}#hud .panel{font-size:13px}#status{top:76px;font-size:12px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}#look{font-size:11px;color:#765782}.outfit-picker img{height:clamp(100px,17vh,155px)}.outfit-picker button{font-size:12px}.outfit-picker button span{min-height:35px;display:flex;align-items:center;justify-content:center}#dialog p{font-size:13px;margin:0 0 12px}#dialog h2{margin:10px 0}#dialog .char-picker{margin:8px 0}#dialog .challenge-list{display:grid;gap:8px;margin:10px 0}#dialog .challenge-list button{margin:0;min-height:54px;text-align:left;display:flex;align-items:center;gap:10px;background:#f4e8f9}#dialog .challenge-list button span{font-size:24px}#dialog .challenge-list button small{display:block;font-weight:400;color:#765782;margin-top:2px}.challenge-cards img{height:88px}.challenge-cards button small{font-weight:400;font-size:11px;color:#685276}.challenge-cards button[data-match=true]{background:#e1edd8;outline:1px solid #9fc58d}.challenge-tag{display:inline-block;border-radius:999px;padding:5px 10px;background:#e8d0f4;color:#68447f;font-size:12px;margin-bottom:8px}.challenge-result{display:grid;gap:7px;text-align:left;margin:10px 0}.challenge-result div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f5eafa;padding:9px;border-radius:12px;font-size:13px}.challenge-result div[data-match=true]{background:#e2efd9}.challenge-result strong{white-space:nowrap}.contest-win{color:#6a4788;font-size:19px;margin:14px 0}.challenge-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#dialog .challenge-actions button{margin:2px;font-size:13px;padding:10px}.match-label{color:#386447;font-size:11px}#dialog .outfit-picker button[data-match=true]{outline:2px solid #87b975}#nubi-greet{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#fff0d9;border:1px solid #e5bf92;padding:9px 15px;white-space:nowrap}#nubi-greet[hidden]{display:none}#nubi-greet:active{transform:translateX(-50%)}@media(max-width:420px){#nubi-greet{top:113px;font-size:13px}}#dialog.photo-mode{width:min(740px,94vw);top:6%;max-height:88vh}#group-portrait{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 18px #65477535}#dialog .photo-options{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}#dialog .photo-options button{padding:7px 12px;margin:0;font-size:13px}#photo-download{display:inline-block;text-decoration:none;border-radius:14px;padding:10px 16px;background:#7c549c;color:white;font-weight:bold}#photo-download[hidden],#photo-open[hidden],#group-portrait[hidden]{display:none}#photo-open{display:inline-block;text-decoration:none;padding:10px 12px;border-radius:14px;background:#ead6f7;color:#563d72;font-weight:bold;font-size:13px}#dialog .photo-pose-panel{margin:12px 0 4px;padding:8px;border-radius:14px;background:#f6eaf9;text-align:center}#dialog .photo-pose-panel h3{font-size:13px;margin:0 0 6px;color:#583b73}#dialog .photo-pose-actors,#dialog #photo-pose-options{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}#dialog .photo-pose-actors button,#dialog #photo-pose-options button,#dialog .photo-presets button{margin:0;padding:8px 10px;min-height:34px;font-size:12px;background:#fff8ff}#dialog .photo-pose-actors button[aria-pressed=true],#dialog #photo-pose-options button[aria-pressed=true]{background:#e7c7f6;outline:2px solid #a76bd2}#dialog #photo-pose-options{margin:8px 0}#dialog .photo-presets{display:flex;justify-content:center;gap:6px}#dialog .photo-presets button{background:#e9e0fa;color:#684c83}#navigation{display:grid;gap:9px;justify-items:start}#story{background:#e9d3ffed;border:1px solid #b28ccd;min-height:44px;max-width:158px;text-align:left}#story small{display:block;font-size:10px;font-weight:500;margin-top:3px}.story-routes{display:grid;gap:10px;margin:10px 0}.story-routes button{color:#fff!important;margin:0!important;text-align:left;min-height:76px;background:linear-gradient(135deg,#27354d,#43637b)!important}.story-routes button[data-rival=heartsteel]{background:linear-gradient(135deg,#624078,#ae6385)!important}.story-routes small{display:block;font-weight:400;color:#f1e8fb;margin-top:5px}.story-chapter{font-size:11px;font-weight:700;letter-spacing:.1em;color:#9671ae;text-transform:uppercase}.story-scene{margin:10px 0;padding:11px;background:linear-gradient(150deg,#f2e3fb,#fff3ef);border:1px solid #e8d3f4;border-radius:14px;text-align:left}.story-scene p{margin:7px 0!important;line-height:1.45}.story-missions{display:grid;gap:6px;margin:10px 0;text-align:left}.story-mission{display:flex;justify-content:space-between;align-items:center;padding:9px;border-radius:10px;background:#f2e8f6;font-size:13px;gap:8px}.story-mission.done{background:#e1efd9;color:#386447}.story-mission strong{white-space:nowrap;font-size:12px}.story-cta{background:#8054a5!important;color:white!important}.story-cta:disabled{opacity:.5;cursor:default}#dialog.story-result{top:6%;max-height:88vh}#dialog.story-result .challenge-result{gap:4px}#dialog.story-result .challenge-result div{padding:6px}.story-battle{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.story-battle div{background:#efe2f9;border-radius:12px;padding:8px}.story-battle strong{display:block;font-size:25px;color:#70449a}.story-battle div:last-child{background:#e0e9f4}.story-battle p{grid-column:1/-1;font-weight:bold;margin:4px 0!important}.story-trophy{font-size:45px;margin:8px}.story-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}#dialog .story-actions button{padding:9px;font-size:13px;margin:2px}@media(max-width:420px){#story{font-size:12px;padding:8px 10px;max-width:135px}}</style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span><br><small id="look">Original</small></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><button id="nubi-greet" hidden>🦊 Saludar a Nubi</button><div id="bottom"><div id="navigation"><button id="story">📖 Historia</button><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wave">👋 Saludar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button><button id="photo">📷 Foto de grupo</button></div></div><div id="dialog" class="panel"></div><script type="module">
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K/DA Fashion World • Human Edition</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dff5;font:15px system-ui;color:#493654;overflow:hidden}canvas{display:block}#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel,button{background:#fff5f9ee;border:0;border-radius:18px;padding:12px;box-shadow:0 4px 16px #65477525;color:#493654}button{font:inherit;font-weight:bold;pointer-events:auto;cursor:pointer}#bottom{position:absolute;bottom:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end}#pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}#pad button{height:48px;touch-action:none}#actions{display:grid;gap:8px}#dialog{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(340px,90vw);display:none;text-align:center}#dialog button{margin:5px;background:#e7c7f6}#status{position:absolute;top:86px;left:50%;transform:translateX(-50%);text-align:center;max-width:90%;background:#fff9;border-radius:12px;padding:8px}#hud{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}#status{pointer-events:none}#dialog{z-index:5;max-height:70vh;overflow:auto;top:12%;box-shadow:0 12px 55px #59416e55;border:1px solid #f8e9ff}.char-picker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.char-picker button{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px}.char-picker img{height:115px;width:100%;object-fit:contain}.char-picker span{padding:5px}button[aria-current=true]{outline:2px solid #a76bd2}button:focus-visible{outline:3px solid #6a36a8}button:active{transform:translateY(1px)}@media(max-width:420px){#bottom{left:10px;right:10px}#pad{grid-template-columns:repeat(3,44px)}#pad button{height:44px}#actions button{padding:9px;font-size:13px}#switch{font-size:12px}#hud .panel{font-size:13px}#status{top:76px;font-size:12px}}@media(prefers-reduced-motion:reduce){button:active{transform:none}}#look{font-size:11px;color:#765782}.outfit-picker img{height:clamp(100px,17vh,155px)}.outfit-picker button{font-size:12px}.outfit-picker button span{min-height:35px;display:flex;align-items:center;justify-content:center}#dialog p{font-size:13px;margin:0 0 12px}#dialog h2{margin:10px 0}#dialog .char-picker{margin:8px 0}#dialog .challenge-list{display:grid;gap:8px;margin:10px 0}#dialog .challenge-list button{margin:0;min-height:54px;text-align:left;display:flex;align-items:center;gap:10px;background:#f4e8f9}#dialog .challenge-list button span{font-size:24px}#dialog .challenge-list button small{display:block;font-weight:400;color:#765782;margin-top:2px}.challenge-cards img{height:88px}.challenge-cards button small{font-weight:400;font-size:11px;color:#685276}.challenge-cards button[data-match=true]{background:#e1edd8;outline:1px solid #9fc58d}.challenge-tag{display:inline-block;border-radius:999px;padding:5px 10px;background:#e8d0f4;color:#68447f;font-size:12px;margin-bottom:8px}.challenge-result{display:grid;gap:7px;text-align:left;margin:10px 0}.challenge-result div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f5eafa;padding:9px;border-radius:12px;font-size:13px}.challenge-result div[data-match=true]{background:#e2efd9}.challenge-result strong{white-space:nowrap}.contest-win{color:#6a4788;font-size:19px;margin:14px 0}.challenge-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}#dialog .challenge-actions button{margin:2px;font-size:13px;padding:10px}.match-label{color:#386447;font-size:11px}#dialog .outfit-picker button[data-match=true]{outline:2px solid #87b975}#nubi-greet{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#fff0d9;border:1px solid #e5bf92;padding:9px 15px;white-space:nowrap}#nubi-greet[hidden]{display:none}#nubi-greet:active{transform:translateX(-50%)}@media(max-width:420px){#nubi-greet{top:113px;font-size:13px}}#dialog.photo-mode{width:min(740px,94vw);top:6%;max-height:88vh}#group-portrait{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 18px #65477535}#dialog .photo-options{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}#dialog .photo-options button{padding:7px 12px;margin:0;font-size:13px}#photo-download{display:inline-block;text-decoration:none;border-radius:14px;padding:10px 16px;background:#7c549c;color:white;font-weight:bold}#photo-download[hidden],#photo-open[hidden],#group-portrait[hidden]{display:none}#photo-open{display:inline-block;text-decoration:none;padding:10px 12px;border-radius:14px;background:#ead6f7;color:#563d72;font-weight:bold;font-size:13px}#dialog .photo-pose-panel{margin:12px 0 4px;padding:8px;border-radius:14px;background:#f6eaf9;text-align:center}#dialog .photo-pose-panel h3{font-size:13px;margin:0 0 6px;color:#583b73}#dialog .photo-pose-actors,#dialog #photo-pose-options{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}#dialog .photo-pose-actors button,#dialog #photo-pose-options button,#dialog .photo-presets button{margin:0;padding:8px 10px;min-height:34px;font-size:12px;background:#fff8ff}#dialog .photo-pose-actors button[aria-pressed=true],#dialog #photo-pose-options button[aria-pressed=true]{background:#e7c7f6;outline:2px solid #a76bd2}#dialog #photo-pose-options{margin:8px 0}#dialog .photo-presets{display:flex;justify-content:center;gap:6px}#dialog .photo-presets button{background:#e9e0fa;color:#684c83}#navigation{display:grid;gap:9px;justify-items:start}#story{background:#e9d3ffed;border:1px solid #b28ccd;min-height:44px;max-width:158px;text-align:left}#story small{display:block;font-size:10px;font-weight:500;margin-top:3px}.story-routes{display:grid;gap:10px;margin:10px 0}.story-routes button{color:#fff!important;margin:0!important;text-align:left;min-height:76px;background:linear-gradient(135deg,#27354d,#43637b)!important}.story-routes button[data-rival=heartsteel]{background:linear-gradient(135deg,#624078,#ae6385)!important}.story-routes small{display:block;font-weight:400;color:#f1e8fb;margin-top:5px}.story-chapter{font-size:11px;font-weight:700;letter-spacing:.1em;color:#9671ae;text-transform:uppercase}.story-scene{margin:10px 0;padding:11px;background:linear-gradient(150deg,#f2e3fb,#fff3ef);border:1px solid #e8d3f4;border-radius:14px;text-align:left}.story-scene p{margin:7px 0!important;line-height:1.45}.story-missions{display:grid;gap:6px;margin:10px 0;text-align:left}.story-mission{display:flex;justify-content:space-between;align-items:center;padding:9px;border-radius:10px;background:#f2e8f6;font-size:13px;gap:8px}.story-mission.done{background:#e1efd9;color:#386447}.story-mission strong{white-space:nowrap;font-size:12px}.story-cta{background:#8054a5!important;color:white!important}.story-cta:disabled{opacity:.5;cursor:default}#dialog.story-result{top:6%;max-height:88vh}#dialog.story-result .challenge-result{gap:4px}#dialog.story-result .challenge-result div{padding:6px}.story-battle{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.story-battle div{background:#efe2f9;border-radius:12px;padding:8px}.story-battle strong{display:block;font-size:25px;color:#70449a}.story-battle div:last-child{background:#e0e9f4}.story-battle p{grid-column:1/-1;font-weight:bold;margin:4px 0!important}.story-trophy{font-size:45px;margin:8px}.story-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:3px}#dialog .story-actions button{padding:9px;font-size:13px;margin:2px}@media(max-width:420px){#story{font-size:12px;padding:8px 10px;max-width:135px}}#train{background:#fdf0d6ed;border:1px solid #dbbc86;min-height:40px;max-width:155px;font-size:13px;text-align:left}#train small{display:block;font-size:10px;font-weight:400}#train[hidden],#explore-action[hidden],#exit-help[hidden]{display:none}#explore-action{position:absolute;top:132px;left:50%;transform:translateX(-50%);z-index:2;background:#e9d4fa;border:1px solid #bb91d5;padding:10px 14px;max-width:94vw;white-space:nowrap}#explore-action:disabled{opacity:.75;cursor:default}#exit-help{background:#fff1c9}#actions button:disabled,#switch:disabled,#story:disabled{opacity:.45;cursor:default}#dialog .travel-destinations{display:grid;gap:8px;margin:10px 0}#dialog .travel-destinations button{display:flex;align-items:center;gap:8px;text-align:left;min-height:70px;margin:0;background:#f0e4f9}#dialog .travel-destinations img{width:90px;height:66px;object-fit:contain}#dialog .travel-destinations small{display:block;font-weight:400;color:#735986;line-height:1.4}#dialog .travel-destinations button[data-locked=true]{background:#f2e8e4}#dialog .locked-look{opacity:.7}#dialog .locked-look span{color:#826b86}#dialog.cinematic-mode{width:min(650px,94vw);top:6%;max-height:88vh}#dialog .cinema-frame{position:relative;width:100%;height:clamp(210px,39vh,400px);border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#d7b9ed,#f3e4d2);border:2px solid #a885c6}#dialog .cinema-scene{width:100%;height:100%;object-fit:contain;position:absolute;bottom:0;left:0;animation:cinemaEnter .6s ease-out}#dialog .cinema-portrait{position:absolute;bottom:0;left:50%;height:82%;max-width:85%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 4px 8px #35283b55);animation:cinemaPortrait .5s ease-out}#dialog .cinema-dialogue{text-align:left;padding:10px;margin:8px 0;background:#f2e3fa;border-radius:12px;line-height:1.45}#dialog .cinema-label{font-size:11px;font-weight:700;color:#806390;letter-spacing:.1em}@keyframes cinemaEnter{from{opacity:.25;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}@keyframes cinemaPortrait{from{opacity:0;transform:translateX(-42%)}to{opacity:1;transform:translateX(-50%)}}@media(max-width:420px){#train{font-size:12px;padding:7px 10px;max-width:135px}#explore-action{top:113px;font-size:13px}}@media(prefers-reduced-motion:reduce){#dialog .cinema-scene,#dialog .cinema-portrait{animation:none}}</style><div id="hud"><div class="panel"><b>Fashion World 2</b><br><span id="who">🥒 Evelynn</span><br><small id="look">Original</small></div><button id="switch">Cambiar personaje ↔</button></div><div id="status">Visita las boutiques y la pasarela</div><button id="nubi-greet" hidden>🦊 Saludar a Nubi</button><button id="explore-action" hidden></button><div id="bottom"><div id="navigation"><button id="story">📖 Historia</button><button id="train">🚆 Tren</button><button id="exit-help" hidden>Volver a K/DA</button><div id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div><div id="actions"><button id="enter">🚪 Entrar / salir</button><button id="dance">💃 Bailar</button><button id="wave">👋 Saludar</button><button id="wardrobe">👗 Vestuario</button><button id="contest">🏆 Competir</button><button id="photo">📷 Foto de grupo</button></div></div><div id="dialog" class="panel"></div><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new T.Scene();scene.background=new T.Color(0xe7dff6);scene.fog=new T.Fog(0xe7dff6,35,80);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(r.domElement);scene.add(new T.HemisphereLight(0xfff4ff,0xb4b0d1,2.3));const sun=new T.DirectionalLight(0xfff0dc,3);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});scene.add(sun);
 // Anime-style stepped lighting, shared across meshes.
@@ -77,6 +77,21 @@ const profiles=[
  {name:'Ahri',icon:'🦊',asset:'ahri',palette:[0xde799f,0xe6be79,0x92b7e7],theme:'Estrella de nueve colas'},
  {name:"Kai’Sa",icon:'💎',asset:'kaisa',palette:[0x71bad5,0xf3c98a,0xc492d6],theme:'Cristal de pasarela'}];
 const avatarHeight=2.8;
+const rewards={1:{id:'urban',name:'Cometa neón'},2:{id:'gala',name:'Viajera estelar'}};
+let adventureSaved;try{adventureSaved=JSON.parse(localStorage.getItem('kda-adventure-v1')||'{}')}catch{adventureSaved={}}
+const adventure={urban:adventureSaved?.urban===true,gala:adventureSaved?.gala===true};
+function isStyleAvailable(i,n){return Number.isInteger(n)&&(n>=0&&n<=3||n===4&&!!rewards[i]&&adventure[rewards[i].id])}
+function saveAdventure(){try{localStorage.setItem('kda-adventure-v1',JSON.stringify(adventure))}catch{}}
+function loadFrameStrip(url,names){
+ return new Promise((resolve,reject)=>{
+  const im=new Image();im.onload=()=>{const sw=im.width/names.length,sh=im.height,frames={};
+   names.forEach((name,i)=>{const cel=document.createElement('canvas');cel.width=sw;cel.height=sh;cel.getContext('2d').drawImage(im,i*sw,0,sw,sh,0,0,sw,sh);
+    const texture=new T.CanvasTexture(cel);texture.colorSpace=T.SRGBColorSpace;frames[name]={texture,aspect:sw/sh};});resolve(frames)};
+  im.onerror=()=>reject(Error('No se pudo cargar '+url));im.src=url;
+ });
+}
+function outfitFrame(c,style,pose){return style===4?c.extraPoseFrames?.[pose]:c.poseFrames?.[style===3?0:style+1]?.[pose]}
+
 // Genuine, separately illustrated cel-animation poses. No deformation of the idle art.
 const poseNames=['step-left','step-right','blink','wave'];
 const poseAtlases=[];
@@ -106,7 +121,7 @@ function loadPoses(i){
 }
 function setPose(c,pose){
  const idle=c.textureCache.get(c.appliedStyle);if(!idle)return;
- const frame=pose==='idle'?null:c.poseFrames?.[c.appliedStyle===3?0:c.appliedStyle+1]?.[pose];
+ const frame=pose==='idle'?null:outfitFrame(c,c.appliedStyle,pose);
  const actual=frame?pose:'idle';
  if(c.pose===actual)return;
  c.pose=actual;
@@ -117,9 +132,9 @@ function setPose(c,pose){
 }
 const ready=[];
 // Every outfit has its own complete illustrated sprite, not a recolored copy.
-const styleKeys=['tema','gala','pijama','original'];
+const styleKeys=['tema','gala','pijama','original','viaje'];
 function outfitURL(i,n){return 'avatars/'+profiles[i].asset+(n===3?'':'-'+styleKeys[n])+'.webp'}
-function outfitName(i,n){return n===0?profiles[i].theme:styleNames[n]}
+function outfitName(i,n){return n===4?rewards[i]?.name:n===0?profiles[i].theme:styleNames[n]}
 function applyOutfit(character,n){
   const item=character.textureCache.get(n);if(!item)return false;
   character.sprite.material.map=item.texture;
@@ -139,9 +154,10 @@ function doll(i){
   // Accessible, readable fallback while the artwork loads.
   const placeholder=new T.Group();p.add(placeholder);ball(placeholder,designs[i].skin,0,2.15,0,.25,.32,.25);box(placeholder,designs[i].coat,0,1.4,0,.55,.85,.4);
   for(const side of [-1,1]){box(placeholder,0x292331,side*.16,.55,0,.22,1.12,.25);box(placeholder,designs[i].coat,side*.37,1.36,0,.20,.70,.23);}
-  const a={p,sprite,placeholder,shadow,ring,index:i,pose:'idle',poseFrames:null,walkPhase:0,blinkAt:1.7+i*.91,blinkUntil:0,waveAt:0,waveUntil:0,style:3,room:-1,profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
+  const a={p,sprite,placeholder,shadow,ring,index:i,pose:'idle',poseFrames:null,walkPhase:0,blinkAt:1.7+i*.91,blinkUntil:0,waveAt:0,waveUntil:0,style:3,room:-1,area:'plaza',profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
   poseReady.push(loadPoses(i).then(frames=>{a.poseFrames=frames}));
-  for(const style of [3,0,1,2]){
+  if(rewards[i])poseReady.push(loadFrameStrip('animations/'+profile.asset+'-viaje.webp',poseNames).then(frames=>{a.extraPoseFrames=frames}));
+  for(const style of (rewards[i]?[3,0,1,2,4]:[3,0,1,2])){
     const img=new Image(),url=outfitURL(i,style);ready.push(new Promise((resolve,reject)=>{
       img.onload=()=>{
         const texture=new T.Texture(img);texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true;
@@ -201,7 +217,7 @@ nubiButton.onclick=()=>{
 
 let active=0,keys={},t=0,dancing=0,last=performance.now();
 const who=document.querySelector('#who'),look=document.querySelector('#look'),status=document.querySelector('#status'),dialog=document.querySelector('#dialog');
-const styleNames=['Tema especial','Gala','Pijama','Original'];
+const styleNames=['Tema especial','Gala','Pijama','Original','Viaje'];
 let saved;try{saved=JSON.parse(localStorage.getItem('kda-fashion-v2')||'{}')||{}}catch{saved={}}
 const challenges=[{id:'gala',style:1,icon:'👑',name:'Gala',hint:'Un vestido o traje elegante.'},{id:'sleepover',style:2,icon:'🌙',name:'Pijamada',hint:'Pijamas y pantuflas adorables.'},{id:'theme',style:0,icon:'✨',name:'Tema especial',hint:'El look especial de cada idol.'}];
 let challenge=challenges.find(c=>c.id===saved.challenge)||null;
@@ -292,15 +308,15 @@ updateStoryHUD();
 
 function save(){try{localStorage.setItem('kda-fashion-v2',JSON.stringify({active,styles:chars.map(a=>a.style),challenge:challenge?.id||null}))}catch{}}
 function setStyle(i,n){
-  if(!Number.isInteger(n)||n<0||n>3)return;
+  if(!isStyleAvailable(i,n))return;
   const a=chars[i];a.style=n;applyOutfit(a,n);
 }
-if(Array.isArray(saved.styles))saved.styles.slice(0,4).forEach((s,i)=>{if(Number.isInteger(s)&&s>=0&&s<=3)setStyle(i,s)});
+if(Array.isArray(saved.styles))saved.styles.slice(0,4).forEach((s,i)=>{if(isStyleAvailable(i,s))setStyle(i,s)});
 if(Number.isInteger(saved.active)&&saved.active>=0&&saved.active<4)active=saved.active;
 const selectButton=document.querySelector('#switch');
-function updateHUD(){const p=profiles[active],a=chars[active];who.textContent=p.icon+' '+p.name;look.textContent=a.appliedStyle===a.style?outfitName(active,a.style):'Cargando atuendo…';document.body.dataset.outfit=a.appliedURL||'';chars.forEach((c,i)=>c.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name);document.querySelector('#contest').textContent=challenge?'🏆 '+challenge.name:'🏆 Competir';document.querySelector('#contest').setAttribute('aria-label',challenge?'Competir: '+challenge.name:'Competir');updateStoryHUD()}
+function updateHUD(){const p=profiles[active],a=chars[active];who.textContent=p.icon+' '+p.name;look.textContent=a.appliedStyle===a.style?outfitName(active,a.style):'Cargando atuendo…';document.body.dataset.outfit=a.appliedURL||'';chars.forEach((c,i)=>c.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name);document.querySelector('#contest').textContent=challenge?'🏆 '+challenge.name:'🏆 Competir';document.querySelector('#contest').setAttribute('aria-label',challenge?'Competir: '+challenge.name:'Competir');updateStoryHUD();updateAdventureHUD()}
 function clearKeys(){keys={}}
-function switchTo(i){dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();const p=chars[i].p.position;camera.position.set(p.x+2.6,4.8,p.z+8.3)}
+function switchTo(i){if(rivalControl)return;dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();const p=chars[i].p.position;camera.position.set(p.x+2.6,4.8,p.z+8.3)}
 selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'><img src="'+outfitURL(i,chars[i].style)+'" alt=""><span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 window.selectIdol=switchTo;
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true});
@@ -312,13 +328,20 @@ document.querySelectorAll('[data-key]').forEach(b=>{
 });
 let photoBlobURL=null;
 function releasePhotoURL(){if(photoBlobURL){URL.revokeObjectURL(photoBlobURL);photoBlobURL=null}}
-function show(s){clearKeys();releasePhotoURL();dialog.classList.remove('photo-mode','story-result');dialog.innerHTML=s;dialog.style.display='block'}
-window.closeDialog=()=>{releasePhotoURL();dialog.style.display='none';dialog.classList.remove('photo-mode','story-result');dialog.innerHTML=''};
-window.dress=n=>{setStyle(active,n);updateHUD();save();closeDialog()};
+function show(s){clearKeys();releasePhotoURL();dialog.classList.remove('photo-mode','story-result','cinematic-mode');dialog.innerHTML=s;dialog.style.display='block'}
+window.closeDialog=()=>{releasePhotoURL();dialog.style.display='none';dialog.classList.remove('photo-mode','story-result','cinematic-mode');dialog.innerHTML=''};
+window.dress=n=>{
+ const a=chars[active];if(rivalControl)return;
+ if(!isStyleAvailable(active,n)){show('<h2>🔒 Atuendo bloqueado</h2><p>Ayuda al rival en '+(active===1?'el Estudio urbano':'el Salón de gala')+' para conseguirlo.</p><button onclick="closeDialog()">Cerrar</button>');return}
+ if(a.area!=='plaza'&&n!==districts[a.area].style){show('<h2>Vestuario del lugar</h2><p>Debes llevar '+styleNames[districts[a.area].style]+' aquí. Vuelve a la plaza en tren para cambiarte.</p><button onclick="closeDialog()">Cerrar</button>');return}
+ setStyle(active,n);updateHUD();save();closeDialog()
+};
 
 function openWardrobe(){
  const themeHint=challenge?'<div class="challenge-tag">'+challenge.icon+' Reto: '+challenge.name+'</div>':'';
- show('<h2>Armario de '+profiles[active].name+'</h2>'+themeHint+'<p>Cuatro atuendos completos. ¡Elige tu favorito!</p><div class="char-picker outfit-picker">'+[3,0,1,2].map(n=>'<button onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+' data-match="'+(challenge?.style===n)+'"><img src="'+outfitURL(active,n)+'" alt=""><span>'+outfitName(active,n)+(challenge?.style===n?' <small class="match-label">✓ Tema</small>':'')+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
+ if(rivalControl)return;
+ const choices=rewards[active]?[3,0,1,2,4]:[3,0,1,2];
+ show('<h2>Armario de '+profiles[active].name+'</h2>'+themeHint+'<p>Elige tu atuendo. Los de viaje se ganan explorando.</p><div class="char-picker outfit-picker">'+choices.map(n=>'<button class="'+(!isStyleAvailable(active,n)?'locked-look':'')+'" onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+' data-match="'+(challenge?.style===n)+'"><img src="'+outfitURL(active,n)+'" alt=""><span>'+(!isStyleAvailable(active,n)?'🔒 ':'')+outfitName(active,n)+(challenge?.style===n?' <small class="match-label">✓ Tema</small>':'')+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 }
 document.querySelector('#wardrobe').onclick=openWardrobe;
 function chooseChallenge(){
@@ -395,7 +418,7 @@ function renderPhoto(result,styles,settled=false){
  const portrait=dialog.querySelector('#group-portrait');if(!portrait)return;
  const message=dialog.querySelector('#photo-message'),download=dialog.querySelector('#photo-download'),open=dialog.querySelector('#photo-open');
  const idleImages=chars.map((c,i)=>c.textureCache.get(styles[i])?.img);
- const frames=chars.map((c,i)=>photoPoses[i]==='idle'?idleImages[i]:c.poseFrames?.[styles[i]===3?0:styles[i]+1]?.[photoPoses[i]]?.texture.image);
+ const frames=chars.map((c,i)=>photoPoses[i]==='idle'?idleImages[i]:outfitFrame(c,styles[i],photoPoses[i])?.texture.image);
  const nubiFrame=photoNubiPose==='idle'?nubiImage:nubiPoses[photoNubiPose]?.image;
  const pending=frames.some(img=>!img)||!nubiFrame;
  if(idleImages.some(i=>!i)||!nubiImage.complete||!nubiImage.naturalWidth||(pending&&!settled)){
@@ -448,10 +471,146 @@ function renderPhoto(result,styles,settled=false){
  message.textContent=pending?'Algunas poses no se cargaron. Puedes guardar la foto o volver a intentarlo.':'Lista. Guarda la foto o abre la imagen completa.';
 }
 document.querySelector('#photo').onclick=()=>openPhoto();
+// A walkable train station connects the plaza to two different fashion districts.
+const districts={
+ urban:{name:'Estudio urbano',icon:'⚡',center:90,style:0,asset:'studio',rival:'Senna',rivalAsset:'senna',team:'True Damage',gift:1,item:'estuche de micrófono',floor:'#b5bedf',tile:'#dfd8ef',accent:'#7373b4',intro:'¡K/DA! Dejé mi estuche de micrófono en el estudio. ¿Me ayudas a recuperarlo?'},
+ gala:{name:'Salón de gala',icon:'💎',center:130,style:1,asset:'gala-palace',rival:'Sett',rivalAsset:'sett',team:'HEARTSTEEL',gift:2,item:'caja de accesorios',floor:'#dfc3d1',tile:'#f7e6dc',accent:'#bc90bd',intro:'¡Oh, no! Perdí la caja de accesorios para el desfile. ¿Me ayudas a encontrarla?'}
+};
+const trainButton=document.querySelector('#train'),exploreButton=document.querySelector('#explore-action'),exitHelp=document.querySelector('#exit-help');
+const plazaTrain={x:-6,z:10.5};
+let rivalControl=null,travelLoaded=false;
+const travelLoads=[];
+function travelProp(group,name,x,z,height,width,face=false){
+ const sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.025,depthWrite:true,toneMapped:false,side:T.DoubleSide}));
+ sprite.position.set(x,.035,z);sprite.scale.set(width,height,1);sprite.visible=false;group.add(sprite);
+ travelLoads.push(new Promise((resolve,reject)=>new T.TextureLoader().load('scenery/'+name+'.webp',tex=>{tex.colorSpace=T.SRGBColorSpace;sprite.material.map=tex;sprite.material.needsUpdate=true;sprite.visible=true;resolve()},undefined,reject)));
+ if(face)sceneryFacing.push(sprite);return sprite;
+}
+travelProp(outside,'train',plazaTrain.x-2.5,plazaTrain.z-.4,2.5,3.5);
+function districtFloor(d){
+ const art=document.createElement('canvas');art.width=art.height=1024;const q=art.getContext('2d');
+ q.fillStyle=d.floor;q.fillRect(0,0,1024,1024);
+ for(let x=0;x<1024;x+=80)for(let z=0;z<1024;z+=80){
+  q.fillStyle=((x+z)/80)%2?d.tile:d.floor;q.fillRect(x+2,z+2,76,76);
+  q.strokeStyle='#ffffff80';q.strokeRect(x+5,z+5,70,70);
+ }
+ q.strokeStyle=d.accent;q.lineWidth=12;q.strokeRect(16,16,992,992);
+ q.fillStyle=d.accent;q.globalAlpha=.18;q.beginPath();q.arc(512,512,210,0,Math.PI*2);q.fill();q.globalAlpha=1;
+ const tex=new T.CanvasTexture(art);tex.colorSpace=T.SRGBColorSpace;
+ const floor=new T.Mesh(new T.PlaneGeometry(18,16),new T.MeshBasicMaterial({map:tex,toneMapped:false}));floor.rotation.x=-Math.PI/2;floor.position.set(d.center,.012,1);d.group.add(floor);
+}
+function questMarker(group,label,x,z){
+ const canvas=document.createElement('canvas');canvas.width=384;canvas.height=160;const q=canvas.getContext('2d');
+ q.fillStyle='#fff6e8';q.beginPath();q.roundRect(5,5,374,150,25);q.fill();q.strokeStyle='#a47ab8';q.lineWidth=6;q.stroke();
+ q.textAlign='center';q.fillStyle='#57396e';q.font='bold 68px system-ui';
+ if(label==='📦'){q.fillStyle='#bc8858';q.fillRect(150,45,84,68);q.strokeStyle='#76503a';q.lineWidth=5;q.strokeRect(150,45,84,68);q.fillStyle='#f4c782';q.fillRect(182,45,20,68);q.beginPath();q.moveTo(150,45);q.lineTo(173,27);q.lineTo(257,27);q.lineTo(234,45);q.closePath();q.fill();q.stroke();}else q.fillText(label,192,108);
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Mesh(new T.PlaneGeometry(1.75,.75).translate(0,.5,0),new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.02,toneMapped:false,depthWrite:false}));
+ sprite.position.set(x,.22,z);group.add(sprite);sceneryFacing.push(sprite);return sprite;
+}
+for(const [id,d] of Object.entries(districts)){
+ d.group=new T.Group();d.group.visible=false;scene.add(d.group);districtFloor(d);
+ d.train={x:d.center-5,z:5.6};d.home={x:d.center,z:-1.5};d.pickup={x:d.center+5,z:2.5};
+ travelProp(d.group,d.asset,d.center,-5.0,5.6,6.7);
+ travelProp(d.group,'train',d.train.x-2.0,d.train.z-.6,2.3,3.3);
+ travelProp(d.group,'tree',d.center-7,-3.4,3.8,4.9,true);travelProp(d.group,'tree',d.center+7,-3.4,3.8,4.9,true);
+ d.itemMarker=questMarker(d.group,'📦',d.pickup.x,d.pickup.z);d.homeMarker=questMarker(d.group,'✦',d.home.x,d.home.z);d.homeMarker.visible=false;
+ const p=new T.Group();p.position.set(d.home.x,0,d.home.z);d.group.add(p);
+ const shadow=new T.Mesh(new T.CircleGeometry(.4,36),new T.MeshBasicMaterial({color:0x665275,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.07;p.add(shadow);
+ const sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.018,depthWrite:false,toneMapped:false,side:T.DoubleSide}));sprite.position.y=.04;sprite.visible=false;p.add(sprite);
+ d.actor={p,sprite,area:id,room:-1,frames:null,pose:null,phase:0};
+ travelLoads.push(loadFrameStrip('animations/'+d.rivalAsset+'-rival.webp',['idle','step-left','step-right']).then(frames=>{d.actor.frames=frames;setRivalPose(d.actor,'idle');sprite.visible=true}));
+}
+Promise.allSettled(travelLoads).then(results=>{travelLoaded=results.every(r=>r.status==='fulfilled');document.body.dataset.travelReady=travelLoaded?'true':'error'});
+function setRivalPose(actor,pose){
+ const f=actor.frames?.[pose];if(!f||actor.pose===pose)return;
+ actor.pose=pose;actor.sprite.material.map=f.texture;actor.sprite.material.needsUpdate=true;
+ const height=actor.area==='gala'?3.0:2.8;actor.sprite.scale.set(height*f.aspect,height,1);
+}
+function cinematic(slides,done){
+ let index=0;
+ function display(){
+  const slide=slides[index];
+  show('<div class="cinema-label">CINEMÁTICA · '+(index+1)+' / '+slides.length+'</div><h2>'+slide.title+'</h2><div class="cinema-frame"><img class="cinema-scene" src="scenery/'+slide.bg+'.webp" alt="">'+(slide.portrait?'<img class="cinema-portrait" src="avatars/'+slide.portrait+'.webp" alt="">':'')+'</div><div class="cinema-dialogue"><b>'+slide.speaker+'</b><br>'+slide.line+'</div><button class="story-cta" id="cinema-next">'+(index===slides.length-1?'Continuar':'Siguiente')+'</button><button id="cinema-skip">Saltar</button>');
+  dialog.classList.add('cinematic-mode');dialog.querySelector('#cinema-next').onclick=()=>{if(index+1<slides.length){index++;display()}else{closeDialog();done()}};
+  dialog.querySelector('#cinema-skip').onclick=()=>{closeDialog();done()};
+ }
+ display();
+}
+function dist(point,p){return Math.hypot(p.x-point.x,p.z-point.z)}
+function stationFor(a){return a.area==='plaza'?plazaTrain:districts[a.area].train}
+function openTrain(){
+ if(rivalControl||!travelLoaded)return;
+ const a=chars[active];if(a.room>=0)return;
+ if(dist(stationFor(a),a.p.position)>3){
+  show('<h2>🚆 Estación Estrella</h2><img src="scenery/train.webp" style="width:85%;max-height:180px;object-fit:contain" alt="Tren"><p>Acércate al tren '+(a.area==='plaza'?'al sur de la plaza, a la izquierda de la pasarela.':'en el extremo inferior izquierdo de este lugar.')+' Usa las flechas para caminar.</p><button onclick="closeDialog()">Volver</button>');return;
+ }
+ const opts=[{id:'plaza',name:'Plaza de la moda',asset:'train',style:null},...Object.entries(districts).map(([id,d])=>({id,...d}))].filter(d=>d.id!==a.area);
+ show('<h2>🚆 Estación Estrella</h2><p>Elige tu próxima parada. Algunos lugares exigen un atuendo.</p><div class="travel-destinations">'+opts.map(d=>'<button data-destination="'+d.id+'" data-locked="'+(d.style!==null&&a.style!==d.style)+'"><img src="scenery/'+d.asset+'.webp" alt=""><span>'+d.name+'<small>'+(d.style===null?'Equipaje libre':(a.style===d.style?'✓ ':'🔒 Requiere ')+styleNames[d.style])+'</small></span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
+ dialog.querySelectorAll('[data-destination]').forEach(b=>b.onclick=()=>requestTravel(b.dataset.destination));
+}
+function requestTravel(id){
+ const a=chars[active],d=districts[id];
+ if(rivalControl||a.room>=0||dist(stationFor(a),a.p.position)>3||id!=='plaza'&&!d)return;
+ if(d&&a.style!==d.style){
+  show('<h2>🔒 Necesitas otro atuendo</h2><img src="scenery/'+d.asset+'.webp" style="width:80%;max-height:160px;object-fit:contain" alt=""><p>Para entrar en '+d.name+' debes llevar '+styleNames[d.style]+'.</p><button id="travel-wardrobe">Abrir vestuario</button><button onclick="closeDialog()">Volver</button>');
+  dialog.querySelector('#travel-wardrobe').onclick=openWardrobe;return;
+ }
+ const destination=d?d.name:'Plaza de la moda';
+ cinematic([{title:'¡Todos a bordo!',bg:'train',speaker:profiles[active].name,portrait:outfitURL(active,a.style).replace('avatars/','').replace('.webp',''),line:'Próxima parada: '+destination+'.'},{title:destination,bg:d?d.asset:'train',speaker:'Estación Estrella',line:'¡Hemos llegado! Explora el lugar.'}],()=>travelTo(id));
+}
+function travelTo(id){
+ const a=chars[active];a.room=-1;a.area=id;dancing=0;clearKeys();
+ if(id==='plaza')a.p.position.set(plazaTrain.x+1,0,plazaTrain.z-1);
+ else{const d=districts[id];a.p.position.set(d.train.x+1,0,d.train.z-1);d.actor.p.position.set(d.home.x,0,d.home.z);d.actor.phase=0;setRivalPose(d.actor,'idle')}
+ camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);updateHUD();
+}
+function startRivalQuest(d,id){
+ if(adventure[id]){cinematic([{title:d.name,bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:d.rival,line:'¡Gracias por ayudarme! Tu nuevo atuendo está en el armario.'}],()=>{});return}
+ cinematic([{title:'Un encuentro inesperado',bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:d.rival,line:d.intro},{title:'Una mano amiga',bg:d.asset,portrait:outfitURL(active,chars[active].style).replace('avatars/','').replace('.webp',''),speaker:profiles[active].name,line:'¡Claro! Te ayudaré. Vamos a buscarlo.'},{title:'Ahora controlas a '+d.rival,bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:'Misión',line:'Usa las flechas para llegar a la caja 📦. Recógela y regresa a la estrella ✦.'}],()=>{
+  rivalControl={id,actor:d.actor,hasItem:false};d.actor.p.position.set(d.home.x,0,d.home.z);d.actor.phase=0;setRivalPose(d.actor,'idle');dancing=0;clearKeys();updateHUD();
+ });
+}
+function abandonHelp(){
+ if(!rivalControl)return;
+ const d=districts[rivalControl.id];rivalControl=null;d.actor.p.position.set(d.home.x,0,d.home.z);d.actor.phase=0;setRivalPose(d.actor,'idle');clearKeys();updateHUD();closeDialog()
+}
+function finishHelp(id){
+ if(!rivalControl||rivalControl.id!==id||!rivalControl.hasItem)return;
+ const d=districts[id];adventure[id]=true;saveAdventure();rivalControl=null;d.actor.p.position.set(d.home.x,0,d.home.z);setRivalPose(d.actor,'idle');clearKeys();updateHUD();
+ cinematic([{title:'¡Misión cumplida!',bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:d.rival,line:'¡Encontraste mi '+d.item+'! Gracias por ayudarme, incluso siendo rivales.'},{title:'🎁 Nuevo atuendo',bg:d.asset,portrait:profiles[d.gift].asset+'-viaje',speaker:profiles[d.gift].name,line:'¡He desbloqueado '+rewards[d.gift].name+'! Está guardado en mi armario. Puedo usarlo en la plaza y en las fotos.'}],()=>{show('<h2>🎁 ¡Atuendo desbloqueado!</h2><img src="avatars/'+profiles[d.gift].asset+'-viaje.webp" style="height:220px;max-width:100%;object-fit:contain" alt=""><p>'+profiles[d.gift].name+' · '+rewards[d.gift].name+'</p><p>Regresa a la plaza en tren para equiparlo.</p><button onclick="closeDialog()">Continuar</button>')});
+}
+function refreshTravelUI(a){
+ const inDistrict=a.area!=='plaza',d=inDistrict?districts[a.area]:null;
+ trainButton.hidden=!!rivalControl||a.room>=0;exitHelp.hidden=!rivalControl;exploreButton.hidden=!d||a.room>=0;
+ const distance=dist(stationFor(a),a.p.position),trainHTML='🚆 Tren<small>'+(travelLoaded?distance<=3?'Subir al tren':'Estación · '+Math.ceil(distance)+' pasos':'Cargando rutas…')+'</small>';
+ if(trainButton.innerHTML!==trainHTML)trainButton.innerHTML=trainHTML;
+ trainButton.disabled=!travelLoaded;
+ for(const [id,zone] of Object.entries(districts)){
+  zone.group.visible=a.area===id;
+  zone.itemMarker.visible=!adventure[id]&&rivalControl?.id===id&&!rivalControl.hasItem;
+  zone.homeMarker.visible=rivalControl?.id===id&&rivalControl.hasItem;
+ }
+ if(d){
+  let label,disabled,handler;
+  if(rivalControl){
+   if(!rivalControl.hasItem){disabled=dist(d.pickup,a.p.position)>1.8;label=disabled?'📦 Busca la caja · '+Math.ceil(dist(d.pickup,a.p.position))+' pasos':'📦 Recoger '+d.item;handler=()=>{rivalControl.hasItem=true}}
+   else{disabled=dist(d.home,a.p.position)>1.8;label=disabled?'✦ Regresa al estudio · '+Math.ceil(dist(d.home,a.p.position))+' pasos':'✦ Entregar objeto';handler=()=>finishHelp(a.area)}
+  }else{disabled=dist(d.home,a.p.position)>2.5;label=disabled?'💬 Acércate a '+d.rival+' · '+Math.ceil(dist(d.home,a.p.position))+' pasos':'💬 Hablar con '+d.rival;handler=()=>startRivalQuest(d,a.area)}
+  exploreButton.disabled=disabled;if(exploreButton.textContent!==label)exploreButton.textContent=label;exploreButton.onclick=handler;
+ }
+}
+function updateAdventureHUD(){
+ const a=chars[active];if(rivalControl){const d=districts[rivalControl.id];who.textContent=d.icon+' '+d.rival;look.textContent='Ayudando a '+d.team;}
+ selectButton.textContent=rivalControl?'Ayudando al rival':'Cambiar personaje ↔';
+ for(const id of ['switch','wardrobe','contest','photo','enter','dance','wave','story'])document.querySelector('#'+id).disabled=!!rivalControl;
+ document.querySelector('#enter').disabled=!!rivalControl||a.area!=='plaza';
+}
+trainButton.onclick=openTrain;exitHelp.onclick=abandonHelp;
 
-document.querySelector('#enter').onclick=()=>{let a=chars[active];if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2);storyVisit(a.room)}camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);closeDialog()};
-document.querySelector('#dance').onclick=()=>{dancing=3;storyDance(active);closeDialog()};
-document.querySelector('#wave').onclick=()=>{clearKeys();dancing=0;const c=chars[active];c.waveAt=t;c.waveUntil=t+1.05;closeDialog()};
+
+document.querySelector('#enter').onclick=()=>{let a=chars[active];if(rivalControl||a.area!=='plaza')return;if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2);storyVisit(a.room)}camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);closeDialog()};
+document.querySelector('#dance').onclick=()=>{if(rivalControl)return;dancing=3;storyDance(active);closeDialog()};
+document.querySelector('#wave').onclick=()=>{if(rivalControl)return;clearKeys();dancing=0;const c=chars[active];c.waveAt=t;c.waveUntil=t+1.05;closeDialog()};
 updateHUD();camera.position.set(chars[active].p.position.x+2.6,4.8,chars[active].p.position.z+8.3);
 Promise.allSettled(ready).then(results=>{document.body.dataset.avatarsReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
 Promise.allSettled(poseReady).then(results=>{document.body.dataset.posesReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
@@ -459,11 +618,12 @@ function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;t+=dt;
  foxPlaceholder.rotation.y=Math.sin(t*.9)*.15;tail.rotation.y=-.65+Math.sin(t*7)*.12;tip.position.x=.67+Math.sin(t*7)*.035;
  nubiSprite.position.y=.035;nubiSprite.rotation.z=0;
- let a=chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ let a=rivalControl?rivalControl.actor:chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  const moving=!!(dx||dz);let distance=0;const oldX=a.p.position.x,oldZ=a.p.position.z;
  if(moving){let len=Math.hypot(dx,dz);const x=oldX+dx/len*4.7*dt,z=oldZ+dz/len*4.7*dt;
- a.p.position.x=T.MathUtils.clamp(x,a.room<0?-12:(a.room?35:-45),a.room<0?12:(a.room?45:-35));
- a.p.position.z=T.MathUtils.clamp(z,a.room<0?-2.8:-5,a.room<0?12:5);distance=Math.hypot(a.p.position.x-oldX,a.p.position.z-oldZ);}
+ const zone=a.area==='plaza'?null:districts[a.area];
+ a.p.position.x=T.MathUtils.clamp(x,zone?zone.center-7.5:a.room<0?-12:(a.room?35:-45),zone?zone.center+7.5:a.room<0?12:(a.room?45:-35));
+ a.p.position.z=T.MathUtils.clamp(z,zone?-4.5:a.room<0?-2.8:-5,zone?7.5:a.room<0?12:5);distance=Math.hypot(a.p.position.x-oldX,a.p.position.z-oldZ);}
  for(const c of chars){
   const selected=c===a,walk=selected&&distance>.00001,dance=selected&&dancing>0;
   if(t>=c.blinkAt){c.blinkUntil=t+.14;c.blinkAt=t+2.7+Math.random()*2.8;}
@@ -484,21 +644,30 @@ function loop(now){
   c.sprite.rotation.z=0;
  }
  document.body.dataset.walking=distance>.00001?'true':'false';
- document.body.dataset.pose=a.pose;
- document.body.dataset.walkPhase=a.walkPhase.toFixed(3);
+ if(rivalControl){
+  const actor=rivalControl.actor;if(distance>.00001){actor.phase=(actor.phase+distance/2.6)%1;setRivalPose(actor,['step-left','idle','step-right','idle'][Math.floor(actor.phase*4)])}
+  else{actor.phase=0;setRivalPose(actor,'idle')}
+  document.body.dataset.rivalPose=actor.pose||'idle';
+ }else document.body.dataset.rivalPose='';
+ document.body.dataset.pose=a.pose||'idle';
+ document.body.dataset.walkPhase=(a.walkPhase||0).toFixed(3);
+ document.body.dataset.area=a.area;document.body.dataset.x=a.p.position.x.toFixed(3);document.body.dataset.z=a.p.position.z.toFixed(3);document.body.dataset.controlled=rivalControl?districts[a.area].rival:profiles[active].name;
+
  dancing=Math.max(0,dancing-dt);let p=a.p.position;
- outside.visible=a.room<0;
+ outside.visible=a.area==='plaza'&&a.room<0;
+ refreshTravelUI(a);
  for(const sprite of sceneryFacing)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x,camera.position.z-sprite.position.z);
  const cam=new T.Vector3(p.x+(a.room<0?2.6:2.4),a.room<0?4.8:3.8,p.z+(a.room<0?8.3:5.6));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(p.x,1.35,p.z);
- for(const c of chars)c.sprite.rotation.y=Math.atan2(camera.position.x-c.p.position.x,camera.position.z-c.p.position.z);
- nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0;
+ for(const c of chars){c.p.visible=c.area===a.area&&c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-c.p.position.x,camera.position.z-c.p.position.z)}
+ for(const d of Object.values(districts))d.actor.sprite.rotation.y=Math.atan2(camera.position.x-d.actor.p.position.x,camera.position.z-d.actor.p.position.z);
+ nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0&&a.area==='plaza';
  const near=nearNubi(a),canGreet=near&&!!nubiPoses.paw&&!!nubiPoses.idle&&dialog.style.display!=='block';
  nubiButton.hidden=!canGreet;
  if(!near)nubiUntil=0;
  const reacting=nubiUntil>t;
  setNubiPose(reacting?(nubiUntil-t>.65?'paw':'smile'):'idle');
  document.body.dataset.nubiPose=nubiPose;
- const nextStatus=reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda';
+ const nextStatus=a.area!=='plaza'?districts[a.area].icon+' '+districts[a.area].name+(rivalControl?' · Ayuda':''):reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda';
  if(status.textContent!==nextStatus)status.textContent=nextStatus;
  r.render(scene,camera)
 }requestAnimationFrame(loop);
