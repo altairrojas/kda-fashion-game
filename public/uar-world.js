@@ -343,7 +343,7 @@ function draw(){
 function checkQuest(){
  const friendId=IDOLS[idol].friend,q=saved.journeys[friendId],j=JOURNEYS[friendId];
  if(!q.active||modalOpen())return;
- j.points.forEach(([x,y],i)=>{if(!q.found.includes(i)&&distance(player,{x,y})<42){q.found.push(i);save();toast((q.found.length===3?'¡Ya están los tres! Vuelve con '+FRIENDS.find(f=>f.id===friendId).name:'¡Encontraste '+q.found.length+'/3!'));updateHUD()}});
+ j.points.forEach(([x,y],i)=>{if(!q.found.includes(i)&&distance(player,{x,y})<42){q.found.push(i);if(q.found.length===3)lastApproach='';save();toast((q.found.length===3?'¡Ya están los tres! Vuelve con '+FRIENDS.find(f=>f.id===friendId).name:'¡Encontraste '+q.found.length+'/3!'));updateHUD()}});
 }
 function canMove(){return !modalOpen()&&worldReady}
 function loop(now){
