@@ -93,7 +93,7 @@ function areaAt(x,y){
 }
 function toast(text){$('world-toast').textContent=text;$('world-toast').hidden=false;toastUntil=elapsed+3}
 function updateHUD(){
- const profile=IDOLS[idol];$('player-name').textContent=profile.icon+' '+profile.name+(profile.trial?' · prueba':'');
+ const profile=IDOLS[idol];$('player-name').textContent=profile.icon+' '+profile.name;$('world-hud-title').textContent=profile.trial?'💗 UAR · De prueba':'💗 UAR · Modo Mundo';
  $('world-count').textContent=Object.keys(saved.encounters).length+'/'+FRIENDS.length+' encuentros · '+Object.keys(saved.moments).length+'/'+FRIENDS.length+' momentos';
  const area=areaAt(player.x,player.y);if($('area-label').textContent!==area)$('area-label').textContent=area;
  const friendId=profile.friend,v=saved.journeys[friendId],j=JOURNEYS[friendId];$('quest-hud').hidden=!v.active&&!v.done;
