@@ -226,7 +226,7 @@ const rivals={
  truedamage:{name:'True Damage',icon:'⚡',theme:'theme',score:300,lead:'Senna',subtitle:'El duelo de estilos callejeros',intro:[['Senna','¡K/DA, nos vemos en el Festival de la Moda! Traigan sus mejores looks.'],['Akali','¿¡True Damage!? ¡Pero si yo también soy del grupo! Hoy competiré con K/DA.'],['Ahri','Tranquila, Akali. Una rivalidad amistosa. ¡Vamos a prepararnos!']]},
  heartsteel:{name:'HEARTSTEEL',icon:'💚',theme:'gala',score:300,lead:'Yone',subtitle:'Una batalla de elegancia',intro:[['Sett','¡K/DA! ¿Quién se llevará la copa de la pasarela?'],['Yone','Un concurso de gala. Y por favor, lleguemos a tiempo.'],['Ahri','Aceptamos el reto. K/DA, es hora de ensayar.'],['Akali','¿Y después ramen?']]}
 };
-function newRoute(){return {chapter:1,visited:[],nubi:false,rehearsed:[],lastScore:null,completed:false}}
+function newRoute(){return {chapter:1,visited:[],nubi:false,rehearsed:[],lastScore:null,completed:false,cups:0}}
 function cleanRoute(raw){
  const clean=newRoute();if(!raw||typeof raw!=='object')return clean;
  clean.chapter=[1,2,3,4,5].includes(raw.chapter)?raw.chapter:1;
@@ -234,7 +234,7 @@ function cleanRoute(raw){
  clean.nubi=raw.nubi===true;
  clean.rehearsed=Array.isArray(raw.rehearsed)?[...new Set(raw.rehearsed.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];
  clean.lastScore=[0,100,200,300,400].includes(raw.lastScore)?raw.lastScore:null;
- clean.completed=raw.completed===true&&clean.chapter===5;return clean;
+ clean.completed=raw.completed===true&&clean.chapter===5;clean.cups=Number.isSafeInteger(raw.cups)&&raw.cups>=0?raw.cups:(clean.chapter>=4&&clean.lastScore===400||clean.completed?1:0);return clean;
 }
 let storySave;try{storySave=JSON.parse(localStorage.getItem('kda-story-v1')||'{}')}catch{storySave={}}
 const storyState={active:Object.hasOwn(rivals,storySave?.active)?storySave.active:null,routes:{truedamage:cleanRoute(storySave?.routes?.truedamage),heartsteel:cleanRoute(storySave?.routes?.heartsteel)}};
@@ -255,13 +255,13 @@ function mission(text,done,count){return '<div class="story-mission '+(done?'don
 function storyButtonHTML(label,id='story-next',disabled=false){return '<button class="story-cta" id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>'}
 function storyControls(extra=''){return '<div class="story-actions">'+extra+'<button id="story-switch">Cambiar rival</button><button onclick="closeDialog()">Volver al juego</button></div>'}
 function openStoryRoutes(){
- show('<span class="story-chapter">Festival de la Moda</span><h2>⚡ La gran rivalidad</h2>'+storyScene([['Ahri','¡Chicas! Nos han invitado a un festival. Tenemos dos grupos rivales. ¿A cuál retamos primero?']])+'<div class="story-routes">'+Object.entries(rivals).map(([id,r])=>'<button data-rival="'+id+'">'+r.icon+' '+r.name+'<small>'+r.subtitle+(storyState.routes[id].completed?' · 🏆 Copa ganada':storyState.routes[id].chapter>1?' · Capítulo '+storyState.routes[id].chapter:'')+'</small></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
+ show('<span class="story-chapter">Festival de la Moda</span><h2>⚡ La gran rivalidad</h2>'+storyScene([['Ahri','¡Chicas! Nos han invitado a un festival. Tenemos dos grupos rivales. ¿A cuál retamos primero?']])+'<div class="story-routes">'+Object.entries(rivals).map(([id,r])=>'<button data-rival="'+id+'">'+r.icon+' '+r.name+'<small>'+r.subtitle+(storyState.routes[id].cups>0?' · 🏆 '+storyState.routes[id].cups+' copa(s)':storyState.routes[id].chapter>1?' · Capítulo '+storyState.routes[id].chapter:'')+'</small></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
  dialog.querySelectorAll('[data-rival]').forEach(b=>b.onclick=()=>{storyState.active=b.dataset.rival;saveStory();openStory()});
 }
 function storyReady(st){return st.chapter===1?st.visited.length===2&&st.nubi:st.chapter===2?st.rehearsed.length===4&&storyMatches()>=2:false}
 function openStory(){
  const st=storyCurrent(),r=storyRival();if(!st)return openStoryRoutes();
- const target=storyTarget(),heading='<span class="story-chapter">K/DA contra '+r.name+' · Capítulo '+Math.min(st.chapter,4)+' / 4</span>';
+ const target=storyTarget(),heading='<span class="story-chapter">K/DA contra '+r.name+' · Capítulo '+Math.min(st.chapter,4)+' / 4</span>'+(st.cups?'<p class="challenge-tag">🏆 '+st.cups+' '+(st.cups===1?'copa ganada':'copas ganadas')+'</p>':'');
  let content='',actions='';
  if(st.chapter===1){
   content='<h2>1. La invitación</h2>'+storyScene(r.intro)+'<h3>Misiones: preparativos</h3><div class="story-missions">'+mission('Entra en Pepino Couture',st.visited.includes(0))+mission('Entra en Like the Ramen',st.visited.includes(1))+mission('Saluda a Nubi junto a Ahri',st.nubi)+'</div><p>Usa Entrar / salir y Cambiar personaje para visitar ambas boutiques.</p>';
@@ -274,17 +274,19 @@ function openStory(){
   actions=storyButtonHTML('🏆 Ir al concurso','story-wardrobe');
  }else if(st.chapter===4){
   content='<h2>4. La foto de la victoria</h2>'+storyScene([[r.lead,'¡400 puntos! Se han ganado la copa.'],['Ahri','¡Lo logramos juntas! Ahora, una foto con Nubi.'],['Nubi','¡Ahrip! ¡Yip!']])+'<div class="story-missions">'+mission('Gana el duelo de moda',true,'400 puntos')+mission('Guarda la foto del equipo ganador',false)+'</div><p>Cambia las poses si quieres y guarda el recuerdo.</p>';
-  actions=storyButtonHTML('📷 Foto final','story-final-photo');
+  actions=storyButtonHTML('📷 Foto final','story-final-photo')+'<button id="story-replay">🔁 Repetir copa</button>';
  }else{
-  content='<div class="story-trophy">🏆</div><h2>¡Copa de la Moda!</h2>'+storyScene([['Ahri','¡Excelente trabajo, equipo! Ganamos el duelo contra '+r.name+'.'],[r.lead,'¡Bien jugado, K/DA! Nos vemos en el próximo festival.']])+'<p>Tus misiones y la copa quedaron guardadas. Puedes desafiar al otro grupo.</p>';
-  actions='<button id="story-final-photo">Volver a la foto ganadora</button>';
+  content='<div class="story-trophy">🏆</div><h2>¡Copa de la Moda!</h2>'+storyScene([['Ahri','¡Excelente trabajo, equipo! Ganamos el duelo contra '+r.name+'.'],[r.lead,'¡Bien jugado, K/DA! Nos vemos en el próximo festival.']])+'<p>Tus misiones y copas quedaron guardadas. Puedes volver a competir o desafiar al otro grupo.</p>';
+  actions=storyButtonHTML('🔁 Repetir copa','story-replay')+'<button id="story-final-photo">Volver a la foto ganadora</button>';
  }
  show(heading+content+storyControls(actions));
  dialog.querySelector('#story-switch').onclick=openStoryRoutes;
  const next=dialog.querySelector('#story-next');if(next)next.onclick=()=>{if(storyReady(st)){st.chapter++;saveStory();openStory()}};
  const wardrobe=dialog.querySelector('#story-wardrobe');if(wardrobe)wardrobe.onclick=()=>{challenge=target;updateHUD();save();prepareChallenge()};
  const finalPhoto=dialog.querySelector('#story-final-photo');if(finalPhoto)finalPhoto.onclick=()=>openPhoto(storyWinningResult());
+ const replay=dialog.querySelector('#story-replay');if(replay)replay.onclick=replayCup;
 }
+function replayCup(){const st=storyCurrent();if(!st||st.chapter<4)return;st.chapter=3;st.lastScore=null;st.completed=false;saveStory();openStory()}
 function storyWinningResult(){
  const target=storyTarget(),r=storyRival();return {theme:target.name,icon:target.icon,ranked:profiles.map((_,i)=>({i,match:true})),styles:profiles.map(()=>target.style),headline:'¡K/DA gana la copa!',storyBattle:{rival:storyState.active,name:r.name,score:400,rivalScore:r.score,won:true}};
 }
@@ -293,7 +295,7 @@ function applyStoryResult(result){
  if(st?.chapter!==3||challenge.id!==r.theme)return;
  const score=result.ranked.filter(a=>a.match).length*100;st.lastScore=score;
  result.storyBattle={rival:storyState.active,name:r.name,score,rivalScore:r.score,won:score>r.score};
- if(score>r.score){st.chapter=4;result.headline='¡Las cuatro idols lograron 100 puntos!'}saveStory();
+ if(score>r.score){st.chapter=4;st.cups++;result.headline='¡Las cuatro idols lograron 100 puntos!'}saveStory();
 }
 function storyBattleHTML(result){
  const b=result.storyBattle;if(!b)return '';
@@ -363,10 +365,10 @@ window.judgeChallenge=()=>{
  const result={theme:challenge.name,icon:challenge.icon,ranked,headline,styles:chars.map(c=>c.style)};applyStoryResult(result);showContestResult(result);
 };
 function showContestResult(result){
- show('<h2>'+result.icon+' Resultado: '+result.theme+'</h2><div class="challenge-result">'+result.ranked.map(a=>'<div data-match="'+a.match+'"><span>'+profiles[a.i].icon+' '+profiles[a.i].name+'<br><small>'+outfitName(a.i,result.styles[a.i])+'</small></span><strong>'+ (a.match?'100 · ✓':'0 · Otro tema')+'</strong></div>').join('')+'</div><h3 class="contest-win">'+result.headline+'</h3>'+storyBattleHTML(result)+'<p>Nubi: ¡Yip! 🦊</p><div class="challenge-actions">'+(result.storyBattle?'<button id="back-story">📖 Historia</button>':'')+'<button id="contest-photo">📷 Foto del concurso</button><button onclick="prepareChallenge()">Volver al reto</button><button onclick="chooseChallenge()">Otro tema</button><button onclick="closeDialog()">Continuar</button></div>');
+ show('<h2>'+result.icon+' Resultado: '+result.theme+'</h2><div class="challenge-result">'+result.ranked.map(a=>'<div data-match="'+a.match+'"><span>'+profiles[a.i].icon+' '+profiles[a.i].name+'<br><small>'+outfitName(a.i,result.styles[a.i])+'</small></span><strong>'+ (a.match?'100 · ✓':'0 · Otro tema')+'</strong></div>').join('')+'</div><h3 class="contest-win">'+result.headline+'</h3>'+storyBattleHTML(result)+'<p>Nubi: ¡Yip! 🦊</p><div class="challenge-actions">'+(result.storyBattle?'<button id="back-story">📖 Historia</button>'+(result.storyBattle.won?'<button id="replay-result">🔁 Repetir copa</button>':''):'')+'<button id="contest-photo">📷 Foto del concurso</button><button onclick="prepareChallenge()">Volver al reto</button><button onclick="chooseChallenge()">Otro tema</button><button onclick="closeDialog()">Continuar</button></div>');
  if(result.storyBattle)dialog.classList.add('story-result');
  dialog.querySelector('#contest-photo').onclick=()=>openPhoto(result);
- const back=dialog.querySelector('#back-story');if(back)back.onclick=openStory;
+ const back=dialog.querySelector('#back-story');if(back)back.onclick=openStory;const retry=dialog.querySelector('#replay-result');if(retry)retry.onclick=()=>{if(result.storyBattle.rival===storyState.active)replayCup();else openStory()};
 }
 window.prepareChallenge=prepareChallenge;
 document.querySelector('#contest').onclick=()=>challenge?prepareChallenge():chooseChallenge();
