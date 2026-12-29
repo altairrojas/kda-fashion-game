@@ -20,10 +20,14 @@ see rigged-ahri-demo.js.LEGAL.txt for bundled library legal notices.
 Source Git blob: 3c59603eee2028756ed41ed4930dca6d99330f1e
 Source SHA-256: b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e
 
-Carmesí variant: the same verified CC0 Victoria Rubin source and humanoid
-weights, adapted with original black/crimson/silver painted textures, short
-sculpted hair and red tips, red inner ear geometry, decorative shoulder
-costume trims, silver cheek marks, flowing rose tails and a glowing orb.
-The previous Violeta model remains unchanged. The supplied artistic
-reference was used solely for broad visual cues (palette, hair, aesthetic);
-no pixels or geometry from that reference were incorporated or redistributed.
+
+Two independent source-derived costume tests: FIRESTARTER-inspired and
+POP/STARS-inspired. The same verified CC0 Victoria Rubin humanoid is
+remodeled with swept hair strands, a sculpted eye/jaw silhouette and
+transformed facial blendshape endpoints, fitted short stage jacket,
+separate skinned trouser and boot geometry, original color/trim paintings,
+nine continuously moving tails (faceted actual crystal geometry in POP/STARS),
+and optional glow orb in FIRESTARTER. Both outfits provide full coverage.
+The supplied visual references were used only as broad palette, hairstyle
+and aesthetic cues; no reference image pixels or copyrighted game model
+geometry were incorporated or redistributed. Neither model is official.
