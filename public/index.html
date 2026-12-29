@@ -4,6 +4,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {createWorldWeather} from './world-weather.js';
 import {createCucumberGarden} from './cucumber-garden.js';
+import {createCucumberKitchen} from './cucumber-kitchen.js';
 const scene=new T.Scene();scene.background=new T.Color(0xe7dff6);scene.fog=new T.Fog(0xe7dff6,35,80);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(r.domElement);scene.add(new T.HemisphereLight(0xfff4ff,0xb4b0d1,2.3));const sun=new T.DirectionalLight(0xfff0dc,3);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});scene.add(sun);
 // Anime-style stepped lighting, shared across meshes.
 const ramp=new T.DataTexture(new Uint8Array([85,150,220,255]),4,1,T.RedFormat);ramp.minFilter=T.NearestFilter;ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
@@ -559,7 +560,7 @@ function openWorldMap(){
  }).join('');
  const map='<svg id="world-map" viewBox="0 0 320 227" role="img" aria-label="Mapa de seis lugares conectados a pie"><defs><pattern id="map-grass" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="1.5" fill="#b4c89b" opacity=".5"/><circle cx="18" cy="19" r="1" fill="#d6c5a5"/></pattern></defs><rect x="0" y="0" width="320" height="227" fill="url(#map-grass)"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#af946e" stroke-width="11" stroke-linecap="round"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#e9cea4" stroke-width="7" stroke-linecap="round"/><path d="M40 100 Q95 74 160 103 Q225 74 280 100 M160 139 L160 103" fill="none" stroke="#9889b5" stroke-width="2.5" stroke-dasharray="4 4"/><text x="105" y="83" font-size="10" fill="#6e5b81" text-anchor="middle">🚆 Tren</text>'+nodes+(here==='wild'?'<g><circle cx="160" cy="209" r="8" fill="#a976d3"/><text x="160" y="213" text-anchor="middle" font-size="10">★</text><text x="173" y="213" font-size="10">Praderas libres</text></g>':'')+'<text x="10" y="13" font-size="9" fill="#8e7e68">O ←</text><text x="311" y="13" font-size="9" fill="#8e7e68" text-anchor="end">→ E</text></svg>';
  const exits=connections[here]||{},returnPoint=worldPos(a),returnInfo=here==='wild'||secretIds.includes(here)?'<p>La plaza está a '+Math.round(Math.hypot(returnPoint.x,returnPoint.z))+' pasos: '+(returnPoint.z>2?'↑ norte ':returnPoint.z< -2?'↓ sur ':'')+(returnPoint.x>2?'← oeste':returnPoint.x< -2?'→ este':'')+'</p>':'',exitRows=Object.entries(exits).map(([side,id])=>{const dest=areaInfo(id),required=dest.style;return '<div><b>'+directionNames[side]+':</b> '+dest.name+(Number.isInteger(required)?'<br>👗 '+styleNames[required]+(chars[active].style===required?' · ✓':' · 🔒'):'')+'</div>'}).join('');
- show('<h2>🗺️ Mapa del mundo</h2><div class="map-here">★ Estás en '+areaInfo(here).name+'</div>'+map+'<p class="map-legend">Línea dorada: caminar · Línea punteada: tren</p><p class="map-progress">'+discovered.size+' de '+mapOrder.length+' lugares descubiertos'+(discovered.size===mapOrder.length?' · ¡Exploradora! ✨':'')+'</p><div class="map-routes">'+exitRows+'</div>'+returnInfo+'<p>🥒 Huerto de pepinos: al sur del Jardín de estrellas. Camina hacia el puntito verde del minimapa.</p><p>Explora en cualquier dirección, incluso fuera de las rutas. Los lugares están conectados en un mismo mundo; el tren es opcional.</p><button id="secret-journal">📒 Diario de descubrimientos</button><button id="map-keepsakes">🎒 Mis recuerdos</button><button onclick="closeDialog()">Cerrar mapa</button>');
+ show('<h2>🗺️ Mapa del mundo</h2><div class="map-here">★ Estás en '+areaInfo(here).name+'</div>'+map+'<p class="map-legend">Línea dorada: caminar · Línea punteada: tren</p><p class="map-progress">'+discovered.size+' de '+mapOrder.length+' lugares descubiertos'+(discovered.size===mapOrder.length?' · ¡Exploradora! ✨':'')+'</p><div class="map-routes">'+exitRows+'</div>'+returnInfo+'<p>🥒 Huerto de pepinos: al sur del Jardín de estrellas. Camina hacia el puntito verde del minimapa. 🏡 Tu Casa de K/DA: hacia el lado derecho del jardín (puntito dorado), cerca del huerto.</p><p>Explora en cualquier dirección, incluso fuera de las rutas. Los lugares están conectados en un mismo mundo; el tren es opcional.</p><button id="secret-journal">📒 Diario de descubrimientos</button><button id="map-keepsakes">🎒 Mis recuerdos</button><button onclick="closeDialog()">Cerrar mapa</button>');
  dialog.classList.add('map-mode');dialog.querySelector('#map-keepsakes').onclick=openKeepsakes;dialog.querySelector('#secret-journal').onclick=openSecretJournal;
 }
 mapButton.onclick=openWorldMap;markVisited('plaza');
@@ -838,7 +839,8 @@ function drawMinimap(a){
   q.fillStyle='#c6dfad';q.fillRect(8,8,144,144);
   for(const id of mapOrder){const o=worldOffsets[id],x=areaInfo(id).center+o[0],z=o[1],xx=X(x),zz=Y(z);if(xx>10&&xx<150&&zz>10&&zz<150)dot(x,z,'#2088a0',5)}
   const px=a.p.position.x,pz=a.p.position.z,v=Math.atan2(-pz,-px);q.fillStyle='#604b76';q.font='bold 14px system-ui';q.textAlign='center';q.fillText('Plaza',80+Math.cos(v)*52,80+Math.sin(v)*52);
- }else if(a.room<0){const d=districts[a.area],station=stationFor(a);if(station)dot(station.x,station.z,'#c1955f',5);if(villageZones.includes(a.area)){for(const v of villageDoors.filter(x=>x.zone===a.area))dot(v.x,v.z,'#b79365',5);for(const n of villageNpcs.filter(x=>x.zone===a.area))dot(n.x,n.z,'#2088a0',4)}if(d)dot(d.home.x,d.home.z,'#2088a0',5);else if(freeAreas[a.area]?.landmark){const l=freeAreas[a.area].landmark;dot(l.x,l.z,'#2088a0',4)}if(a.area==='plaza')dot(fox.position.x,fox.position.z,'#db984b',4);if(a.area==='garden')dot(cucumberGarden.point.x,cucumberGarden.point.z,'#328447',5)}
+ }else if(a.room<0){const d=districts[a.area],station=stationFor(a);if(station)dot(station.x,station.z,'#c1955f',5);if(villageZones.includes(a.area)){for(const v of villageDoors.filter(x=>x.zone===a.area))dot(v.x,v.z,'#b79365',5);for(const n of villageNpcs.filter(x=>x.zone===a.area))dot(n.x,n.z,'#2088a0',4)}if(d)dot(d.home.x,d.home.z,'#2088a0',5);else if(freeAreas[a.area]?.landmark){const l=freeAreas[a.area].landmark;dot(l.x,l.z,'#2088a0',4)}if(a.area==='plaza')dot(fox.position.x,fox.position.z,'#db984b',4);if(a.area==='garden'){dot(cucumberGarden.point.x,cucumberGarden.point.z,'#328447',5);const home=villageDoors.find(d=>d.own);if(home)dot(home.x,home.z,'#b79365',5)}}
+ if(a.room===6){for(const action of villageRooms.get(6).actions)dot(action.x,action.z,action.type==='kitchen'?'#328447':action.type==='rest'?'#a68cc4':'#b79365',5)}
  if(a.room<0){q.font='bold 13px system-ui';q.textAlign='center';q.fillStyle='#604b76';for(const side of Object.keys(connections[a.area]||{})){const at={left:[9,80],right:[151,80],up:[80,13],down:[80,153]}[side];q.fillText(directions[side],at[0],at[1])}}
  dot(a.p.position.x,a.p.position.z,'#6942a2',7);dot(a.p.position.x,a.p.position.z,'#fff5dc',3);
  document.querySelector('#mini-map-label').textContent=a.room>=2?(villageRooms.get(a.room)?.kind==='shop'?'Tienda':'Casa'):a.room>=0?'Boutique':a.area==='valley'?'Valle':areaInfo(a.area).name.split(' ').slice(0,2).join(' ');
@@ -1008,6 +1010,7 @@ for(const [id,d] of Object.entries(freeAreas)){
  if(id==='garden'){travelProp(d.group,'tree',d.center+6.5,5.9,3.4,4.1,true);travelProp(d.group,'fountain',d.center-2.6,-.8,1.55,2.2,true)}
 }
 const cucumberGarden=createCucumberGarden({T,group:freeAreas.garden.group,x:freeAreas.garden.center-3.8,z:5.4,sceneryFacing,show,dialog,closeDialog,notify:msg=>{toastUntil=t+2;pathToast.textContent=msg;playChime(76,.16)}});
+const cucumberKitchen=createCucumberKitchen({garden:cucumberGarden,show,dialog,closeDialog,notify:msg=>{toastUntil=t+2;pathToast.textContent=msg;playChime(76,.16)}});
 // Village life: no real-money transactions, no map markers for undiscovered settlements.
 const villageZones=['brumaflor','nubesol'],villageRooms=new Map(),villageDoors=[],villageNpcs=[],villageErrands=[];
 let villageSaved;try{villageSaved=JSON.parse(localStorage.getItem('kda-village-life-v1')||'{}')}catch{villageSaved={}}
@@ -1037,16 +1040,22 @@ function buildVillageLife(){
   {id:2,zone:'brumaflor',kind:'house',name:'Casita de las flores',center:-160,dx:-7,z:-3.1},
   {id:3,zone:'brumaflor',kind:'shop',name:'Tienda Pétalo',center:-180,dx:7,z:-3.8},
   {id:4,zone:'nubesol',kind:'house',name:'Casita del mensajero',center:-200,dx:-7,z:-3.1},
-  {id:5,zone:'nubesol',kind:'shop',name:'Tienda Nubecita',center:-220,dx:7,z:-3.8}
+  {id:5,zone:'nubesol',kind:'shop',name:'Tienda Nubecita',center:-220,dx:7,z:-3.8},
+  {id:6,zone:'garden',kind:'house',name:'Casa de K/DA',center:-240,dx:4.6,z:3.1,own:true}
  ];
  for(const d of defs){
   const zone=freeAreas[d.zone];d.x=zone.center+d.dx;villageDoors.push(d);villageRooms.set(d.id,d);
   questMarker(zone.group,d.kind==='shop'?'🛍':'🏠',d.x,d.z+.2);
+  if(d.own){travelProp(zone.group,'secret-cottage',d.x,d.z-2.0,4.9,5.1,true);sign(zone.group,'Casa de K/DA',d.x,2.8,d.z-.6,'#674b6b')}
   const g=new T.Group();g.position.x=d.center;g.visible=false;scene.add(g);rooms[d.id]=g;d.group=g;
   villageFloor(g,d.kind==='shop',d.zone);sign(g,d.name,0,4.15,-5.7,'#674b6b');
   const prop=(id,x,z,h,w)=>valleySprite(g,'scenery/village-'+id+'.webp',x,z,h,w);
   prop('shelf',4.0,-4.45,3.05,2.65);
-  if(d.kind==='house'){
+  if(d.own){
+   prop('bed',-3.45,-3.9,2.8,3.45);prop('counter',.2,-3.85,2.8,3.9);prop('table',3.35,-1.8,1.65,2.5);prop('chair',-3.7,1.5,1.9,1.9);prop('chest',3.35,2.1,1.15,1.65);
+   d.actions=[{x:d.center-2.7,z:-2,label:'🛏 Descansar',type:'rest'},{x:d.center+.15,z:-1.9,label:'🍽️ Cocinar pepinos',type:'kitchen'},{x:d.center+2.6,z:2.75,label:'🥒 Abrir despensa',type:'pantry'}];
+   questMarker(g,'☾',-2.7,-2);questMarker(g,'♫',.15,-1.9);questMarker(g,'🥒',2.6,2.75);
+  }else if(d.kind==='house'){
    prop('bed',-3.45,-3.9,2.8,3.45);prop('table',3.35,-1.8,1.65,2.5);
    prop('chair',-3.7,1.5,1.9,1.9);prop('chest',3.35,2.1,1.15,1.65);
    d.actions=[{x:d.center-2.7,z:-2.0,label:'🛏 Descansar',type:'rest'},{x:d.center+2.6,z:2.75,label:'🎁 Abrir cofre',type:'chest'}];
@@ -1104,7 +1113,7 @@ function updateVillageLife(a,dt){
  document.body.dataset.villageRoom=a.room>=2?String(a.room):'';
  if(villageZones.includes(a.area)&&!indoor){const n=villageNpcs.find(v=>v.zone===a.area);document.body.dataset.villagerRoutine=n?.routine||''}else document.body.dataset.villagerRoutine='';
 }
-function nearestVillageDoor(a){if(a.room>=0||!villageZones.includes(a.area))return null;return villageDoors.filter(d=>d.zone===a.area).reduce((best,d)=>!best||dist(d,a.p.position)<dist(best,a.p.position)?d:best,null)}
+function nearestVillageDoor(a){if(a.room>=0||(!villageZones.includes(a.area)&&a.area!=='garden'))return null;return villageDoors.filter(d=>d.zone===a.area).reduce((best,d)=>!best||dist(d,a.p.position)<dist(best,a.p.position)?d:best,null)}
 function enterVillage(d){
  const a=chars[active];if(!d||a.room>=0||a.area!==d.zone||dist(d,a.p.position)>2.7||rivalControl||battle)return;
  a.room=d.id;a.p.position.set(d.center,0,3.8);clearKeys();dancing=0;cameraTo(a);updateHUD();closeDialog()
@@ -1139,9 +1148,11 @@ function villageShop(d,message=''){
  });
 }
 function villageInsideAction(d,action){
+ if(action.type==='kitchen'){cucumberKitchen.open();return}
+ if(action.type==='pantry'){cucumberKitchen.pantry();return}
  if(action.type==='shop'){villageShop(d);return}
  if(action.type==='rest'){
-  show('<h2>🛏 Descansar</h2><p>¿Descansar hasta mañana? Los aldeanos volverán a sus rutinas de la mañana y podrás hacer nuevos encargos.</p><button id="rest-village" class="story-cta">Dormir hasta las 07:00</button><button onclick="closeDialog()">Seguir explorando</button>');
+  show('<h2>🛏 Descansar</h2><p>'+(d.own?'¿Descansar hasta mañana? El mundo volverá a despertar a las siete.':'¿Descansar hasta mañana? Los aldeanos volverán a sus rutinas de la mañana y podrás hacer nuevos encargos.')+'</p><button id="rest-village" class="story-cta">Dormir hasta las 07:00</button><button onclick="closeDialog()">Seguir explorando</button>');
   dialog.querySelector('#rest-village').onclick=()=>{worldWeather.restUntilMorning(7);closeDialog();toastUntil=t+2;pathToast.textContent='☀️ ¡Buenos días!'};return
  }
  if(villageState.opened.includes(d.id)){show('<h2>🎁 Cofre de la casa</h2><p>Ya recogiste el regalo de bienvenida.</p><button onclick="closeDialog()">Cerrar</button>');return}
@@ -1151,13 +1162,14 @@ function villageInsideAction(d,action){
 function refreshVillageButtons(a){
  const enter=document.querySelector('#enter'),d=a.room>=2?villageRooms.get(a.room):null,door=nearestVillageDoor(a);
  enter.disabled=!!rivalControl||!!battle||(!d&&a.area!=='plaza'&&(!door||dist(door,a.p.position)>2.7));
- const label=d?'🚪 Salir a la aldea':door&&dist(door,a.p.position)<=2.7?'🚪 Entrar '+(door.kind==='shop'?'tienda':'casa'):'🚪 Entrar / salir';
+ const label=d?(d.own?'🚪 Salir al jardín':'🚪 Salir a la aldea'):door&&dist(door,a.p.position)<=2.7?(door.own?'🚪 Entrar a mi casa':'🚪 Entrar '+(door.kind==='shop'?'tienda':'casa')):'🚪 Entrar / salir';
  if(enter.textContent!==label)enter.textContent=label;
  if(d){
   const nearest=d.actions.reduce((best,v)=>!best||dist(v,a.p.position)<dist(best,a.p.position)?v:best,null),distance=dist(nearest,a.p.position);
   exploreButton.hidden=false;exploreButton.disabled=distance>2.7;exploreButton.textContent=distance>2.7?'✦ Acércate · '+Math.ceil(distance)+' pasos':nearest.label;exploreButton.onclick=()=>villageInsideAction(d,nearest);
   return true;
  }
+ if(a.room<0&&a.area==='garden'&&door&&dist(door,a.p.position)<=2.7&&!battle){exploreButton.hidden=false;exploreButton.disabled=false;exploreButton.textContent='🏡 Entrar a Casa de K/DA';exploreButton.onclick=()=>enterVillage(door);return true}
  if(a.room<0&&villageZones.includes(a.area)&&!battle){
   const free=freeAreas[a.area],options=[{...free.landmark,label:free.icon+' '+free.visit,limit:3.2,action:()=>visitLandmark(free)},
     ...villageNpcs.filter(n=>n.zone===a.area).map(n=>({x:n.x,z:n.z,label:'💬 Hablar con '+n.name,limit:2.7,action:()=>villageTalk(n)})),
@@ -1363,7 +1375,7 @@ function revisitRival(d,id){
  const offer=dialog.querySelector('#rival-offer');if(offer)offer.onclick=()=>{v.quest='offered';saveVisits();revisitRival(d,id)};
  const receive=dialog.querySelector('#rival-reward');if(receive)receive.onclick=()=>{v.quest='done';saveVisits();show('<h2>🎁 ¡Misión cumplida!</h2><p>'+reward+' se ha guardado en tu colección.</p><button id="rival-keepsakes">🎒 Ver recuerdos</button><button onclick="closeDialog()">Continuar</button>');dialog.querySelector('#rival-keepsakes').onclick=openKeepsakes};
 }
-function openKeepsakes(){show('<h2>🎒 Mis recuerdos</h2><p>'+(followVisits.urban.quest==='done'?'🎧 Insignia de True Damage ✓':'🎧 Insignia de True Damage · pendiente')+'</p><p>'+(followVisits.gala.quest==='done'?'💚 Broche de HEARTSTEEL ✓':'💚 Broche de HEARTSTEEL · pendiente')+'</p><p>🧪 Pociones mágicas: '+secretProgress.potions+'/3</p><p>'+villageCoins()+'</p>'+(villageState.lantern?'<p>🏮 Farol dorado ✓</p>':'')+(villageState.ribbon?'<p>🌸 Cinta de flores ✓</p>':'')+(secretProgress.letter==='done'?'<p>🏡 Sello de Nubesol ✓</p>':'')+(secretProgress.castle?'<p>👑 Sello de Aurora ✓</p>':'')+(secretProgress.peaceWins?'<p>🕊️ Emblema de la Tregua ✓</p>':'')+(secretProgress.moonStage==='done'?'<p>🪷 Loto de Luna Azul ✓</p>':'')+(secretProgress.echoDone?'<p>🎐 Cascabel de los Ecos ✓</p>':'')+'<p>🥒 Despensa de pepinos: '+cucumberGarden.count()+'</p><button id="keepsake-journal">📒 Diario</button><button onclick="closeDialog()">Cerrar</button>');dialog.querySelector('#keepsake-journal').onclick=openSecretJournal}
+function openKeepsakes(){show('<h2>🎒 Mis recuerdos</h2><p>'+(followVisits.urban.quest==='done'?'🎧 Insignia de True Damage ✓':'🎧 Insignia de True Damage · pendiente')+'</p><p>'+(followVisits.gala.quest==='done'?'💚 Broche de HEARTSTEEL ✓':'💚 Broche de HEARTSTEEL · pendiente')+'</p><p>🧪 Pociones mágicas: '+secretProgress.potions+'/3</p><p>'+villageCoins()+'</p>'+(villageState.lantern?'<p>🏮 Farol dorado ✓</p>':'')+(villageState.ribbon?'<p>🌸 Cinta de flores ✓</p>':'')+(secretProgress.letter==='done'?'<p>🏡 Sello de Nubesol ✓</p>':'')+(secretProgress.castle?'<p>👑 Sello de Aurora ✓</p>':'')+(secretProgress.peaceWins?'<p>🕊️ Emblema de la Tregua ✓</p>':'')+(secretProgress.moonStage==='done'?'<p>🪷 Loto de Luna Azul ✓</p>':'')+(secretProgress.echoDone?'<p>🎐 Cascabel de los Ecos ✓</p>':'')+'<p>🥒 Despensa de pepinos: '+cucumberGarden.count()+'</p>'+cucumberKitchen.summary()+'<button id="keepsake-journal">📒 Diario</button><button onclick="closeDialog()">Cerrar</button>');dialog.querySelector('#keepsake-journal').onclick=openSecretJournal}
 function startRivalQuest(d,id){
  if(adventure[id]){revisitRival(d,id);return}
  cinematic([{title:'Un encuentro inesperado',bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:d.rival,line:d.intro},{title:'Una mano amiga',bg:d.asset,portrait:outfitURL(active,chars[active].style).replace('avatars/','').replace('.webp',''),speaker:profiles[active].name,line:'¡Claro! Te ayudaré. Vamos a buscarlo.'},{title:'Ahora controlas a '+d.rival,bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:'Misión',line:'Usa las flechas para llegar a la caja 📦. Recógela y regresa a la estrella ✦.'}],()=>{
@@ -1427,7 +1439,7 @@ trainButton.onclick=openTrain;exitHelp.onclick=abandonHelp;
 document.querySelector("#uar-mode").onclick=()=>{if(!battle&&!rivalControl)location.href="concert.html#uar"};document.querySelector("#concert-mode").onclick=()=>{if(!battle&&!rivalControl)location.href="concert.html#concert"};
 
 
-document.querySelector('#enter').onclick=()=>{let a=chars[active];if(rivalControl||battle)return;if(a.room>=2){exitVillage();return}if(villageZones.includes(a.area)){enterVillage(nearestVillageDoor(a));return}if(a.area!=='plaza')return;if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2);storyVisit(a.room)}camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);closeDialog()};
+document.querySelector('#enter').onclick=()=>{let a=chars[active];if(rivalControl||battle)return;if(a.room>=2){exitVillage();return}if(villageZones.includes(a.area)||a.area==='garden'){enterVillage(nearestVillageDoor(a));return}if(a.area!=='plaza')return;if(a.room>=0){a.p.position.set(a.room?5:-5,0,-2.5);a.room=-1}else{a.room=a.p.position.x>0?1:0;a.p.position.set(a.room?40:-40,0,2);storyVisit(a.room)}camera.position.set(a.p.position.x+2.6,4.8,a.p.position.z+8.3);closeDialog()};
 document.querySelector('#dance').onclick=()=>{if(rivalControl)return;dancing=3;storyDance(active);closeDialog()};
 document.querySelector('#wave').onclick=()=>{if(rivalControl)return;clearKeys();dancing=0;const c=chars[active];c.waveAt=t;c.waveUntil=t+1.05;closeDialog()};
 const worldWeather=createWorldWeather({getArea:()=>chars[active].area,getIndoor:()=>chars[active].room>=0,hudParent:document.querySelector('#hud')});
@@ -1496,7 +1508,7 @@ function loop(now){
  const reacting=nubiUntil>t;
  setNubiPose(reacting?(nubiUntil-t>.65?'paw':'smile'):'idle');
  document.body.dataset.nubiPose=nubiPose;
- const nextStatus=a.room>=2?'🏡 '+villageRooms.get(a.room).name+' · 🪙 '+villageState.coins:nearbyPath(a)||(a.area!=='plaza'?areaInfo(a.area).icon+' '+areaInfo(a.area).name+(villageZones.includes(a.area)?' · 🪙 '+villageState.coins:'')+(rivalControl?' · Ayuda':battle?(battle.zone==='tregua'?' · Guerra de las banderas':' · Entrenamiento'):''):reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda');
+ const nextStatus=a.room>=2?'🏡 '+villageRooms.get(a.room).name+(a.room===6?' · 🥒 '+cucumberGarden.count():' · 🪙 '+villageState.coins):nearbyPath(a)||(a.area!=='plaza'?areaInfo(a.area).icon+' '+areaInfo(a.area).name+(villageZones.includes(a.area)?' · 🪙 '+villageState.coins:'')+(rivalControl?' · Ayuda':battle?(battle.zone==='tregua'?' · Guerra de las banderas':' · Entrenamiento'):''):reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda');
  if(status.textContent!==nextStatus)status.textContent=nextStatus;
  r.render(scene,camera)
 }requestAnimationFrame(loop);
