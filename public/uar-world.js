@@ -46,7 +46,7 @@ function readSave(){
  }
  const number=(v,fallback,max)=>Number.isFinite(v)?clamp(v,80,max-80):fallback;
  const moments={};for(const f of FRIENDS){const v=d.moments?.[f.id];if(v==='done'||v==='seen')moments[f.id]=v}
- return {idol:Object.hasOwn(IDOLS,d.idol)?d.idol:'ahri',x:number(d.x,1050,WIDTH),y:number(d.y,1070,HEIGHT),encounters,journeys,moments};
+ return {idol:Object.prototype.hasOwnProperty.call(IDOLS,d.idol)?d.idol:'ahri',x:number(d.x,1050,WIDTH),y:number(d.y,1070,HEIGHT),encounters,journeys,moments};
 }
 const saved=readSave();
 let idol=saved.idol,player={x:saved.x,y:saved.y,dir:1},cam={x:player.x,y:player.y},target=null,walkPhase=0,elapsed=0,last=performance.now(),lastSave=0,pose='idle',waveUntil=0,blinkAt=3;
@@ -55,17 +55,17 @@ let idol=saved.idol,player={x:saved.x,y:saved.y,dir:1},cam={x:player.x,y:player.
 const savedNearby=FRIENDS.find(f=>f.pair===idol&&distance(player,f)<108);
 let activeBeat=null;
 let near=null,lastApproach=savedNearby?savedNearby.id+':'+idol:'',opened=null,dialogNode='',toastUntil=0,viewW=1,viewH=1,scale=1,zoom=1,worldReady=false,frameCount=0;
-const keys=new Set(),images=new Map();
-function image(path){
- if(!images.has(path)){const im=new Image();im.src=path;images.set(path,im)}
- return images.get(path);
-}
+const keys=new Set(),images=new Map(),failedImages=new Set(),attempts=new Map();
+// Do not make optional artwork a global movement gate. Decode only the art
+// needed for the current idol and nearby scene, and retry a failed request once.
+function startImage(path,retry=false){const im=new Image();images.set(path,im);const attempt=(attempts.get(path)||0)+1;attempts.set(path,attempt);im.decoding='async';im.onload=()=>{if(images.get(path)===im){failedImages.delete(path);attempts.set(path,0)}};im.onerror=()=>{if(images.get(path)!==im)return;failedImages.add(path);if(attempt<2)setTimeout(()=>{if(images.get(path)===im&&!loaded(im))startImage(path,true)},900)};im.src=path+(retry?(path.includes('?')?'&':'?')+'reintento='+Date.now():'');return im}
+function image(path){return images.get(path)||startImage(path)}
 function loaded(im){return im&&im.complete&&im.naturalWidth>0}
 function pathFor(id){return 'avatars/'+IDOLS[id].asset+'.webp'}
-for(const id of Object.keys(IDOLS)){image(pathFor(id));image('animations/'+IDOLS[id].asset+'.webp')}
-for(const f of FRIENDS){image(f.asset);image(f.image)}
+function preloadIdol(id){image(pathFor(id));image('animations/'+IDOLS[id].asset+'.webp')}
+preloadIdol(idol);
 const blushPath='uar/world/kayn-blush.webp',hugPath='uar/world/ezreal-kaisa-hug.webp';
-image(blushPath);image(hugPath);for(const paths of Object.values(surpriseArt))for(const path of paths)image(path);
+$('asset-retry').onclick=()=>{for(const path of [...failedImages]){attempts.set(path,0);failedImages.delete(path);startImage(path,true)}$('asset-retry').hidden=true;toast('Reintentando cargar los dibujos…')};
 const scenery=[
  {asset:'star-garden',x:535,y:620,h:360},{asset:'secret-stall',x:1580,y:625,h:245},{asset:'valley-shrine',x:1050,y:305,h:300},
  {asset:'fountain',x:1050,y:910,h:190},
@@ -76,7 +76,7 @@ const scenery=[
  {asset:'tree',x:910,y:1120,h:190},{asset:'tree',x:1190,y:1120,h:190},
  {asset:'valley-tree',x:210,y:280,h:225},{asset:'valley-tree',x:1900,y:320,h:225},{asset:'valley-tree',x:235,y:1210,h:240},{asset:'valley-tree',x:1880,y:1240,h:240}
 ];
-for(const s of scenery)image('scenery/'+s.asset+'.webp');
+// Scenery is loaded as it enters the visible area, not all at startup.
 const signs=[
  {x:775,y:925,label:'← Jardín de flores'},{x:1335,y:925,label:'Paseo neón →'},{x:1050,y:690,label:'↑ Observatorio'},
  {x:1050,y:1155,label:'Plaza de las flores'},{x:1280,y:1130,label:'Terraza del ensayo →'}
@@ -131,11 +131,14 @@ function updateHUD(){
  const area=areaAt(player.x,player.y);if($('area-label').textContent!==area)$('area-label').textContent=area;
  updateQuestHUD(profile.friend);
  $('interact').disabled=!near||Boolean(activeBeat);$('interact').textContent=activeBeat?'🎬 ¡Mira la reacción!':near?'💬 Hablar con '+near.name:'💬 Acércate';
- $('world-help').textContent=near?'¡Estás cerca!':'Flechas o toca el camino.';
+ const artReady=loaded(image(pathFor(idol)))||loaded(image('animations/'+IDOLS[idol].asset+'.webp'));
+ body.dataset.uarArtReady=String(artReady);body.dataset.uarAssetFailures=String(failedImages.size);
+ $('asset-retry').hidden=failedImages.size===0;
+ $('world-help').textContent=!artReady?(failedImages.has(pathFor(idol))||failedImages.has('animations/'+IDOLS[idol].asset+'.webp')?'No cargó el dibujo. Puedes caminar.':'Cargando dibujos… Puedes caminar.'):near?'¡Estás cerca!':'Flechas o toca el camino.';
 }
 function clearMove(){keys.clear();target=null;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed')}
 function setIdol(id){
- if(!IDOLS[id])return;cancelSurprise();hintFriend=null;idol=id;clearMove();waveUntil=0;lastApproach='';$('idol-dialog').hidden=true;save();updateHUD();toast('Exploras con '+IDOLS[id].name);
+ if(!IDOLS[id])return;cancelSurprise();hintFriend=null;idol=id;preloadIdol(id);clearMove();waveUntil=0;lastApproach='';$('idol-dialog').hidden=true;save();updateHUD();toast('Exploras con '+IDOLS[id].name);
 }
 function openIdols(){
  clearMove();$('idol-dialog').hidden=false;
@@ -272,7 +275,7 @@ canvas.addEventListener('pointerdown',e=>{
 addEventListener('pagehide',save);
 
 const terrain=document.createElement('canvas');terrain.width=WIDTH;terrain.height=HEIGHT;const t=terrain.getContext('2d');
-function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function roundedRect(c,x,y,w,h,r){c.beginPath();if(typeof c.roundRect==='function'){c.roundRect(x,y,w,h,r);return}r=Math.min(r,w/2,h/2);c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath()}
 function ground(){
  const g=t.createLinearGradient(0,0,2100,1460);g.addColorStop(0,'#a5c7b5');g.addColorStop(.48,'#c9d6b7');g.addColorStop(1,'#bcbfd9');t.fillStyle=g;t.fillRect(0,0,WIDTH,HEIGHT);
  // Four landscaped zones blended into a continuous walkable town.
@@ -320,13 +323,14 @@ function drawImageBottom(im,x,y,h,dir=1){
  if(!loaded(im))return false;
  const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();return true;
 }
+function drawPlaceholder(x,y,h,icon){ctx.save();ctx.fillStyle='#e4c9f3';ctx.strokeStyle='#9e7cb9';ctx.lineWidth=3;roundedRect(ctx,x-27,y-h*.64,54,h*.64,21);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(x,y-h*.72,24,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#76508f';ctx.font='bold 25px system-ui';ctx.textAlign='center';ctx.fillText(icon,x,y-h*.48);ctx.restore()}
 function drawAvatar(x,y){
  const a=image('animations/'+IDOLS[idol].asset+'.webp'),idle=image(pathFor(idol)),h=154;
  shadow(x,y+2,28,10,.23);
- if(pose!=='idle'&&loaded(a)){
-  const index={'step-left':0,'step-right':1,blink:2,wave:3}[pose],sw=a.naturalWidth/4,sh=a.naturalHeight/4,w=h*sw/sh;
+ if(loaded(a)&&(pose!=='idle'||!loaded(idle))){
+  const index={'step-left':0,'step-right':1,blink:2,wave:3}[pose]??0,sw=a.naturalWidth/4,sh=a.naturalHeight/4,w=h*sw/sh;
   ctx.save();ctx.translate(x,y);ctx.scale(player.dir,1);ctx.drawImage(a,0,index*sh,sw,sh,-w/2,-h,w,h);ctx.restore();
- } else drawImageBottom(idle,x,y,h,player.dir);
+ } else if(!drawImageBottom(idle,x,y,h,player.dir))drawPlaceholder(x,y,h,IDOLS[idol].icon);
  ctx.fillStyle='#f9f1ff';ctx.strokeStyle='#ac81d3';ctx.lineWidth=2;roundedRect(ctx,x-42,y-h-26,84,22,11);ctx.fill();ctx.stroke();ctx.fillStyle='#664783';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(IDOLS[idol].name,x,y-h-11);
 }
 function drawFriend(f){
@@ -340,7 +344,7 @@ function drawFriend(f){
   else if(f.id==='ezreal')jump=Math.abs(Math.sin(p*Math.PI*3))*32;
   else if(f.id!=='yone')jump=Math.sin(p*Math.PI)*10;
  }
- shadow(f.x,f.y+2,25,9);drawImageBottom(im,f.x,f.y-jump,154,dir);
+ shadow(f.x,f.y+2,25,9);if(!drawImageBottom(im,f.x,f.y-jump,154,dir))drawPlaceholder(f.x,f.y-jump,154,'♫');
  if(beat){ctx.save();ctx.globalAlpha=Math.sin(Math.PI*p)*.92;for(let i=0;i<7;i++){const ang=i*Math.PI*2/7+p*1.4,rad=43+16*Math.sin(p*Math.PI);ctx.fillStyle=i%2?'#ffdc8e':'#ffeafa';ctx.font='bold '+(17+i%3*3)+'px system-ui';ctx.textAlign='center';ctx.fillText(f.id==='kayn'?(i%2?'💨':'✦'):f.id==='yone'?(i%2?'♫':'✦'):i%2?'✦':'✨',f.x+Math.cos(ang)*rad,f.y-125-jump+Math.sin(ang)*rad*.73)}ctx.restore()}
  ctx.fillStyle='#fff2e5';ctx.strokeStyle='#cdaecb';ctx.lineWidth=2;roundedRect(ctx,f.x-38,f.y-185,76,22,10);ctx.fill();ctx.stroke();ctx.fillStyle='#634776';ctx.font='bold 13px system-ui';ctx.textAlign='center';
  ctx.fillText(f.name,f.x,f.y-170);
@@ -379,10 +383,8 @@ function checkQuest(){
 function canMove(){return !modalOpen()&&worldReady}
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.06,Math.max(0,(now-last)/1000));last=now;elapsed+=dt;frameCount++;
- if(!worldReady){
-  worldReady=Object.keys(IDOLS).every(id=>loaded(image(pathFor(id)))&&loaded(image('animations/'+IDOLS[id].asset+'.webp')))&&FRIENDS.every(f=>loaded(image(f.asset)));
-  body.dataset.worldReady=String(worldReady);
- }
+ // World terrain and controls are ready independently of image downloads.
+ if(!worldReady){worldReady=true;body.dataset.worldReady='true'}
  let dx=0,dy=0;
  if(canMove()){
   dx=(keys.has('right')?1:0)-(keys.has('left')?1:0);dy=(keys.has('down')?1:0)-(keys.has('up')?1:0);

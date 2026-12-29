@@ -104,7 +104,28 @@ const avatarHeight=2.8;
 const rewards={1:{id:'urban',name:'Cometa neón'},2:{id:'gala',name:'Viajera estelar'}};
 let adventureSaved;try{adventureSaved=JSON.parse(localStorage.getItem('kda-adventure-v1')||'{}')}catch{adventureSaved={}}
 const adventure={urban:adventureSaved?.urban===true,gala:adventureSaved?.gala===true};
-function isStyleAvailable(i,n){return Number.isInteger(n)&&(n>=0&&n<=3||n===4&&!!rewards[i]&&adventure[rewards[i].id])}
+const isRiggedStyle=(i,n)=>(i===0||i===2)&&(n===5||n===6);
+const riggedLook=n=>n===5?'firestarter':'popstars';
+const riggedNames=['FIRESTARTER 3D','POP/STARS 3D'];
+function isStyleAvailable(i,n){return Number.isInteger(n)&&(n>=0&&n<=3||n===4&&!!rewards[i]&&adventure[rewards[i].id]||isRiggedStyle(i,n))}
+let riggedModules=new Map();
+function requestRiggedModel(c,n){
+ if(c.rigged?.style===n||c.riggedPending===n)return;
+ const token=(c.riggedToken||0)+1;c.riggedToken=token;c.riggedPending=n;c.riggedError=false;
+ if(c.rigged){c.rigged.dispose();c.rigged=null}
+ const asset=c.profile.asset;
+ let factory=riggedModules.get(asset);
+ if(!factory){factory=import('./rigged-'+asset+'-game.js');riggedModules.set(asset,factory);factory.catch(()=>riggedModules.delete(asset))}
+ factory.then(m=>m.loadRiggedAvatar(riggedLook(n))).then(rig=>{
+  if(c.riggedToken!==token||c.style!==n){rig.dispose();return}
+  rig.style=n;c.rigged=rig;c.riggedPending=null;c.riggedError=false;
+  c.p.add(rig.root);rig.root.position.y=.04;rig.root.rotation.y=c.riggedHeading||0;
+  c.sprite.visible=false;if(c.tailRig)c.tailRig.visible=false;c.placeholder.visible=false;
+  if(chars[active]===c)updateHUD();
+ }).catch(e=>{if(c.riggedToken!==token||c.style!==n)return;c.riggedPending=null;c.riggedError=true;c.sprite.visible=true;console.warn('Modelo 3D no disponible; se conserva la vista ilustrada',e);if(chars[active]===c)updateHUD()});
+}
+function clearRiggedModel(c){c.riggedToken=(c.riggedToken||0)+1;c.riggedPending=null;c.riggedError=false;if(c.rigged){c.rigged.dispose();c.rigged=null}}
+
 function saveAdventure(){try{localStorage.setItem('kda-adventure-v1',JSON.stringify(adventure))}catch{}}
 function loadFrameStrip(url,names){
  return new Promise((resolve,reject)=>{
@@ -114,7 +135,7 @@ function loadFrameStrip(url,names){
   im.onerror=()=>reject(Error('No se pudo cargar '+url));im.src=url;
  });
 }
-function outfitFrame(c,style,pose){return style===4?c.extraPoseFrames?.[pose]:c.poseFrames?.[style===3?0:style+1]?.[pose]}
+function outfitFrame(c,style,pose){return isRiggedStyle(c.index,style)?c.riggedPhotoFrames?.get(style)?.[pose]:style===4?c.extraPoseFrames?.[pose]:c.poseFrames?.[style===3?0:style+1]?.[pose]}
 
 // Genuine, separately illustrated cel-animation poses. No deformation of the idle art.
 const poseNames=['step-left','step-right','blink','wave'];
@@ -149,6 +170,7 @@ function loadAhriMaskGrid(){return new Promise((resolve,reject)=>{const image=ne
 function initAhriTails(c){if(c.index!==2)return;try{c.tailRig=createAnimeTailRig(T,{height:avatarHeight});c.tailRig.visible=false;c.p.add(c.tailRig)}catch(e){console.warn('Colas de Ahri: se conserva el dibujo original',e);return}c.tailBodies=new Map();const pending=[];for(const style of [3,0,1,2,4]){const url='tail-body/ahri'+(style===3?'':'-'+styleKeys[style])+'.webp',img=new Image();pending.push(new Promise((resolve,reject)=>{img.onload=()=>{const tex=new T.Texture(img);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;c.tailBodies.set(style,{texture:tex,aspect:img.width/img.height});resolve()};img.onerror=()=>reject(Error('No se pudo cargar '+url));img.src=url}))}pending.push(loadAhriMaskGrid().then(f=>c.tailPoseFrames=f));pending.push(loadFrameStrip('tail-body/ahri-viaje-poses.webp',poseNames).then(f=>c.tailTravelFrames=f));Promise.allSettled(pending).then(results=>{document.body.dataset.ahriTailAssets=results.every(r=>r.status==='fulfilled')?'ready':'partial';});}
 function maskedAhriFrame(c,style,pose){if(!c.tailRig||!c.tailBodies?.has(style))return null;const atlas=style===4?c.tailTravelFrames:c.tailPoseFrames?.[style===3?0:style+1];if(!atlas)return null;return pose==='idle'?c.tailBodies.get(style):atlas[pose]||null}
 function setPose(c,pose){
+ if(isRiggedStyle(c.index,c.appliedStyle)&&c.rigged?.style===c.appliedStyle){c.pose=pose;c.sprite.visible=false;if(c.tailRig)c.tailRig.visible=false;return}
  const idle=c.textureCache.get(c.appliedStyle);if(!idle)return;
  const frame=pose==='idle'?null:outfitFrame(c,c.appliedStyle,pose);
  const actual=frame?pose:'idle',body=maskedAhriFrame(c,c.appliedStyle,actual),map=body?.texture||(frame?frame.texture:idle.texture),aspect=frame?frame.aspect:idle.img.width/idle.img.height;
@@ -159,17 +181,19 @@ function setPose(c,pose){
 }
 const ready=[];
 // Every outfit has its own complete illustrated sprite, not a recolored copy.
-const styleKeys=['tema','gala','pijama','original','viaje'];
+const styleKeys=['tema','gala','pijama','original','viaje','firestarter-3d','popstars-3d'];
 function outfitURL(i,n){return 'avatars/'+profiles[i].asset+(n===3?'':'-'+styleKeys[n])+'.webp'}
-function outfitName(i,n){return n===4?rewards[i]?.name:n===0?profiles[i].theme:styleNames[n]}
+function outfitName(i,n){return isRiggedStyle(i,n)?riggedNames[n-5]:n===4?rewards[i]?.name:n===0?profiles[i].theme:styleNames[n]}
 function applyOutfit(character,n){
   const item=character.textureCache.get(n);if(!item)return false;
+  if(!isRiggedStyle(character.index,n))clearRiggedModel(character);
   character.sprite.material.map=item.texture;
   character.sprite.material.needsUpdate=true;
   character.sprite.scale.set(avatarHeight*item.img.width/item.img.height,avatarHeight,1);
   character.pose='idle';
   character.sprite.visible=true;character.placeholder.visible=false;
   character.appliedStyle=n;character.appliedURL=item.url;if(character.tailRig){character.tailRig.visible=false;character.sprite.renderOrder=0}
+  if(isRiggedStyle(character.index,n)){if(character.rigged?.style===n)character.sprite.visible=false;else requestRiggedModel(character,n)}
   return true;
 }
 function doll(i){
@@ -184,7 +208,10 @@ function doll(i){
   const a={p,sprite,placeholder,shadow,ring,index:i,pose:'idle',poseFrames:null,walkPhase:0,blinkAt:1.7+i*.91,blinkUntil:0,waveAt:0,waveUntil:0,style:3,room:-1,area:'plaza',profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
   poseReady.push(loadPoses(i).then(frames=>{a.poseFrames=frames}));initAhriTails(a);
   if(rewards[i])poseReady.push(loadFrameStrip('animations/'+profile.asset+'-viaje.webp',poseNames).then(frames=>{a.extraPoseFrames=frames}));
-  for(const style of (rewards[i]?[3,0,1,2,4]:[3,0,1,2])){
+  const baseStyles=rewards[i]?[3,0,1,2,4]:[3,0,1,2];
+  a.riggedPhotoFrames=new Map();
+  if(i===0||i===2){for(const style of [5,6]){baseStyles.push(style);poseReady.push(loadFrameStrip('animations/'+profile.asset+'-'+styleKeys[style]+'.webp',poseNames).then(frames=>a.riggedPhotoFrames.set(style,frames)))}}
+  for(const style of baseStyles){
     const img=new Image(),url=outfitURL(i,style);ready.push(new Promise((resolve,reject)=>{
       img.onload=()=>{
         const texture=new T.Texture(img);texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true;
@@ -244,7 +271,7 @@ nubiButton.onclick=()=>{
 
 let active=0,keys={},t=0,dancing=0,last=performance.now();
 const who=document.querySelector('#who'),look=document.querySelector('#look'),status=document.querySelector('#status'),dialog=document.querySelector('#dialog');
-const styleNames=['Tema especial','Gala','Pijama','Original','Viaje'];
+const styleNames=['Tema especial','Gala','Pijama','Original','Viaje','FIRESTARTER 3D','POP/STARS 3D'];
 let saved;try{saved=JSON.parse(localStorage.getItem('kda-fashion-v2')||'{}')||{}}catch{saved={}}
 const challenges=[{id:'gala',style:1,icon:'👑',name:'Gala',hint:'Un vestido o traje elegante.'},{id:'sleepover',style:2,icon:'🌙',name:'Pijamada',hint:'Pijamas y pantuflas adorables.'},{id:'theme',style:0,icon:'✨',name:'Tema especial',hint:'El look especial de cada idol.'}];
 let challenge=challenges.find(c=>c.id===saved.challenge)||null;
@@ -352,7 +379,7 @@ function setStyle(i,n){
 if(Array.isArray(saved.styles))saved.styles.slice(0,4).forEach((s,i)=>{if(isStyleAvailable(i,s))setStyle(i,s)});
 if(Number.isInteger(saved.active)&&saved.active>=0&&saved.active<4)active=saved.active;
 const selectButton=document.querySelector('#switch');
-function updateHUD(){const p=profiles[active],a=chars[active];who.textContent=p.icon+' '+p.name;look.textContent=a.appliedStyle===a.style?outfitName(active,a.style):'Cargando atuendo…';document.body.dataset.outfit=a.appliedURL||'';chars.forEach((c,i)=>c.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name);document.querySelector('#contest').textContent=challenge?'🏆 '+challenge.name:'🏆 Competir';document.querySelector('#contest').setAttribute('aria-label',challenge?'Competir: '+challenge.name:'Competir');updateStoryHUD();updateAdventureHUD()}
+function updateHUD(){const p=profiles[active],a=chars[active];who.textContent=p.icon+' '+p.name;look.textContent=a.appliedStyle===a.style?outfitName(active,a.style)+(a.riggedPending?' · Cargando 3D…':a.riggedError?' · Vista ilustrada':''):'Cargando atuendo…';document.body.dataset.outfit=a.appliedURL||'';chars.forEach((c,i)=>c.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name);document.querySelector('#contest').textContent=challenge?'🏆 '+challenge.name:'🏆 Competir';document.querySelector('#contest').setAttribute('aria-label',challenge?'Competir: '+challenge.name:'Competir');updateStoryHUD();updateAdventureHUD()}
 function clearKeys(){keys={}}
 function switchTo(i){if(rivalControl||battle)return;dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();cameraTo(chars[i])}
 selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'><img src="'+outfitURL(i,chars[i].style)+'" alt=""><span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
@@ -378,8 +405,8 @@ window.dress=n=>{
 function openWardrobe(){
  const themeHint=challenge?'<div class="challenge-tag">'+challenge.icon+' Reto: '+challenge.name+'</div>':'';
  if(rivalControl)return;
- const choices=rewards[active]?[3,0,1,2,4]:[3,0,1,2];
- show('<h2>Armario de '+profiles[active].name+'</h2>'+themeHint+'<p>Elige tu atuendo. Los de viaje se ganan explorando.</p><div class="char-picker outfit-picker">'+choices.map(n=>'<button class="'+(!isStyleAvailable(active,n)?'locked-look':'')+'" onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+' data-match="'+(challenge?.style===n)+'"><img src="'+outfitURL(active,n)+'" alt=""><span>'+(!isStyleAvailable(active,n)?'🔒 ':'')+outfitName(active,n)+(challenge?.style===n?' <small class="match-label">✓ Tema</small>':'')+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
+ const choices=rewards[active]?[3,0,1,2,4]:[3,0,1,2];if(active===0||active===2)choices.push(5,6);
+ show('<h2>Armario de '+profiles[active].name+'</h2>'+themeHint+'<p>Elige tu atuendo. Los de viaje se ganan explorando. Los atuendos 3D giran y se mueven de verdad.</p><div class="char-picker outfit-picker">'+choices.map(n=>'<button class="'+(!isStyleAvailable(active,n)?'locked-look':'')+'" onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+' data-match="'+(challenge?.style===n)+'"><img src="'+outfitURL(active,n)+'" alt=""><span>'+(!isStyleAvailable(active,n)?'🔒 ':'')+outfitName(active,n)+(challenge?.style===n?' <small class="match-label">✓ Tema</small>':'')+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 }
 document.querySelector('#wardrobe').onclick=openWardrobe;
 function chooseChallenge(){
@@ -1537,7 +1564,7 @@ function loop(now){
  for(const sprite of sceneryFacing)if(sprite.parent.visible)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x-sprite.parent.position.x,camera.position.z-sprite.position.z-sprite.parent.position.z);
  const ov=orbitVector(a.room<0?2.6:2.4,a.room>=0?5.6:(a.area==='valley'||secretIds.includes(a.area))?10.5:8.3),cam=new T.Vector3(wp.x+ov.x,a.room>=0?3.8:(a.area==='valley'||secretIds.includes(a.area))?6.5:4.8,wp.z+ov.z);camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(wp.x,1.35,wp.z);
  const turning=Math.min(1,Math.abs(wrappedOrbit())/.35);for(const sprite of orbitPanels)if(sprite.parent.visible){if(turning===0)sprite.rotation.y=0;else faceOrbitPanel(sprite,turning)}updateRoomWalls(a);updateVolumeProps(a,wp);
- for(const c of chars){const o=offsetFor(c),cp=worldPos(c);c.renderRoot.position.set(o[0],0,o[1]);c.p.visible=c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z);if(c.index===2){const rig=c.tailRig;if(rig?.visible&&c.p.visible&&Math.hypot(cp.x-wp.x,cp.z-wp.z)<30){try{rig.position.copy(c.sprite.position);rig.rotation.copy(c.sprite.rotation);rig.userData.update(t,c===a&&distance>.00001);const vertices=rig.children[0]?.geometry?.attributes?.position;document.body.dataset.ahriTailMode='mesh';document.body.dataset.ahriTailCount=String(rig.userData.tailCount);document.body.dataset.ahriTailMotion=vertices?vertices.getX(Math.min(307,vertices.count-1)).toFixed(5):'';document.body.dataset.ahriTailStyle=String(c.appliedStyle)}catch(e){c.p.remove(rig);c.tailRig=null;c.sprite.renderOrder=0;console.warn('Colas de Ahri: se conserva el dibujo original',e);setPose(c,c.pose)}}else{if(rig)rig.visible=false;document.body.dataset.ahriTailMode='original';document.body.dataset.ahriTailCount='0';document.body.dataset.ahriTailMotion=''}}}
+ for(const c of chars){const o=offsetFor(c),cp=worldPos(c);c.renderRoot.position.set(o[0],0,o[1]);c.p.visible=c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z);if(c.rigged&&c.rigged.style===c.style){const rr=c.rigged.root,walking=c===a&&distance>.00001,visible=c.p.visible&&Math.hypot(cp.x-wp.x,cp.z-wp.z)<32;rr.visible=visible;c.sprite.visible=false;if(walking){const heading=Math.atan2(dx,dz),current=c.riggedHeading||0;c.riggedHeading=current+Math.atan2(Math.sin(heading-current),Math.cos(heading-current))*Math.min(1,dt*13)}rr.rotation.y=c.riggedHeading||0;rr.position.y=c.sprite.position.y;if(visible){const blinking=c.blinkUntil>t?Math.max(0,1-Math.abs(c.blinkUntil-t-.07)/.07):0;try{c.rigged.update(t,dt,{moving:walking,wave:c.pose==='wave',dance:c===a&&dancing>0,blink:blinking})}catch(e){console.warn('Animación 3D no disponible',e);clearRiggedModel(c);c.riggedError=true;c.sprite.visible=true;setPose(c,c.pose)}}}if(c===chars[active]){const info=c.rigged?.stats?.();document.body.dataset.riggedMode=info?'mesh':c.riggedPending?'loading':c.riggedError?'fallback':'original';document.body.dataset.riggedStyle=String(c.rigged?.style??'');document.body.dataset.riggedBones=String(info?.bones||0);document.body.dataset.riggedTails=String(info?.tails||0);document.body.dataset.riggedTrails=String(info?.trails||info?.ribbons||0);document.body.dataset.riggedLeg=String(info?.leg||0);document.body.dataset.riggedArm=String(info?.arm||0);document.body.dataset.riggedBlink=String(info?.blink||0);document.body.dataset.riggedHeading=String(c.riggedHeading||0)}if(c.index===2){const rig=c.tailRig;if(rig?.visible&&c.p.visible&&Math.hypot(cp.x-wp.x,cp.z-wp.z)<30){try{rig.position.copy(c.sprite.position);rig.rotation.copy(c.sprite.rotation);rig.userData.update(t,c===a&&distance>.00001);const vertices=rig.children[0]?.geometry?.attributes?.position;document.body.dataset.ahriTailMode='mesh';document.body.dataset.ahriTailCount=String(rig.userData.tailCount);document.body.dataset.ahriTailMotion=vertices?vertices.getX(Math.min(307,vertices.count-1)).toFixed(5):'';document.body.dataset.ahriTailStyle=String(c.appliedStyle)}catch(e){c.p.remove(rig);c.tailRig=null;c.sprite.renderOrder=0;console.warn('Colas de Ahri: se conserva el dibujo original',e);setPose(c,c.pose)}}else{if(rig)rig.visible=false;document.body.dataset.ahriTailMode=c.rigged?'rigged':'original';document.body.dataset.ahriTailCount=c.rigged?'9':'0';document.body.dataset.ahriTailMotion=''}}}
 
  for(const d of Object.values(districts)){const cp=worldPos(d.actor);d.actor.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
  nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0;
