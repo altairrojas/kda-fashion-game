@@ -133,7 +133,7 @@ function updateHUD(){
  $('interact').disabled=!near||Boolean(activeBeat);$('interact').textContent=activeBeat?'🎬 ¡Mira la reacción!':near?'💬 Hablar con '+near.name:'💬 Acércate';
  const artReady=loaded(image(pathFor(idol)))||loaded(image('animations/'+IDOLS[idol].asset+'.webp'));
  body.dataset.uarArtReady=String(artReady);body.dataset.uarAssetFailures=String(failedImages.size);
- $('asset-retry').hidden=failedImages.size===0;
+ $('asset-retry').hidden=failedImages.size===0;$('asset-retry').textContent='🔄 Reintentar dibujos';
  $('world-help').textContent=!artReady?(failedImages.has(pathFor(idol))||failedImages.has('animations/'+IDOLS[idol].asset+'.webp')?'No cargó el dibujo. Puedes caminar.':'Cargando dibujos… Puedes caminar.'):near?'¡Estás cerca!':'Flechas o toca el camino.';
 }
 function clearMove(){keys.clear();target=null;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed')}
