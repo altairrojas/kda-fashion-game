@@ -4731,5 +4731,81 @@ function eveTrailsUpdate(t){if(!eveCloth.length)return;pn("hips").getWorldPositi
  }
 }
 
-function pn(s){return xt?.humanoid.getNormalizedBoneNode(s)}function Bt(s,e=0,t=0,n=0){let i=pn(s);i&&i.rotation.set(e,t,n)}function rM(s){let e=Va==="walk",t=Va==="wave",n=Ff,i=s*(e?5.5:2),r=e?Math.sin(i):0,o=Math.sin(s*2)*.012;Bt("hips",0,e?.04*Math.sin(i):.018,e?.025*Math.sin(i):.015),Pu&&(pn("hips").position.copy(Pu),pn("hips").position.y+=e?.018*Math.abs(Math.sin(i)):o*.16),Bt("spine",e?.06:0,e?-.06*r:0,o),Bt("chest",-.014,e?.08*r:0,-o*.5),Bt("head",.014*Math.sin(s*1.8),.035*Math.sin(s*.9),t?.07:o*.8),Bt("leftUpperArm",e?-.42*r:0,0,t?-n*.25:n*1.22),Bt("rightUpperArm",e?.42*r:0,0,-n*1.22),Bt("leftLowerArm",e?-.1:0,0,n*(t?-(1.3+.19*Math.sin(s*7)):-.11)),Bt("rightLowerArm",e?-.1:0,0,-n*.11),Bt("leftHand",t?.12*Math.sin(s*7):0,t?.15:0,t?n*.16*Math.sin(s*7):0),Bt("rightHand",0,0,0),Bt("leftUpperLeg",-.4*r,0,.015),Bt("rightUpperLeg",.4*r,0,-.015),Bt("leftLowerLeg",e?Math.max(0,.62*Math.sin(i-.6)):0,0,0),Bt("rightLowerLeg",e?Math.max(0,-.62*Math.sin(i-.6)):0,0,0),Bt("leftFoot",e?-.1*Math.sin(i):0,0,0),Bt("rightFoot",e?.1*Math.sin(i):0,0,0);let a=1-Math.min(1,Math.abs(s%4-3.8)/.12);xt.expressionManager?.setValue("blink",Math.max(0,a)),xt.expressionManager?.setValue("happy",t?.16:.03),xt.expressionManager?.setValue("angry",t?0:.12)}function kn(){let s=Rt("viewport").clientWidth,e=Rt("viewport").clientHeight;Cs.aspect=s/e,Cs.updateProjectionMatrix(),jt.setSize(s,e,!1);let t=Oi?2.5:(Cs.aspect<.85?6.7:5.9)*Ha;Cs.position.set(Math.sin(zn)*t,Oi?2.45:1.65,Math.cos(zn)*t),Cs.lookAt(0,Oi?2.38:1.43,0),Rt("angle").textContent=Math.round((zn*180/Math.PI%360+360)%360)+"\xB0"}window.addEventListener("resize",kn);kn();function Cr(s){Va=s;for(let e of["idle","walk","wave"])Rt(e).setAttribute("aria-pressed",String(e===s))}Rt("left").onclick=()=>{zn-=Math.PI/4,kn()};Rt("right").onclick=()=>{zn+=Math.PI/4,kn()};Rt("reset").onclick=()=>{zn=0,Ha=1,Oi=!1,Rt("face").setAttribute("aria-pressed","false"),kn()};Rt("face").onclick=()=>{Oi=!Oi,Rt("face").setAttribute("aria-pressed",String(Oi)),kn()};Rt("idle").onclick=()=>Cr("idle");Rt("walk").onclick=()=>Cr("walk");Rt("wave").onclick=()=>Cr("wave");Rt("glasses").onclick=()=>{Oa=!Oa,Rr&&(Rr.visible=Oa),Rt("glasses").setAttribute("aria-pressed",String(Oa))};Rt("hat").onclick=()=>{eveHatOn=!eveHatOn;if(eveHat)eveHat.visible=eveHatOn;if(eveWisps)eveWisps.visible=!eveHatOn;Rt("hat").setAttribute("aria-pressed",String(eveHatOn))};var Ps=null;jt.domElement.addEventListener("pointerdown",s=>{Ps=s.clientX,jt.domElement.setPointerCapture(s.pointerId)});jt.domElement.addEventListener("pointermove",s=>{Ps!==null&&(zn+=(s.clientX-Ps)*.012,Ps=s.clientX,kn())});jt.domElement.addEventListener("pointerup",()=>Ps=null);jt.domElement.addEventListener("pointercancel",()=>Ps=null);jt.domElement.addEventListener("wheel",s=>{s.preventDefault(),Ha=ht.clamp(Ha+s.deltaY*.001,.8,1.45),kn()},{passive:!1});Bf.load("./rigged-evelynn-firestarter.vrm",s=>{if(xt=s.userData.vrm,!xt)throw Error("Missing VRM humanoid");xt.springBoneManager=void 0,Sn.rotateVRM0(xt),Sn.removeUnnecessaryVertices(xt.scene),Sn.removeUnnecessaryJoints(xt.scene),Ba=new pt,mn.add(Ba),Ba.add(xt.scene),xt.scene.updateMatrixWorld(!0);let e=new Gt().setFromObject(xt.scene),n=2.8/e.getSize(new A).y;xt.scene.scale.setScalar(n),xt.scene.position.y=-e.min.y*n,xt.scene.updateMatrixWorld(!0),Pu=pn("hips").position.clone();let i=pn("leftLowerArm").getWorldPosition(new A),r=pn("leftUpperArm").getWorldPosition(new A);Ff=Math.sign(i.x-r.x)||1;let o=pn("head");Rr=tM(),o.add(Rr),eveWisps=nM(),o.add(eveWisps),o.add(iM()),eveHat=eveHatMake(),o.add(eveHat),eveHat.visible=eveHatOn,eveWisps.visible=!eveHatOn;for(let[a,l]of[["leftUpperArm",-1],["rightUpperArm",1]])pn(a)?.add(sM(l));for(let[a,l]of[["leftLowerLeg",-1],["rightLowerLeg",1]])pn(a)?.add(eveBootShaft(l));for(let[a,l]of[["leftFoot",-1],["rightFoot",1]])pn(a)?.add(eveToe(l));pn("upperChest")?.add(eveLapel());Ba.add(eveCoatMake());Uu=!0,Cr("idle"),Rt("status").textContent="FIRESTARTER \xB7 modelo 3D articulado",document.body.dataset.ready="true"},void 0,s=>{Rt("status").textContent="No se pudo cargar el modelo.",document.body.dataset.ready="error",console.error(s)});window.demoState=()=>({ready:Uu,mode:Va,yaw:zn,bones:xt?.humanoid.humanBones?Object.keys(xt.humanoid.humanBones).length:0,blink:xt?.expressionManager?.getValue("blink")||0,leftArm:pn("leftUpperArm")?.rotation.z,leftLeg:pn("leftUpperLeg")?.rotation.x,glasses:Rr?.visible??!1,hat:eveHat?.visible??!1,trails:eveCloth.length,head:pn("head")?.getWorldPosition(new A).toArray()});window.demoAngle=s=>{zn=s*Math.PI/180,kn()};window.demoPose=Cr;var oM=new ea,Uf=0;function Hf(){requestAnimationFrame(Hf);let s=Math.min(oM.getDelta(),.05);Uf+=s,Uu&&(rM(Uf),xt.update(s),Ba.updateMatrixWorld(!0),eveTrailsUpdate(Uf)),jt.render(mn,Cs)}Hf()});export default aM();
+function pn(s){return xt?.humanoid.getNormalizedBoneNode(s)}function Bt(s,e=0,t=0,n=0){let i=pn(s);i&&i.rotation.set(e,t,n)}function rM(s){let e=Va==="walk",t=Va==="wave",n=Ff,i=s*(e?5.5:2),r=e?Math.sin(i):0,o=Math.sin(s*2)*.012;Bt("hips",0,e?.04*Math.sin(i):.018,e?.025*Math.sin(i):.015),Pu&&(pn("hips").position.copy(Pu),pn("hips").position.y+=e?.018*Math.abs(Math.sin(i)):o*.16),Bt("spine",e?.06:0,e?-.06*r:0,o),Bt("chest",-.014,e?.08*r:0,-o*.5),Bt("head",.014*Math.sin(s*1.8),.035*Math.sin(s*.9),t?.07:o*.8),Bt("leftUpperArm",e?-.42*r:0,0,t?-n*.25:n*1.22),Bt("rightUpperArm",e?.42*r:0,0,-n*1.22),Bt("leftLowerArm",e?-.1:0,0,n*(t?-(1.3+.19*Math.sin(s*7)):-.11)),Bt("rightLowerArm",e?-.1:0,0,-n*.11),Bt("leftHand",t?.12*Math.sin(s*7):0,t?.15:0,t?n*.16*Math.sin(s*7):0),Bt("rightHand",0,0,0),Bt("leftUpperLeg",-.4*r,0,.015),Bt("rightUpperLeg",.4*r,0,-.015),Bt("leftLowerLeg",e?Math.max(0,.62*Math.sin(i-.6)):0,0,0),Bt("rightLowerLeg",e?Math.max(0,-.62*Math.sin(i-.6)):0,0,0),Bt("leftFoot",e?-.1*Math.sin(i):0,0,0),Bt("rightFoot",e?.1*Math.sin(i):0,0,0);let a=1-Math.min(1,Math.abs(s%4-3.8)/.12);xt.expressionManager?.setValue("blink",Math.max(0,a)),xt.expressionManager?.setValue("happy",t?.16:eveVariant==="popstars"?.10:.03),xt.expressionManager?.setValue("angry",t?0:eveVariant==="popstars"?.03:.12)}function kn(){let s=Rt("viewport").clientWidth,e=Rt("viewport").clientHeight;Cs.aspect=s/e,Cs.updateProjectionMatrix(),jt.setSize(s,e,!1);let t=Oi?2.5:(Cs.aspect<.85?6.7:5.9)*Ha;Cs.position.set(Math.sin(zn)*t,Oi?2.45:1.65,Math.cos(zn)*t),Cs.lookAt(0,Oi?2.38:1.43,0),Rt("angle").textContent=Math.round((zn*180/Math.PI%360+360)%360)+"\xB0"}window.addEventListener("resize",kn);kn();function Cr(s){Va=s;for(let e of["idle","walk","wave"])Rt(e).setAttribute("aria-pressed",String(e===s))}Rt("left").onclick=()=>{zn-=Math.PI/4,kn()};Rt("right").onclick=()=>{zn+=Math.PI/4,kn()};Rt("reset").onclick=()=>{zn=0,Ha=1,Oi=!1,Rt("face").setAttribute("aria-pressed","false"),kn()};Rt("face").onclick=()=>{Oi=!Oi,Rt("face").setAttribute("aria-pressed",String(Oi)),kn()};Rt("idle").onclick=()=>Cr("idle");Rt("walk").onclick=()=>Cr("walk");Rt("wave").onclick=()=>Cr("wave");Rt("glasses").onclick=()=>{Oa=!Oa,Rr&&(Rr.visible=Oa),Rt("glasses").setAttribute("aria-pressed",String(Oa))};Rt("hat").onclick=()=>{eveHatOn=!eveHatOn;if(eveHat)eveHat.visible=eveHatOn;if(eveWisps)eveWisps.visible=!eveHatOn;Rt("hat").setAttribute("aria-pressed",String(eveHatOn))};var Ps=null;jt.domElement.addEventListener("pointerdown",s=>{Ps=s.clientX,jt.domElement.setPointerCapture(s.pointerId)});jt.domElement.addEventListener("pointermove",s=>{Ps!==null&&(zn+=(s.clientX-Ps)*.012,Ps=s.clientX,kn())});jt.domElement.addEventListener("pointerup",()=>Ps=null);jt.domElement.addEventListener("pointercancel",()=>Ps=null);jt.domElement.addEventListener("wheel",s=>{s.preventDefault(),Ha=ht.clamp(Ha+s.deltaY*.001,.8,1.45),kn()},{passive:!1});let eveVariant="popstars",eveLoading=false,evePopRibs=[];
+function evePopFeathers(side){
+ let g=new pt;g.position.set(side*.12,.072,-.015);
+ const colors=[0xc228a0,0xf047b3,0xa31685,0xea209e,0x7f206e,0xdc45bb];
+ for(let j=0;j<6;j++){let a=j/5,u=.06+.055*a,y=.024+.075*Math.sin(a*Math.PI*.85),z=-.045+.019*j;
+  let f=Cu([[0,0,z],[side*.033,.025,z-.002],[side*u*.78,y*.72,z+.006],[side*u,y,z+.018]],colors[j],.024-.008*a);g.add(f)}
+ const gold=new kt({color:0xe6b554,metalness:.48,roughness:.34}),gem=new Qe(new Go(.018,0),gold);gem.scale.y=1.4;gem.position.set(side*.007,.015,-.053);g.add(gem);return g
+}
+function evePopAnkle(side){
+ let g=new pt,m=new kt({color:0xd8d5e4,metalness:.32,roughness:.34,side:Pt}),dark=new kt({color:0x382d4b,metalness:.25,roughness:.44}),gold=new kt({color:0xd9ac55,metalness:.60,roughness:.32});
+ let pts=[],ix=[],N=24,levels=[[-.326,.047,.050],[-.350,.051,.052],[-.396,.047,.048],[-.438,.042,.046]];
+ for(let k=0;k<levels.length;k++)for(let j=0;j<=N;j++){let [y,rx,rz]=levels[k],a=j/N*Math.PI*2;pts.push(side*.006+Math.cos(a)*rx,y,.008+Math.sin(a)*rz);if(k<levels.length-1&&j<N){let a0=k*(N+1)+j,b=a0+N+1;ix.push(a0,b,a0+1,a0+1,b,b+1)}}
+ g.add(geomEve(pts,ix,m));const band=new Qe(new zo(.050,.050,.014,26,1,true),dark);band.position.set(side*.006,-.334,.008);g.add(band);
+ const buckle=new Qe(new Go(.010,0),gold);buckle.position.set(side*.018,-.37,-.046);buckle.scale.set(1.2,.8,.6);g.add(buckle);return g
+}
+function evePopJewelry(){
+ const g=new pt,gold=new kt({color:0xe5b84f,metalness:.55,roughness:.32});
+ for(let s of [-1,1]){let loop=new Qe(new cr(.014,.0025,6,3),gold);loop.position.set(s*.098,.030,-.005);loop.rotation.z=.3;g.add(loop);let gem=new Qe(new Go(.012,0),gold);gem.scale.set(.76,1.65,.67);gem.position.set(s*.1,.005,-.005);g.add(gem)}
+ return g
+}
+function evePopPendant(){
+ let g=new pt,gold=new kt({color:0xe1b653,metalness:.55,roughness:.28}),purple=new kt({color:0x712c96,roughness:.44});
+ const gem=new Qe(new Go(.025,0),gold);gem.scale.set(.75,1.25,.35);gem.position.set(0,.092,-.044);g.add(gem);
+ const core=new Qe(new Go(.013,0),purple);core.position.set(0,.092,-.054);core.scale.set(.7,1.15,.25);g.add(core);return g
+}
+function evePopRibbonsMake(){
+ let g=new pt,m=new kt({vertexColors:true,roughness:.68,side:Pt}),gold=new kt({color:0xe0ad45,metalness:.45,roughness:.30}),purple=new kt({color:0x7c277f,metalness:.18,roughness:.40});
+ const steps=28,wide=5;
+ for(let side of [-1,1]){
+  let n=(steps+1)*(wide+1),p=new Float32Array(n*3),cols=new Float32Array(n*3),ix=[];
+  for(let i=0;i<=steps;i++)for(let j=0;j<=wide;j++){let at=i*(wide+1)+j,c=new _e(j===0||j===wide?"#ba843f":"#3f175f");c.lerp(new _e("#7c278a"),.3*Math.sin(j/wide*Math.PI));cols.set([c.r,c.g,c.b],at*3);if(i<steps&&j<wide){let a=at,b=a+wide+1;ix.push(a,b,a+1,a+1,b,b+1)}}
+  let mesh=geomEve(p,ix,m,cols);mesh.frustumCulled=false;g.add(mesh);
+  let ornament=new pt,gem=new Qe(new Go(.09,0),gold);gem.scale.set(.65,1.37,.35);ornament.add(gem);
+  let inner=new Qe(new Go(.057,0),purple);inner.scale.set(.58,1.25,.25);inner.position.z=.026;ornament.add(inner);g.add(ornament);evePopRibs.push({geo:mesh.geometry,side,steps,wide,ornament})
+ }
+ return g
+}
+function evePopUpdate(t){
+ if(!evePopRibs.length)return;pn("hips").getWorldPosition(eveHip);
+ for(let {geo,side:s,steps,wide,ornament} of evePopRibs){
+  const phase=s*.87,sway=Math.sin(t*1.7+phase)*(Va==="walk"?.13:.075);
+  // Soft decorative ribbons curve away from waist and fan out behind.
+  let a=[eveHip.x+s*.12,eveHip.y+.03,eveHip.z-.15],b=[s*.66,1.95,-.36],c=[s*1.05+sway,1.13,-.58],d=[s*(.94+.10*Math.sin(t*1.15+phase))+sway,.55+.07*Math.sin(t*1.9+phase),-.68];
+  let attr=geo.attributes.position;
+  for(let i=0;i<=steps;i++){let u=i/steps,k=1-u,p=a.map((z,j)=>k*k*k*z+3*k*k*u*b[j]+3*k*u*u*c[j]+u*u*u*d[j]),width=(.115+.17*Math.sin(Math.PI*u))*(1-u*.43);
+   for(let j=0;j<=wide;j++){let z=j/wide-.5,twist=Math.sin(u*5.2+t*1.7+phase)*u*.33;attr.setXYZ(i*(wide+1)+j,p[0]+z*width,p[1]+z*width*twist,p[2]+Math.sin(z*Math.PI)*width*.40)}
+  }attr.needsUpdate=true;geo.computeVertexNormals();ornament.position.set(...d);ornament.rotation.z=s*.24+Math.sin(t*1.7+phase)*.15;ornament.rotation.y=Math.sin(t+phase)*.25
+ }
+}
+function eveStyleUI(){
+ const pop=eveVariant==="popstars";
+ Rt("popstars").setAttribute("aria-pressed",String(pop));Rt("firestarter").setAttribute("aria-pressed",String(!pop));
+ Rt("fire-tools").hidden=pop;Rt("status").textContent=(pop?"POP/STARS":"FIRESTARTER")+" · modelo 3D articulado";
+ Rt("title").textContent=(pop?"💜 Evelynn · POP/STARS":"🔥 Evelynn · FIRESTARTER");
+ mn.background.set(pop?0xddd1e7:0xe2d2cf);mn.fog.color.copy(mn.background);Lu.material.color.set(pop?0xc4b7d7:0xc9b4b3);Of.material.color.set(pop?0xe2d5f0:0xe1c5c1);Iu.material.color.set(pop?0x9b69c9:0xaa746f);Df.color.set(pop?0xd19de8:0xffb27c);
+ document.body.dataset.variant=eveVariant;document.body.dataset.ready="true"
+}
+function eveLoadVariant(next){
+ if(eveLoading||Uu&&eveVariant===next)return;eveLoading=true;Rt("popstars").disabled=Rt("firestarter").disabled=true;Rt("status").textContent="Cargando "+(next==="popstars"?"POP/STARS":"FIRESTARTER")+"…";
+ Bf.load(next==="popstars"?"./rigged-evelynn-popstars.vrm":"./rigged-evelynn-firestarter.vrm",s=>{
+  const model=s.userData.vrm;if(!model){console.error("Missing VRM humanoid");eveLoading=false;Rt("popstars").disabled=Rt("firestarter").disabled=false;return}
+  if(Ba){mn.remove(Ba);Sn.deepDispose(Ba)}
+  xt=model;eveVariant=next;eveCloth=[];evePopRibs=[];eveHat=eveWisps=Rr=undefined;
+  xt.springBoneManager=void 0;Sn.rotateVRM0(xt);Sn.removeUnnecessaryVertices(xt.scene);Sn.removeUnnecessaryJoints(xt.scene);
+  Ba=new pt;mn.add(Ba);Ba.add(xt.scene);xt.scene.updateMatrixWorld(!0);let e=new Gt().setFromObject(xt.scene),n=2.8/e.getSize(new A).y;xt.scene.scale.setScalar(n);xt.scene.position.y=-e.min.y*n;xt.scene.updateMatrixWorld(!0);Pu=pn("hips").position.clone();let i=pn("leftLowerArm").getWorldPosition(new A),r=pn("leftUpperArm").getWorldPosition(new A);Ff=Math.sign(i.x-r.x)||1;let o=pn("head");
+  if(next==="firestarter"){
+   Rr=tM();o.add(Rr);Rr.visible=Oa;eveWisps=nM();o.add(eveWisps);o.add(iM());eveHat=eveHatMake();o.add(eveHat);eveHat.visible=eveHatOn;eveWisps.visible=!eveHatOn;
+   for(let[a,l]of[["leftUpperArm",-1],["rightUpperArm",1]])pn(a)?.add(sM(l));for(let[a,l]of[["leftLowerLeg",-1],["rightLowerLeg",1]])pn(a)?.add(eveBootShaft(l));for(let[a,l]of[["leftFoot",-1],["rightFoot",1]])pn(a)?.add(eveToe(l));pn("upperChest")?.add(eveLapel());Ba.add(eveCoatMake());
+  }else{
+   o.add(evePopJewelry());for(let s of [-1,1])pn("upperChest")?.add(evePopFeathers(s));pn("upperChest")?.add(evePopPendant());
+   for(let[a,l]of[["leftLowerLeg",-1],["rightLowerLeg",1]])pn(a)?.add(evePopAnkle(l));for(let[a,l]of[["leftFoot",-1],["rightFoot",1]])pn(a)?.add(eveToe(l));Ba.add(evePopRibbonsMake());
+  }
+  Uu=true;eveLoading=false;Rt("popstars").disabled=Rt("firestarter").disabled=false;eveStyleUI()
+ },void 0,s=>{eveLoading=false;Rt("popstars").disabled=Rt("firestarter").disabled=false;Rt("status").textContent="No se pudo cargar este modelo.";if(!Uu)document.body.dataset.ready="error";console.error(s)})
+}
+
+Rt("popstars").onclick=()=>eveLoadVariant("popstars");Rt("firestarter").onclick=()=>eveLoadVariant("firestarter");eveLoadVariant("popstars");window.demoState=()=>({ready:Uu,mode:Va,yaw:zn,variant:eveVariant,loading:eveLoading,bones:xt?.humanoid.humanBones?Object.keys(xt.humanoid.humanBones).length:0,blink:xt?.expressionManager?.getValue("blink")||0,leftArm:pn("leftUpperArm")?.rotation.z,leftLeg:pn("leftUpperLeg")?.rotation.x,glasses:Rr?.visible??!1,hat:eveHat?.visible??!1,trails:eveCloth.length,ribbons:evePopRibs.length,head:pn("head")?.getWorldPosition(new A).toArray()});window.demoAngle=s=>{zn=s*Math.PI/180,kn()};window.demoPose=Cr;var oM=new ea,Uf=0;function Hf(){requestAnimationFrame(Hf);let s=Math.min(oM.getDelta(),.05);Uf+=s,Uu&&(rM(Uf),xt.update(s),Ba.updateMatrixWorld(!0),eveTrailsUpdate(Uf),evePopUpdate(Uf)),jt.render(mn,Cs)}Hf()});export default aM();
 /*! For license information please see rigged-evelynn-demo.js.LEGAL.txt */

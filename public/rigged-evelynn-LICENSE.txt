@@ -21,3 +21,13 @@ image pixels or protected game model geometry were incorporated or published.
 This is an independent inspired prototype, not an official Riot/K/DA model.
 Bundled viewer: three.js 0.160.1 and @pixiv/three-vrm 2.1.0 (MIT);
 see rigged-evelynn-demo.js.LEGAL.txt.
+
+Additional POP/STARS-inspired variant: the same verified CC0 adult source
+remodeled with a short fuchsia swept haircut and softer adult facial
+geometry plus transformed blendshape endpoints, a fully covered dark
+purple stage jacket, separately skinned black shorts over opaque violet
+tights, silver short ankle boot geometry, original painted textures,
+magenta feather-like costume shoulders, geometric gold jewelry and two
+continuously animated purple fabric ribbon accessories with gold trim.
+The previously available FIRESTARTER variant's model is unchanged.
+The provided visual reference was used only as broad aesthetic guidance.
