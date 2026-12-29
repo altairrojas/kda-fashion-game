@@ -25,8 +25,8 @@ see rigged-evelynn-demo.js.LEGAL.txt.
 Additional POP/STARS-inspired variant: the same verified CC0 adult source
 remodeled with a short fuchsia swept haircut and softer adult facial
 geometry plus transformed blendshape endpoints, a fully covered dark
-purple stage jacket, separately skinned black shorts over opaque violet
-tights, silver short ankle boot geometry, original painted textures,
+purple stage jacket, separately skinned black shorts with natural bare legs and short silver
+ankle boot geometry, original painted textures,
 magenta feather-like costume shoulders, geometric gold jewelry and two
 continuously animated purple fabric ribbon accessories with gold trim.
 The previously available FIRESTARTER variant's model is unchanged.
