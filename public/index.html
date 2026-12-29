@@ -9,6 +9,7 @@ import {createCucumberKitchen} from './cucumber-kitchen.js';
 import {createHomeDecor} from './home-decor.js';
 import {createAnimeVolume} from './anime-volume.js';
 import {resolveFootprintStep} from './anime-collision.js';
+import {createAnimeTailRig} from './anime-tails.js';
 let orbitAngle=0,orbitTarget=0,orbitRoom=-1,orbitPointer=null;const orbitPanels=[],roomWalls=[],volumeProps=[];
 const wrappedOrbit=()=>Math.atan2(Math.sin(orbitAngle),Math.cos(orbitAngle));
 function resetOrbit(){orbitAngle=0;orbitTarget=0;orbitPointer=null}
@@ -142,15 +143,18 @@ function loadPoses(i){
  });
  poseAtlases[i]=atlas;return atlas;
 }
+// Original bitmap art remains available. Only Ahri in the playable world uses
+// an alpha-only body version plus a genuinely animated nine-tail mesh.
+function loadAhriMaskGrid(){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{const sw=image.width/4,sh=image.height/4,frames=[];for(let col=0;col<4;col++){const choices={};for(let row=0;row<4;row++){const cvs=document.createElement('canvas');cvs.width=sw;cvs.height=sh;cvs.getContext('2d').drawImage(image,col*sw,row*sh,sw,sh,0,0,sw,sh);const texture=new T.CanvasTexture(cvs);texture.colorSpace=T.SRGBColorSpace;choices[poseNames[row]]={texture,aspect:sw/sh}}frames.push(choices)}resolve(frames)};image.onerror=()=>reject(Error('No se pudo cargar el cuerpo de Ahri'));image.src='tail-body/ahri-poses.webp'})}
+function initAhriTails(c){if(c.index!==2)return;try{c.tailRig=createAnimeTailRig(T,{height:avatarHeight});c.tailRig.visible=false;c.p.add(c.tailRig)}catch(e){console.warn('Colas de Ahri: se conserva el dibujo original',e);return}c.tailBodies=new Map();const pending=[];for(const style of [3,0,1,2,4]){const url='tail-body/ahri'+(style===3?'':'-'+styleKeys[style])+'.webp',img=new Image();pending.push(new Promise((resolve,reject)=>{img.onload=()=>{const tex=new T.Texture(img);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;c.tailBodies.set(style,{texture:tex,aspect:img.width/img.height});resolve()};img.onerror=()=>reject(Error('No se pudo cargar '+url));img.src=url}))}pending.push(loadAhriMaskGrid().then(f=>c.tailPoseFrames=f));pending.push(loadFrameStrip('tail-body/ahri-viaje-poses.webp',poseNames).then(f=>c.tailTravelFrames=f));Promise.allSettled(pending).then(results=>{document.body.dataset.ahriTailAssets=results.every(r=>r.status==='fulfilled')?'ready':'partial';});}
+function maskedAhriFrame(c,style,pose){if(!c.tailRig||!c.tailBodies?.has(style))return null;const atlas=style===4?c.tailTravelFrames:c.tailPoseFrames?.[style===3?0:style+1];if(!atlas)return null;return pose==='idle'?c.tailBodies.get(style):atlas[pose]||null}
 function setPose(c,pose){
  const idle=c.textureCache.get(c.appliedStyle);if(!idle)return;
  const frame=pose==='idle'?null:outfitFrame(c,c.appliedStyle,pose);
- const actual=frame?pose:'idle';
- if(c.pose===actual)return;
- c.pose=actual;
- const aspect=frame?frame.aspect:idle.img.width/idle.img.height;
- c.sprite.material.map=frame?frame.texture:idle.texture;
- c.sprite.material.needsUpdate=true;
+ const actual=frame?pose:'idle',body=maskedAhriFrame(c,c.appliedStyle,actual),map=body?.texture||(frame?frame.texture:idle.texture),aspect=frame?frame.aspect:idle.img.width/idle.img.height;
+ if(c.tailRig){c.tailRig.visible=Boolean(body)&&c.sprite.visible;c.sprite.renderOrder=body?2:0;if(body&&c.tailAspect!==aspect){c.tailAspect=aspect;c.tailRig.userData.setAspect(aspect)}}
+ if(c.pose===actual&&c.sprite.material.map===map)return;
+ c.pose=actual;c.sprite.material.map=map;c.sprite.material.needsUpdate=true;
  c.sprite.scale.set(avatarHeight*aspect,avatarHeight,1);
 }
 const ready=[];
@@ -165,7 +169,7 @@ function applyOutfit(character,n){
   character.sprite.scale.set(avatarHeight*item.img.width/item.img.height,avatarHeight,1);
   character.pose='idle';
   character.sprite.visible=true;character.placeholder.visible=false;
-  character.appliedStyle=n;character.appliedURL=item.url;
+  character.appliedStyle=n;character.appliedURL=item.url;if(character.tailRig){character.tailRig.visible=false;character.sprite.renderOrder=0}
   return true;
 }
 function doll(i){
@@ -178,7 +182,7 @@ function doll(i){
   const placeholder=new T.Group();p.add(placeholder);ball(placeholder,designs[i].skin,0,2.15,0,.25,.32,.25);box(placeholder,designs[i].coat,0,1.4,0,.55,.85,.4);
   for(const side of [-1,1]){box(placeholder,0x292331,side*.16,.55,0,.22,1.12,.25);box(placeholder,designs[i].coat,side*.37,1.36,0,.20,.70,.23);}
   const a={p,sprite,placeholder,shadow,ring,index:i,pose:'idle',poseFrames:null,walkPhase:0,blinkAt:1.7+i*.91,blinkUntil:0,waveAt:0,waveUntil:0,style:3,room:-1,area:'plaza',profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
-  poseReady.push(loadPoses(i).then(frames=>{a.poseFrames=frames}));
+  poseReady.push(loadPoses(i).then(frames=>{a.poseFrames=frames}));initAhriTails(a);
   if(rewards[i])poseReady.push(loadFrameStrip('animations/'+profile.asset+'-viaje.webp',poseNames).then(frames=>{a.extraPoseFrames=frames}));
   for(const style of (rewards[i]?[3,0,1,2,4]:[3,0,1,2])){
     const img=new Image(),url=outfitURL(i,style);ready.push(new Promise((resolve,reject)=>{
@@ -1533,7 +1537,8 @@ function loop(now){
  for(const sprite of sceneryFacing)if(sprite.parent.visible)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x-sprite.parent.position.x,camera.position.z-sprite.position.z-sprite.parent.position.z);
  const ov=orbitVector(a.room<0?2.6:2.4,a.room>=0?5.6:(a.area==='valley'||secretIds.includes(a.area))?10.5:8.3),cam=new T.Vector3(wp.x+ov.x,a.room>=0?3.8:(a.area==='valley'||secretIds.includes(a.area))?6.5:4.8,wp.z+ov.z);camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(wp.x,1.35,wp.z);
  const turning=Math.min(1,Math.abs(wrappedOrbit())/.35);for(const sprite of orbitPanels)if(sprite.parent.visible){if(turning===0)sprite.rotation.y=0;else faceOrbitPanel(sprite,turning)}updateRoomWalls(a);updateVolumeProps(a,wp);
- for(const c of chars){const o=offsetFor(c),cp=worldPos(c);c.renderRoot.position.set(o[0],0,o[1]);c.p.visible=c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
+ for(const c of chars){const o=offsetFor(c),cp=worldPos(c);c.renderRoot.position.set(o[0],0,o[1]);c.p.visible=c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z);if(c.index===2){const rig=c.tailRig;if(rig?.visible&&c.p.visible&&Math.hypot(cp.x-wp.x,cp.z-wp.z)<30){try{rig.position.copy(c.sprite.position);rig.rotation.copy(c.sprite.rotation);rig.userData.update(t,c===a&&distance>.00001);const vertices=rig.children[0]?.geometry?.attributes?.position;document.body.dataset.ahriTailMode='mesh';document.body.dataset.ahriTailCount=String(rig.userData.tailCount);document.body.dataset.ahriTailMotion=vertices?vertices.getX(Math.min(307,vertices.count-1)).toFixed(5):'';document.body.dataset.ahriTailStyle=String(c.appliedStyle)}catch(e){c.p.remove(rig);c.tailRig=null;c.sprite.renderOrder=0;console.warn('Colas de Ahri: se conserva el dibujo original',e);setPose(c,c.pose)}}else{if(rig)rig.visible=false;document.body.dataset.ahriTailMode='original';document.body.dataset.ahriTailCount='0';document.body.dataset.ahriTailMotion=''}}}
+
  for(const d of Object.values(districts)){const cp=worldPos(d.actor);d.actor.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
  nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0;
  const near=nearNubi(a),canGreet=near&&!!nubiPoses.paw&&!!nubiPoses.idle&&dialog.style.display!=='block';
