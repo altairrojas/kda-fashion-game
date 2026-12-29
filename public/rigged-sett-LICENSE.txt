@@ -20,3 +20,8 @@ No uploaded image pixels or proprietary game meshes were incorporated.
 Independent inspired fan study, not an official Riot/HEARTSTEEL model.
 Viewer: three.js 0.160.1 + @pixiv/three-vrm 2.1.0, MIT. See
 rigged-sett-demo.js.LEGAL.txt for bundled dependencies.
+
+Sleeveless revision: removed the original short-sleeve mesh triangles in
+both outfits and revealed only existing skin-weighted shoulder/upper-arm
+geometry. Both torso garments remain fully covered; forearm guards and
+wristbands are retained. All other character geometry and animation remain.
