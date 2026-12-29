@@ -1,0 +1,21 @@
+Independent anime humanoid prototype: Fox Idol / Ahri-inspired adaptation
+=======================================================
+Model base: Victoria Rubin (β Ver AvatarSample_4), pixiv Inc.
+Official license: https://vroid.pixiv.help/hc/en-us/articles/360014900233-%CE%B2-Ver-AvatarSample-4
+Official sample license overview:
+https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+The downloaded source's embedded VRM metadata identifies title "Victoria Rubin"
+and licenseName "CC0". Independently mirrored model:
+https://github.com/madjin/vrm-samples/blob/master/vroid/beta/Victoria_Rubin.vrm
+Source Git blob: see pinned hash below.
+Modifications: texture palette and coverage, image compression, metadata title,
+custom fox ears and continuously deforming nine-tail mesh, humanoid animation
+and demo scene. The underlying mesh, skeletal weights, and face blend shapes
+are the CC0 sample model. No Genshin Impact or Riot game model assets were used.
+This is an independent model-style proof, not an official K/DA or Riot model.
+Bundled viewer libraries: three.js 0.160.1 (MIT), @pixiv/three-vrm 2.1.0 (MIT);
+see rigged-ahri-demo.js.LEGAL.txt for bundled library legal notices.
+
+Source Git blob: 3c59603eee2028756ed41ed4930dca6d99330f1e
+Source SHA-256: b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e
