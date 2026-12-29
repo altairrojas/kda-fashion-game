@@ -499,14 +499,16 @@ const freeAreas={
  brumaflor:{name:'Aldea Brumaflor',icon:'🌷',center:330,style:null,secret:true,asset:'secret-stall',floor:'#adcc8c',accent:'#dfc99e',visit:'Hablar con la boticaria'},
  nubesol:{name:'Aldea Nubesol',icon:'🏡',center:370,style:null,secret:true,asset:'secret-cottage',floor:'#b7d49d',accent:'#ead6a8',visit:'Hablar con el mensajero'},
  auroral:{name:'Castillo Auroral',icon:'🏰',center:410,style:null,secret:true,asset:'secret-castle',floor:'#b8c6a9',accent:'#e9d6d2',visit:'Hablar con la guardiana'},
- tregua:{name:'Fortaleza de la Tregua',icon:'🛡️',center:450,style:null,secret:true,asset:'secret-fortress',floor:'#a5b7a4',accent:'#cfbfab',visit:'Hablar con el capitán'}
+ tregua:{name:'Fortaleza de la Tregua',icon:'🛡️',center:450,style:null,secret:true,asset:'secret-fortress',floor:'#a5b7a4',accent:'#cfbfab',visit:'Hablar con el capitán'},
+ lunazul:{name:'Laguna de Luna Azul',icon:'🪷',center:490,style:null,secret:true,asset:'fountain',floor:'#a2c9bd',accent:'#b5daca',visit:'Hablar con la cuidadora'},
+ ecos:{name:'Arboleda de los Ecos',icon:'🎐',center:530,style:null,secret:true,asset:'star-garden',floor:'#b0b9d3',accent:'#d5c6df',visit:'Escuchar a la guardiana'}
 };
 const wilderness={name:'Praderas libres',icon:'🌾',center:0,style:null};
 const plazaInfo={name:'Plaza de la moda',icon:'🌷',center:0,style:null,asset:'pepino'};
 const connections={plaza:{left:'garden',right:'cafe',up:'valley'},garden:{left:'urban',right:'plaza'},urban:{right:'garden'},cafe:{left:'plaza',right:'gala'},gala:{left:'cafe'},valley:{down:'plaza'}};
 function areaInfo(id){return id==='plaza'?plazaInfo:id==='wild'?wilderness:districts[id]||freeAreas[id]}
 const mapOrder=['urban','garden','plaza','cafe','gala','valley'];
-const secretIds=['brumaflor','nubesol','auroral','tregua'];
+const secretIds=['brumaflor','nubesol','auroral','tregua','lunazul','ecos'];
 let secretSaved;try{secretSaved=JSON.parse(localStorage.getItem('kda-secret-world-v1')||'{}')}catch{secretSaved={}}
 const secretProgress={
  discovered:Array.isArray(secretSaved?.discovered)?[...new Set(secretSaved.discovered.filter(id=>secretIds.includes(id)))]:[],
@@ -514,7 +516,10 @@ const secretProgress={
  potions:Number.isInteger(secretSaved?.potions)?Math.max(0,Math.min(3,secretSaved.potions)):0,
  letter:['offered','found','done'].includes(secretSaved?.letter)?secretSaved.letter:'none',
  castle:secretSaved?.castle===true,
- peaceWins:Number.isSafeInteger(secretSaved?.peaceWins)&&secretSaved.peaceWins>=0?secretSaved.peaceWins:0
+ peaceWins:Number.isSafeInteger(secretSaved?.peaceWins)&&secretSaved.peaceWins>=0?secretSaved.peaceWins:0,
+ moonStage:['offered','done'].includes(secretSaved?.moonStage)?secretSaved.moonStage:'none',
+ moonPetals:Array.isArray(secretSaved?.moonPetals)?[...new Set(secretSaved.moonPetals.filter(n=>Number.isInteger(n)&&n>=0&&n<3))]:[],
+ echoDone:secretSaved?.echoDone===true
 };
 function saveSecrets(){try{localStorage.setItem('kda-secret-world-v1',JSON.stringify(secretProgress))}catch{}}
 const secretPickups=[];
@@ -523,7 +528,7 @@ function discoverSecret(id){
  secretProgress.discovered.push(id);saveSecrets();return true;
 }
 function areaBounds(id){const c=areaInfo(id).center;return areaInfo(id).secret?{minX:c-12,maxX:c+12,minZ:-11,maxZ:11}:id==='valley'?{minX:c-22,maxX:c+22,minZ:-18,maxZ:20}:id==='plaza'?{minX:-12,maxX:12,minZ:-2.8,maxZ:12}:{minX:c-7.5,maxX:c+7.5,minZ:-4.5,maxZ:7.5}}
-const worldOffsets={plaza:[0,0],garden:[-19.5-170,0],urban:[-34.5-90,0],cafe:[19.5-210,0],gala:[34.5-130,0],valley:[-250,-22.8],brumaflor:[-370,-22],nubesol:[-370,36],auroral:[-410,-59],tregua:[-406,-22],wild:[0,0]};
+const worldOffsets={plaza:[0,0],garden:[-19.5-170,0],urban:[-34.5-90,0],cafe:[19.5-210,0],gala:[34.5-130,0],valley:[-250,-22.8],brumaflor:[-370,-22],nubesol:[-370,36],auroral:[-410,-59],tregua:[-406,-22],lunazul:[-490,112],ecos:[-530,-116],wild:[0,0]};
 function offsetFor(a){return a.room>=0?[0,0]:worldOffsets[a.area]||[0,0]}
 function worldPos(a){const o=offsetFor(a),p=a.p.position;return {x:p.x+o[0],z:p.z+o[1]}}
 function cameraTo(a){const p=worldPos(a),large=a.room<0&&(a.area==='valley'||secretIds.includes(a.area));camera.position.set(p.x+2.6,a.room>=0?3.8:large?6.5:4.8,p.z+(a.room>=0?5.6:large?10.5:8.3))}
@@ -542,7 +547,7 @@ function markVisited(id){
  const text='🗺️ Mapa<small>'+discovered.size+'/'+mapOrder.length+' lugares</small>';if(mapButton.innerHTML!==text)mapButton.innerHTML=text;
 }
 function openSecretJournal(){
- const entries=secretProgress.discovered.map(id=>'<div class="training-card"><b>'+freeAreas[id].icon+' '+freeAreas[id].name+'</b><br>'+(id==='brumaflor'?'La aldea de las flores y pociones.':id==='nubesol'?(secretProgress.letter==='done'?'✓ Carta entregada.':'Un pequeño pueblo lleno de historias.') :id==='auroral'?(secretProgress.castle?'✓ Sello del castillo obtenido.':'Un castillo por explorar.'):(secretProgress.peaceWins?'✓ Tregua restaurada '+secretProgress.peaceWins+' vez/veces.':'Un misterio entre las banderas.'))+'</div>').join('');
+ const entries=secretProgress.discovered.map(id=>'<div class="training-card"><b>'+freeAreas[id].icon+' '+freeAreas[id].name+'</b><br>'+(id==='brumaflor'?'La aldea de las flores y pociones.':id==='nubesol'?(secretProgress.letter==='done'?'✓ Carta entregada.':'Un pequeño pueblo lleno de historias.') :id==='auroral'?(secretProgress.castle?'✓ Sello del castillo obtenido.':'Un castillo por explorar.'):id==='tregua'?(secretProgress.peaceWins?'✓ Tregua restaurada '+secretProgress.peaceWins+' vez/veces.':'Un misterio entre las banderas.'):id==='lunazul'?(secretProgress.moonStage==='done'?'✓ La flor lunar volvió a brillar.':'Una laguna lejana y silenciosa.'):(secretProgress.echoDone?'✓ Melodía de los ecos restaurada.':'Un jardín que guarda un pequeño misterio.'))+'</div>').join('');
  show('<h2>📒 Diario de descubrimientos</h2><p>Estos lugares secretos no aparecen en el mapa. Descúbrelos caminando por las praderas, no por el tren.</p><p>Explorados: '+secretProgress.discovered.length+' lugares desconocidos</p>'+(!entries?'<p>Aún no has encontrado ningún lugar secreto. ¡Sigue explorando!</p>':entries)+'<button id="journal-map">Volver al mapa</button><button onclick="closeDialog()">Cerrar</button>');
  dialog.querySelector('#journal-map').onclick=openWorldMap;
 }
@@ -750,7 +755,7 @@ function setBattleUI(){
  if(!adventureHud.hidden){
   const h=battle?'<span id="battle-hp">'+('♥'.repeat(battle.hp)+'♡'.repeat(3-battle.hp))+'</span><br>Guardianes '+guardians.filter(g=>g.alive).length+'/3<br>':'';
   const area=chars[active].area;
-  const html=area==='valley'?h+'💎 '+valleyProgress.found.length+'/8 hallados · '+(valleyProgress.wins*3)+' de entrenamiento'+(secretProgress.potions?' · 🧪 '+secretProgress.potions:''):h+'🧪 '+secretProgress.potions+' pociones'+(area==='brumaflor'?' · 🌸 '+secretProgress.herbs.length+'/3':area==='nubesol'?' · ✉️ '+(secretProgress.letter==='done'?'Entregada':secretProgress.letter==='found'?'Encontrada':'Por encontrar'):area==='auroral'?(secretProgress.castle?' · 👑 Sello ✓':' · 👑 Sello pendiente'):area==='tregua'?' · 🛡️ '+secretProgress.peaceWins+' treguas':'');
+  const html=area==='valley'?h+'💎 '+valleyProgress.found.length+'/8 hallados · '+(valleyProgress.wins*3)+' de entrenamiento'+(secretProgress.potions?' · 🧪 '+secretProgress.potions:''):h+'🧪 '+secretProgress.potions+' pociones'+(area==='brumaflor'?' · 🌸 '+secretProgress.herbs.length+'/3':area==='nubesol'?' · ✉️ '+(secretProgress.letter==='done'?'Entregada':secretProgress.letter==='found'?'Encontrada':'Por encontrar'):area==='auroral'?(secretProgress.castle?' · 👑 Sello ✓':' · 👑 Sello pendiente'):area==='tregua'?' · 🛡️ '+secretProgress.peaceWins+' treguas':area==='lunazul'?' · 🪷 '+(secretProgress.moonStage==='done'?'Flor restaurada ✓':secretProgress.moonStage==='offered'?secretProgress.moonPetals.length+'/3 pétalos':'Habla con la cuidadora'):area==='ecos'?' · 🎐 '+(secretProgress.echoDone?'Ecos restaurados ✓':'Escucha a la guardiana'):'');
   if(adventureHud.innerHTML!==html)adventureHud.innerHTML=html;
  }
 }
@@ -951,12 +956,21 @@ function buildSecret(d,id){
   q.lineWidth=width;q.strokeStyle=color;q.lineCap='round';q.beginPath();q.moveTo(px(0),pz(12));q.bezierCurveTo(px(-3),pz(7),px(3),pz(3),px(0),pz(-4));q.stroke();q.beginPath();q.moveTo(px(-12),pz(3));q.quadraticCurveTo(px(-4),pz(5),px(0),pz(2));q.quadraticCurveTo(px(5),pz(0),px(12),pz(3));q.stroke();
  }
  for(let i=0;i<120;i++){const x=(random()-.5)*23,z=(random()-.5)*23;if(Math.abs(x)<2||Math.abs(z-3)<1.5)continue;q.fillStyle=['#eec8db','#fff0ab','#f8e7ca','#c6afd9'][i%4];for(let j=0;j<5;j++){const a=j*Math.PI*2/5;q.beginPath();q.arc(px(x)+Math.cos(a)*3,pz(z)+Math.sin(a)*3,2.7,0,Math.PI*2);q.fill()}q.fillStyle='#e4bb76';q.beginPath();q.arc(px(x),pz(z),2,0,Math.PI*2);q.fill()}
+ if(id==='lunazul'){q.fillStyle='#d2ead6';q.beginPath();q.ellipse(px(-6.4),pz(-3.8),S*4.8,S*4.5,-.2,0,Math.PI*2);q.fill();const water=q.createLinearGradient(px(-10),pz(-8),px(-2),pz(1));water.addColorStop(0,'#6da9c3');water.addColorStop(1,'#a8d7e5');q.fillStyle=water;q.beginPath();q.ellipse(px(-6.4),pz(-3.8),S*4.25,S*3.95,-.2,0,Math.PI*2);q.fill();q.strokeStyle='#e6f4e8';q.lineWidth=3;for(let i=0;i<18;i++){const x=px(-8.7+random()*4.5),z=pz(-6.5+random()*5);q.beginPath();q.ellipse(x,z,6+random()*20,2.2,0,0,Math.PI);q.stroke()}}
+ if(id==='ecos'){q.strokeStyle='#e0d5f1';q.lineWidth=8;q.beginPath();q.ellipse(px(0),pz(-2),S*6,S*5,0,0,Math.PI*2);q.stroke();q.strokeStyle='#dbc9df';q.lineWidth=3;q.beginPath();q.ellipse(px(0),pz(-2),S*7,S*6,0,0,Math.PI*2);q.stroke()}
  if(id==='tregua'){q.strokeStyle='#decfa9';q.lineWidth=5;q.setLineDash([14,9]);q.beginPath();q.ellipse(px(5),pz(4),S*5,S*4,0,0,Math.PI*2);q.stroke();q.setLineDash([])}
  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy());
  const floor=new T.Mesh(new T.PlaneGeometry(24,24),new T.MeshBasicMaterial({map:tx,toneMapped:false}));floor.rotation.x=-Math.PI/2;floor.position.set(d.center,.012,0);d.group.add(floor);
  const prop=(name,x,z,h,w)=>valleySprite(d.group,'scenery/'+name+'.webp',d.center+x,z,h,w);
  for(const [x,z] of [[-11,-9],[11,-9],[-11,8],[10,8],[-9,0],[9,0]])prop('valley-tree',x,z,4.8,5.8);
- if(id==='brumaflor'||id==='nubesol'){
+ if(id==='lunazul'){
+  prop('fountain',2.5,-5.5,2.8,4.4);prop('tree',7,-6,5.1,5.8);prop('valley-rock',-3,1,1.15,2.0);prop('valley-rock',-10,-2,1.2,2.1);prop('village-table',4,1,2.2,2.6);
+  d.landmark={x:d.center,z:-1};questMarker(d.group,'✿',d.center,-1);
+  for(const [i,[x,z]] of [[0,[-6,5]],[1,[7,4]],[2,[4,-7]]])secretItem(id,i,d.center+x,z,'🪷');
+ }else if(id==='ecos'){
+  prop('star-garden',0,-6,7.4,8.8);prop('tree',-7,-4,5.2,5.8);prop('tree',7,-4,5.2,5.8);prop('tree',-7,5,4.3,5.3);prop('tree',7,5,4.3,5.3);prop('valley-shrine',4.5,-.5,3.8,3.6);prop('village-table',-4,1,2.0,2.6);
+  d.landmark={x:d.center,z:-1};questMarker(d.group,'♫',d.center,-1);
+ }else if(id==='brumaflor'||id==='nubesol'){
   prop('secret-cottage',-7,-5,5.8,6.0);prop('secret-cottage',7,-6,5.7,5.9);
   prop('secret-cottage',-7,6,4.5,4.8);
   prop('secret-stall',0,-3.2,4.4,4.75);
@@ -974,10 +988,11 @@ function buildSecret(d,id){
 }
 function updateSecrets(a){
  for(const item of secretPickups){
-  const active=item.zone==='brumaflor'?!secretProgress.herbs.includes(item.idx):secretProgress.letter==='offered';
+  const active=item.zone==='brumaflor'?!secretProgress.herbs.includes(item.idx):item.zone==='lunazul'?secretProgress.moonStage==='offered'&&!secretProgress.moonPetals.includes(item.idx):item.zone==='nubesol'&&secretProgress.letter==='offered';
   item.sprite.visible=active;
   if(active&&a.room<0&&a.area===item.zone&&!battle&&dialog.style.display!=='block'&&dist(item,a.p.position)<.95){
    if(item.zone==='brumaflor'){secretProgress.herbs.push(item.idx);pathToast.textContent='🌸 Flor brillante '+secretProgress.herbs.length+'/3'}
+   else if(item.zone==='lunazul'){secretProgress.moonPetals.push(item.idx);pathToast.textContent='🪷 Pétalo lunar '+secretProgress.moonPetals.length+'/3'}
    else{secretProgress.letter='found';pathToast.textContent='✉️ ¡Carta encontrada!'}
    item.sprite.visible=false;saveSecrets();toastUntil=t+1.6;playChime(76,.16);
   }
@@ -1280,6 +1295,23 @@ function secretPanel(d,title,body,actions=''){
  show('<h2>'+d.icon+' '+title+'</h2><div class="cinema-frame"><img class="cinema-scene" src="scenery/'+d.asset+'.webp" alt=""></div><div class="cinema-dialogue">'+body+'</div>'+actions+'<button onclick="closeDialog()">Seguir explorando</button>');
 }
 function secretDialogue(d){
+ if(d===freeAreas.lunazul){
+  const stage=secretProgress.moonStage,n=secretProgress.moonPetals.length;
+  if(stage==='done'){secretPanel(d,'Luz sobre el agua','<b>Selene:</b> La flor lunar ilumina nuestra laguna. ¡Gracias por recorrer un camino tan largo! 🪷');return}
+  const msg=stage==='none'?'El viento dispersó tres pétalos de la flor lunar. ¿Me ayudas a reunirlos por los senderos?':n===3?'¡Los tres pétalos! ¿Los colocamos juntos en la flor lunar?':'Busca los pétalos brillantes alrededor de la laguna y vuelve conmigo. No necesitas entrar al agua.';
+  secretPanel(d,'Cuidadora de la laguna','<b>Selene:</b> '+msg+'<br><br>🪷 Pétalos: '+n+'/3',stage==='none'?'<button id="moon-offer" class="story-cta">Aceptar misión</button>':n===3?'<button id="moon-finish" class="story-cta">Restaurar flor lunar 🪷</button>':'');
+  const accept=dialog.querySelector('#moon-offer');if(accept)accept.onclick=()=>{secretProgress.moonStage='offered';saveSecrets();closeDialog()};
+  const finish=dialog.querySelector('#moon-finish');if(finish)finish.onclick=()=>{if(secretProgress.moonStage!=='offered'||secretProgress.moonPetals.length!==3)return;secretProgress.moonStage='done';saveSecrets();playChime(84,.25);secretPanel(d,'🪷 ¡Flor lunar restaurada!','<b>Selene:</b> El agua resplandece. Te llevas un recuerdo: el Loto de Luna Azul. ¡Tu diario lo conservará!')};return;
+ }
+ if(d===freeAreas.ecos){
+  if(secretProgress.echoDone){secretPanel(d,'La arboleda vuelve a cantar','<b>Aria:</b> La magia de los ecos sigue despierta. Gracias por recordarnos la canción de los colores. 🎐');return}
+  const colours=[['🌸 Rosa','rosa'],['💎 Azul','azul'],['✨ Dorado','dorado']],sequence=['rosa','azul','dorado'];let step=0;
+  function echoPuzzle(){
+   secretPanel(d,'El enigma de los ecos','<b>Aria:</b> Repite el orden que guardan estos versos: «Primero florece el jardín, luego brilla el lago y al final sale el sol».<br><br>🎐 Ecos: '+step+'/3'+(step===0?'<p>Elige el primer color.</p>':'<p>¡Correcto! Elige el siguiente.</p>'),colours.map(([label,id])=>'<button class="echo-choice" data-colour="'+id+'">'+label+'</button>').join(''));
+   dialog.querySelectorAll('.echo-choice').forEach(b=>b.onclick=()=>{if(b.dataset.colour!==sequence[step]){step=0;secretPanel(d,'Escucha de nuevo','<b>Aria:</b> No pasa nada, el bosque espera. Los versos te ayudarán.','<button id="echo-retry" class="story-cta">Intentar de nuevo</button>');dialog.querySelector('#echo-retry').onclick=echoPuzzle;return}step++;if(step<sequence.length){echoPuzzle();return}secretProgress.echoDone=true;saveSecrets();playChime(84,.25);secretPanel(d,'🎐 ¡Ecos restaurados!','<b>Aria:</b> ¡Lo recordaste! La brisa mueve las campanas del jardín. Te regalo el Cascabel de los Ecos para tu colección.')});
+  }
+  echoPuzzle();return;
+ }
  if(d===freeAreas.brumaflor){
   const n=secretProgress.herbs.length;
   secretPanel(d,'Boticaria de Brumaflor','<b>Lina:</b> ¡Hola, viajera! Las flores brillantes crecen por toda la aldea. Trae tres y prepararé una poción que recupera dos corazones en combate.<br><br>🌸 Flores: '+n+'/3 · 🧪 Pociones: '+secretProgress.potions+'/3',n===3?'<button id="brew-potion" class="story-cta" '+(secretProgress.potions>=3?'disabled':'')+'>'+ (secretProgress.potions>=3?'Bolsa llena':'🧪 Preparar poción')+'</button>':'<p>Explora las casitas y los senderos. Busca las flores iluminadas.</p>');
@@ -1329,7 +1361,7 @@ function revisitRival(d,id){
  const offer=dialog.querySelector('#rival-offer');if(offer)offer.onclick=()=>{v.quest='offered';saveVisits();revisitRival(d,id)};
  const receive=dialog.querySelector('#rival-reward');if(receive)receive.onclick=()=>{v.quest='done';saveVisits();show('<h2>🎁 ¡Misión cumplida!</h2><p>'+reward+' se ha guardado en tu colección.</p><button id="rival-keepsakes">🎒 Ver recuerdos</button><button onclick="closeDialog()">Continuar</button>');dialog.querySelector('#rival-keepsakes').onclick=openKeepsakes};
 }
-function openKeepsakes(){show('<h2>🎒 Mis recuerdos</h2><p>'+(followVisits.urban.quest==='done'?'🎧 Insignia de True Damage ✓':'🎧 Insignia de True Damage · pendiente')+'</p><p>'+(followVisits.gala.quest==='done'?'💚 Broche de HEARTSTEEL ✓':'💚 Broche de HEARTSTEEL · pendiente')+'</p><p>🧪 Pociones mágicas: '+secretProgress.potions+'/3</p><p>'+villageCoins()+'</p>'+(villageState.lantern?'<p>🏮 Farol dorado ✓</p>':'')+(villageState.ribbon?'<p>🌸 Cinta de flores ✓</p>':'')+(secretProgress.letter==='done'?'<p>🏡 Sello de Nubesol ✓</p>':'')+(secretProgress.castle?'<p>👑 Sello de Aurora ✓</p>':'')+(secretProgress.peaceWins?'<p>🕊️ Emblema de la Tregua ✓</p>':'')+'<button id="keepsake-journal">📒 Diario</button><button onclick="closeDialog()">Cerrar</button>');dialog.querySelector('#keepsake-journal').onclick=openSecretJournal}
+function openKeepsakes(){show('<h2>🎒 Mis recuerdos</h2><p>'+(followVisits.urban.quest==='done'?'🎧 Insignia de True Damage ✓':'🎧 Insignia de True Damage · pendiente')+'</p><p>'+(followVisits.gala.quest==='done'?'💚 Broche de HEARTSTEEL ✓':'💚 Broche de HEARTSTEEL · pendiente')+'</p><p>🧪 Pociones mágicas: '+secretProgress.potions+'/3</p><p>'+villageCoins()+'</p>'+(villageState.lantern?'<p>🏮 Farol dorado ✓</p>':'')+(villageState.ribbon?'<p>🌸 Cinta de flores ✓</p>':'')+(secretProgress.letter==='done'?'<p>🏡 Sello de Nubesol ✓</p>':'')+(secretProgress.castle?'<p>👑 Sello de Aurora ✓</p>':'')+(secretProgress.peaceWins?'<p>🕊️ Emblema de la Tregua ✓</p>':'')+(secretProgress.moonStage==='done'?'<p>🪷 Loto de Luna Azul ✓</p>':'')+(secretProgress.echoDone?'<p>🎐 Cascabel de los Ecos ✓</p>':'')+'<button id="keepsake-journal">📒 Diario</button><button onclick="closeDialog()">Cerrar</button>');dialog.querySelector('#keepsake-journal').onclick=openSecretJournal}
 function startRivalQuest(d,id){
  if(adventure[id]){revisitRival(d,id);return}
  cinematic([{title:'Un encuentro inesperado',bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:d.rival,line:d.intro},{title:'Una mano amiga',bg:d.asset,portrait:outfitURL(active,chars[active].style).replace('avatars/','').replace('.webp',''),speaker:profiles[active].name,line:'¡Claro! Te ayudaré. Vamos a buscarlo.'},{title:'Ahora controlas a '+d.rival,bg:d.asset,portrait:d.rivalAsset+'-rival',speaker:'Misión',line:'Usa las flechas para llegar a la caja 📦. Recógela y regresa a la estrella ✦.'}],()=>{
