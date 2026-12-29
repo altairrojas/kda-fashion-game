@@ -6,10 +6,6 @@ import {createWorldWeather} from './world-weather.js';
 import {createCucumberGarden} from './cucumber-garden.js';
 import {createCucumberKitchen} from './cucumber-kitchen.js';
 import {createHomeDecor} from './home-decor.js';
-import {createCozyWorld} from './cozy-world.js';
-import {createCozyCharacter,createCozyFox} from './cozy-characters.js';
-let graphics3D=true;try{graphics3D=localStorage.getItem('kda-graphics-mode')!=='2d'}catch{}
-const cozyWorld=createCozyWorld(T),cozyExtras=[];
 const scene=new T.Scene();scene.background=new T.Color(0xe7dff6);scene.fog=new T.Fog(0xe7dff6,35,80);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(r.domElement);scene.add(new T.HemisphereLight(0xfff4ff,0xb4b0d1,2.3));const sun=new T.DirectionalLight(0xfff0dc,3);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});scene.add(sun);
 // Anime-style stepped lighting, shared across meshes.
 const ramp=new T.DataTexture(new Uint8Array([85,150,220,255]),4,1,T.RedFormat);ramp.minFilter=T.NearestFilter;ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
@@ -18,9 +14,6 @@ r.outputColorSpace=T.SRGBColorSpace;
 r.setClearColor(0xe7dff6);
 sun.intensity=2.5;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;scene.children.find(o=>o.isHemisphereLight).intensity=1.65;
 const rim=new T.DirectionalLight(0xffd5ed,1.1);rim.position.set(7,6,-9);scene.add(rim);
-const hemi=scene.children.find(o=>o.isHemisphereLight);function setLook(){scene.background.set(graphics3D?0xd9e8f0:0xe7dff6);scene.fog.color.copy(scene.background);sun.intensity=graphics3D?2.2:2.5;hemi.intensity=graphics3D?1.65:1.65;hemi.color.set(graphics3D?0xfff4e6:0xfff4ff);hemi.groundColor.set(graphics3D?0x96aa8e:0xb4b0d1);rim.intensity=graphics3D?.46:1.1;r.toneMappingExposure=graphics3D?1.0:1.15;r.shadowMap.enabled=!graphics3D;r.setPixelRatio(Math.min(devicePixelRatio,graphics3D?1.3:2));cozyWorld.mode(graphics3D);for(const m of cozyExtras)m.visible=graphics3D;document.body.dataset.graphics=graphics3D?'3d':'2d'}
-function cozyExtra(parent,name,x,z,h,w){const m=cozyWorld.model(name,h,w);m.position.set(x,.03,z);m.visible=graphics3D;parent.add(m);cozyExtras.push(m);return m}
-setLook();
 function mesh(g,c,p,x,y,z){let m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m}const box=(p,c,x,y,z,a,b,d)=>mesh(new T.BoxGeometry(a,b,d),c,p,x,y,z);const ball=(p,c,x,y,z,a,b=a,d=a)=>{let m=mesh(new T.SphereGeometry(1,32,24),c,p,x,y,z);m.scale.set(a,b,d);return m};const cyl=(p,c,x,y,z,a,b,h)=>mesh(new T.CylinderGeometry(a,b,h,32),c,p,x,y,z);
 function sign(p,text,x,y,z,color){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='#fff5e9';q.fillRect(0,0,512,128);q.fillStyle=color;q.font='bold 40px sans-serif';q.textAlign='center';q.fillText(text,256,78);let m=new T.Mesh(new T.PlaneGeometry(5,1.25),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));m.position.set(x,y,z);p.add(m)}
 
@@ -68,14 +61,13 @@ function scenery(name,x,z,height,width,face=false){
  sprite.position.set(x,.02,z);sprite.scale.set(width,height,1);sprite.visible=false;outside.add(sprite);if(face)sceneryFacing.push(sprite);
  let promise=sceneryTextures.get(name);
  if(!promise){promise=new Promise((resolve,reject)=>{new T.TextureLoader().load('scenery/'+name+'.webp',texture=>{texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy());resolve(texture)},undefined,reject)});sceneryTextures.set(name,promise);}
- sceneryReady.push(promise.then(texture=>{sprite.material.map=texture;sprite.material.needsUpdate=true;sprite.visible=true;}));cozyWorld.bind(sprite,name,height,width);return sprite;
+ sceneryReady.push(promise.then(texture=>{sprite.material.map=texture;sprite.material.needsUpdate=true;sprite.visible=true;}));return sprite;
 }
 scenery('pepino',-5,-3.9,5.6,6.35);
 scenery('ramen',5,-3.9,5.6,6.35);
 scenery('fountain',0,-1.8,1.9,3.0,true);
 for(const x of [-10.5,10.5])for(const z of [-8,-1,6,12])scenery('tree',x,z,4.2,5.5,true);
 for(const x of [-7.5,-1.8,2.0,7.5])scenery('tree',x,-10.6,5.0,6.5,true);
-for(const x of [-8.1,8.1]){for(const z of [0,8.6])cozyExtra(outside,'lamp',x,z,2.3,.55);for(const z of [-4.5,5.5,10.5])cozyExtra(outside,'flowerbed',x,z,.68,1.6);cozyExtra(outside,'bench',x*.73,8,1.12,1.7)}
 Promise.allSettled(sceneryReady).then(results=>document.body.dataset.sceneryReady=results.every(x=>x.status==='fulfilled')?'true':'error');
 const rooms=[];for(let i=0;i<2;i++){let g=new T.Group();g.position.set(i?40:-40,0,0);scene.add(g);rooms.push(g);let c=i?0xffc47d:0x9dcf92;box(g,0xffeee0,0,-.1,0,12,.2,12);box(g,c,0,2.4,-6,12,4.8,.3);box(g,c,-6,2.4,0,.3,4.8,12);box(g,c,6,2.4,0,.3,4.8,12);sign(g,i?'Like the Ramen':'Pepino Couture',0,3.7,-5.8,'#65416d');for(let x of [-4,4]){box(g,0xf4d8b9,x,.5,-4,2,1,1.2);cyl(g,0xc9a76e,x,2,-4,.05,.05,2);for(let j=0;j<3;j++){let d=cyl(g,[c,0xe7b5e8,0xffe4a1][j],x-.6+j*.6,1.8,-4,.16,.3,.65);}}box(g,0xe8c4e9,0,.04,1,5,.08,5);box(g,0xc3e5ee,4,2,2,.12,3,2);box(g,0xfff4df,-4,.55,2,2,1,1.4);ball(g,0xf4bad8,-4,1.1,2,.5,.2,.5);}
 const chars=[];
@@ -148,8 +140,6 @@ const ready=[];
 // Every outfit has its own complete illustrated sprite, not a recolored copy.
 const styleKeys=['tema','gala','pijama','original','viaje'];
 function outfitURL(i,n){return 'avatars/'+profiles[i].asset+(n===3?'':'-'+styleKeys[n])+'.webp'}
-function wardrobeImage(i,n){return graphics3D?'cozy-thumbs/'+profiles[i].asset+(n===3?'':'-'+styleKeys[n])+'.webp':outfitURL(i,n)}
-function wardrobeImageTag(i,n){return '<img src="'+wardrobeImage(i,n)+'" onerror="this.onerror=null;this.src=\''+outfitURL(i,n)+'\'" alt="">'}
 function outfitName(i,n){return n===4?rewards[i]?.name:n===0?profiles[i].theme:styleNames[n]}
 function applyOutfit(character,n){
   const item=character.textureCache.get(n);if(!item)return false;
@@ -158,7 +148,7 @@ function applyOutfit(character,n){
   character.sprite.scale.set(avatarHeight*item.img.width/item.img.height,avatarHeight,1);
   character.pose='idle';
   character.sprite.visible=true;character.placeholder.visible=false;
-  character.appliedStyle=n;character.appliedURL=item.url;character.cozy?.userData.setStyle(n);
+  character.appliedStyle=n;character.appliedURL=item.url;
   return true;
 }
 function doll(i){
@@ -170,8 +160,7 @@ function doll(i){
   // Accessible, readable fallback while the artwork loads.
   const placeholder=new T.Group();p.add(placeholder);ball(placeholder,designs[i].skin,0,2.15,0,.25,.32,.25);box(placeholder,designs[i].coat,0,1.4,0,.55,.85,.4);
   for(const side of [-1,1]){box(placeholder,0x292331,side*.16,.55,0,.22,1.12,.25);box(placeholder,designs[i].coat,side*.37,1.36,0,.20,.70,.23);}
-  const cozy=createCozyCharacter(T,profile.asset,3,avatarHeight);p.add(cozy);cozy.visible=graphics3D;
-  const a={p,sprite,cozy,placeholder,shadow,ring,index:i,pose:'idle',poseFrames:null,walkPhase:0,blinkAt:1.7+i*.91,blinkUntil:0,waveAt:0,waveUntil:0,style:3,room:-1,area:'plaza',profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
+  const a={p,sprite,placeholder,shadow,ring,index:i,pose:'idle',poseFrames:null,walkPhase:0,blinkAt:1.7+i*.91,blinkUntil:0,waveAt:0,waveUntil:0,style:3,room:-1,area:'plaza',profile,textureCache:new Map(),appliedStyle:null,appliedURL:null};
   poseReady.push(loadPoses(i).then(frames=>{a.poseFrames=frames}));
   if(rewards[i])poseReady.push(loadFrameStrip('animations/'+profile.asset+'-viaje.webp',poseNames).then(frames=>{a.extraPoseFrames=frames}));
   for(const style of (rewards[i]?[3,0,1,2,4]:[3,0,1,2])){
@@ -202,7 +191,7 @@ let tail=ball(foxPlaceholder,0xf5a33e,.43,.40,-.32,.26,.27,.52);tail.rotation.y=
 const nubiShadow=new T.Mesh(new T.CircleGeometry(.37,32),new T.MeshBasicMaterial({color:0x665275,transparent:true,opacity:.20,depthWrite:false}));
 nubiShadow.rotation.x=-Math.PI/2;nubiShadow.position.y=.025;nubiShadow.scale.set(1.35,.75,1);fox.add(nubiShadow);
 const nubiSprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.025,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
-nubiSprite.rotation.order='YXZ';nubiSprite.position.y=.035;nubiSprite.visible=false;fox.add(nubiSprite);const nubiCozy=createCozyFox(T,1.2);fox.add(nubiCozy);
+nubiSprite.rotation.order='YXZ';nubiSprite.position.y=.035;nubiSprite.visible=false;fox.add(nubiSprite);
 const nubiImage=new Image(),nubiPoses={};let nubiPose='idle',nubiUntil=0;
 const nubiButton=document.querySelector('#nubi-greet');
 nubiImage.onload=()=>{const tex=new T.Texture(nubiImage);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
@@ -345,7 +334,7 @@ const selectButton=document.querySelector('#switch');
 function updateHUD(){const p=profiles[active],a=chars[active];who.textContent=p.icon+' '+p.name;look.textContent=a.appliedStyle===a.style?outfitName(active,a.style):'Cargando atuendo…';document.body.dataset.outfit=a.appliedURL||'';chars.forEach((c,i)=>c.ring.visible=i===active);selectButton.setAttribute('aria-label','Cambiar personaje, actual '+p.name);document.querySelector('#contest').textContent=challenge?'🏆 '+challenge.name:'🏆 Competir';document.querySelector('#contest').setAttribute('aria-label',challenge?'Competir: '+challenge.name:'Competir');updateStoryHUD();updateAdventureHUD()}
 function clearKeys(){keys={}}
 function switchTo(i){if(rivalControl||battle)return;dancing=0;active=i;clearKeys();updateHUD();save();closeDialog();cameraTo(chars[i])}
-selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'>'+wardrobeImageTag(i,chars[i].style)+'<span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
+selectButton.onclick=()=>show('<h2>Elige tu idol</h2><div class="char-picker">'+profiles.map((p,i)=>'<button onclick="selectIdol('+i+')" '+(i===active?'aria-current="true"':'')+'><img src="'+outfitURL(i,chars[i].style)+'" alt=""><span>'+p.name+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 window.selectIdol=switchTo;
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -369,7 +358,7 @@ function openWardrobe(){
  const themeHint=challenge?'<div class="challenge-tag">'+challenge.icon+' Reto: '+challenge.name+'</div>':'';
  if(rivalControl)return;
  const choices=rewards[active]?[3,0,1,2,4]:[3,0,1,2];
- show('<h2>Armario de '+profiles[active].name+'</h2>'+themeHint+'<p>Elige tu atuendo. Los de viaje se ganan explorando.</p><div class="char-picker outfit-picker">'+choices.map(n=>'<button class="'+(!isStyleAvailable(active,n)?'locked-look':'')+'" onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+' data-match="'+(challenge?.style===n)+'">'+wardrobeImageTag(active,n)+'<span>'+(!isStyleAvailable(active,n)?'🔒 ':'')+outfitName(active,n)+(challenge?.style===n?' <small class="match-label">✓ Tema</small>':'')+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
+ show('<h2>Armario de '+profiles[active].name+'</h2>'+themeHint+'<p>Elige tu atuendo. Los de viaje se ganan explorando.</p><div class="char-picker outfit-picker">'+choices.map(n=>'<button class="'+(!isStyleAvailable(active,n)?'locked-look':'')+'" onclick="dress('+n+')" '+(chars[active].style===n?'aria-current="true"':'')+' data-match="'+(challenge?.style===n)+'"><img src="'+outfitURL(active,n)+'" alt=""><span>'+(!isStyleAvailable(active,n)?'🔒 ':'')+outfitName(active,n)+(challenge?.style===n?' <small class="match-label">✓ Tema</small>':'')+'</span></button>').join('')+'</div><button onclick="closeDialog()">Cerrar</button>');
 }
 document.querySelector('#wardrobe').onclick=openWardrobe;
 function chooseChallenge(){
@@ -378,7 +367,7 @@ function chooseChallenge(){
 function prepareChallenge(){
  if(!challenge)return chooseChallenge();
  const matches=chars.filter(c=>c.style===challenge.style).length;
- show('<h2>'+challenge.icon+' Reto: '+challenge.name+'</h2><p>'+challenge.hint+' Toca una idol para elegir su atuendo.</p><div class="char-picker challenge-cards">'+profiles.map((p,i)=>'<button data-idol="'+i+'" data-match="'+(chars[i].style===challenge.style)+'" onclick="prepareIdol('+i+')">'+wardrobeImageTag(i,chars[i].style)+'<span>'+p.name+'</span><small>'+outfitName(i,chars[i].style)+' · '+(chars[i].style===challenge.style?'✓ Lista':'Cambiar')+'</small></button>').join('')+'</div><p>'+matches+' de 4 listas para el tema</p><div class="challenge-actions"><button id="judge" onclick="judgeChallenge()">🏆 Juzgar</button><button onclick="chooseChallenge()">Otro tema</button><button onclick="closeDialog()">Cerrar</button></div>');
+ show('<h2>'+challenge.icon+' Reto: '+challenge.name+'</h2><p>'+challenge.hint+' Toca una idol para elegir su atuendo.</p><div class="char-picker challenge-cards">'+profiles.map((p,i)=>'<button data-idol="'+i+'" data-match="'+(chars[i].style===challenge.style)+'" onclick="prepareIdol('+i+')"><img src="'+outfitURL(i,chars[i].style)+'" alt=""><span>'+p.name+'</span><small>'+outfitName(i,chars[i].style)+' · '+(chars[i].style===challenge.style?'✓ Lista':'Cambiar')+'</small></button>').join('')+'</div><p>'+matches+' de 4 listas para el tema</p><div class="challenge-actions"><button id="judge" onclick="judgeChallenge()">🏆 Juzgar</button><button onclick="chooseChallenge()">Otro tema</button><button onclick="closeDialog()">Cerrar</button></div>');
 }
 window.chooseChallenge=chooseChallenge;
 window.selectChallenge=i=>{const selected=challenges[i];if(!selected)return;challenge=selected;updateHUD();save();prepareChallenge()};
@@ -545,7 +534,7 @@ function areaBounds(id){const c=areaInfo(id).center;return areaInfo(id).secret?{
 const worldOffsets={plaza:[0,0],garden:[-19.5-170,0],urban:[-34.5-90,0],cafe:[19.5-210,0],gala:[34.5-130,0],valley:[-250,-22.8],brumaflor:[-370,-22],nubesol:[-370,36],auroral:[-410,-59],tregua:[-406,-22],lunazul:[-490,112],ecos:[-530,-116],wild:[0,0]};
 function offsetFor(a){return a.room>=0?[0,0]:worldOffsets[a.area]||[0,0]}
 function worldPos(a){const o=offsetFor(a),p=a.p.position;return {x:p.x+o[0],z:p.z+o[1]}}
-function cameraTo(a){const p=worldPos(a),large=a.room<0&&(a.area==='valley'||secretIds.includes(a.area));if(graphics3D)camera.position.set(p.x+(a.room>=0?3.0:3.8),a.room>=0?5.7:8.5,p.z+(a.room>=0?7.0:12.0));else camera.position.set(p.x+2.6,a.room>=0?3.8:large?6.5:4.8,p.z+(a.room>=0?5.6:large?10.5:8.3))}
+function cameraTo(a){const p=worldPos(a),large=a.room<0&&(a.area==='valley'||secretIds.includes(a.area));camera.position.set(p.x+2.6,a.room>=0?3.8:large?6.5:4.8,p.z+(a.room>=0?5.6:large?10.5:8.3))}
 function boundsWorld(id){const b=areaBounds(id),o=worldOffsets[id];return {minX:b.minX+o[0],maxX:b.maxX+o[0],minZ:b.minZ+o[1],maxZ:b.maxZ+o[1]}}
 function regionAt(x,z){
  for(const id of ['plaza','valley','garden','cafe','urban','gala',...secretIds]){const b=boundsWorld(id);if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ)return id}
@@ -572,8 +561,8 @@ function openWorldMap(){
  }).join('');
  const map='<svg id="world-map" viewBox="0 0 320 227" role="img" aria-label="Mapa de seis lugares conectados a pie"><defs><pattern id="map-grass" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="1.5" fill="#b4c89b" opacity=".5"/><circle cx="18" cy="19" r="1" fill="#d6c5a5"/></pattern></defs><rect x="0" y="0" width="320" height="227" fill="url(#map-grass)"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#af946e" stroke-width="11" stroke-linecap="round"/><path d="M40 100 Q25 138 78 175 Q115 190 160 139 Q205 190 242 175 Q295 138 280 100 M160 139 L160 27" fill="none" stroke="#e9cea4" stroke-width="7" stroke-linecap="round"/><path d="M40 100 Q95 74 160 103 Q225 74 280 100 M160 139 L160 103" fill="none" stroke="#9889b5" stroke-width="2.5" stroke-dasharray="4 4"/><text x="105" y="83" font-size="10" fill="#6e5b81" text-anchor="middle">🚆 Tren</text>'+nodes+(here==='wild'?'<g><circle cx="160" cy="209" r="8" fill="#a976d3"/><text x="160" y="213" text-anchor="middle" font-size="10">★</text><text x="173" y="213" font-size="10">Praderas libres</text></g>':'')+'<text x="10" y="13" font-size="9" fill="#8e7e68">O ←</text><text x="311" y="13" font-size="9" fill="#8e7e68" text-anchor="end">→ E</text></svg>';
  const exits=connections[here]||{},returnPoint=worldPos(a),returnInfo=here==='wild'||secretIds.includes(here)?'<p>La plaza está a '+Math.round(Math.hypot(returnPoint.x,returnPoint.z))+' pasos: '+(returnPoint.z>2?'↑ norte ':returnPoint.z< -2?'↓ sur ':'')+(returnPoint.x>2?'← oeste':returnPoint.x< -2?'→ este':'')+'</p>':'',exitRows=Object.entries(exits).map(([side,id])=>{const dest=areaInfo(id),required=dest.style;return '<div><b>'+directionNames[side]+':</b> '+dest.name+(Number.isInteger(required)?'<br>👗 '+styleNames[required]+(chars[active].style===required?' · ✓':' · 🔒'):'')+'</div>'}).join('');
- show('<h2>🗺️ Mapa del mundo</h2><div class="map-here">★ Estás en '+areaInfo(here).name+'</div>'+map+'<p class="map-legend">Línea dorada: caminar · Línea punteada: tren</p><p class="map-progress">'+discovered.size+' de '+mapOrder.length+' lugares descubiertos'+(discovered.size===mapOrder.length?' · ¡Exploradora! ✨':'')+'</p><div class="map-routes">'+exitRows+'</div>'+returnInfo+'<p>🥒 Huerto de pepinos: al sur del Jardín de estrellas. Camina hacia el puntito verde del minimapa. 🏡 Tu Casa de K/DA: hacia el lado derecho del jardín (puntito dorado), cerca del huerto.</p><p>Explora en cualquier dirección, incluso fuera de las rutas. Los lugares están conectados en un mismo mundo; el tren es opcional.</p><button id="graphics-toggle">'+(graphics3D?'🎨 Volver a vista ilustrada 2D':'🌿 Activar mundo acogedor 3D')+'</button><button id="secret-journal">📒 Diario de descubrimientos</button><button id="map-keepsakes">🎒 Mis recuerdos</button><button onclick="closeDialog()">Cerrar mapa</button>');
- dialog.classList.add('map-mode');dialog.querySelector('#map-keepsakes').onclick=openKeepsakes;dialog.querySelector('#secret-journal').onclick=openSecretJournal;dialog.querySelector('#graphics-toggle').onclick=()=>{graphics3D=!graphics3D;try{localStorage.setItem('kda-graphics-mode',graphics3D?'3d':'2d')}catch{}setLook();closeDialog()};
+ show('<h2>🗺️ Mapa del mundo</h2><div class="map-here">★ Estás en '+areaInfo(here).name+'</div>'+map+'<p class="map-legend">Línea dorada: caminar · Línea punteada: tren</p><p class="map-progress">'+discovered.size+' de '+mapOrder.length+' lugares descubiertos'+(discovered.size===mapOrder.length?' · ¡Exploradora! ✨':'')+'</p><div class="map-routes">'+exitRows+'</div>'+returnInfo+'<p>🥒 Huerto de pepinos: al sur del Jardín de estrellas. Camina hacia el puntito verde del minimapa. 🏡 Tu Casa de K/DA: hacia el lado derecho del jardín (puntito dorado), cerca del huerto.</p><p>Explora en cualquier dirección, incluso fuera de las rutas. Los lugares están conectados en un mismo mundo; el tren es opcional.</p><button id="secret-journal">📒 Diario de descubrimientos</button><button id="map-keepsakes">🎒 Mis recuerdos</button><button onclick="closeDialog()">Cerrar mapa</button>');
+ dialog.classList.add('map-mode');dialog.querySelector('#map-keepsakes').onclick=openKeepsakes;dialog.querySelector('#secret-journal').onclick=openSecretJournal;
 }
 mapButton.onclick=openWorldMap;markVisited('plaza');
 
@@ -584,7 +573,7 @@ function travelProp(group,name,x,z,height,width,face=false){
  const sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.025,depthWrite:true,toneMapped:false,side:T.DoubleSide}));
  sprite.position.set(x,.035,z);sprite.scale.set(width,height,1);sprite.visible=false;group.add(sprite);
  travelLoads.push(new Promise((resolve,reject)=>new T.TextureLoader().load('scenery/'+name+'.webp',tex=>{tex.colorSpace=T.SRGBColorSpace;sprite.material.map=tex;sprite.material.needsUpdate=true;sprite.visible=true;resolve()},undefined,reject)));
- if(face)sceneryFacing.push(sprite);cozyWorld.bind(sprite,name,height,width);return sprite;
+ if(face)sceneryFacing.push(sprite);return sprite;
 }
 travelProp(outside,'train',plazaTrain.x-2.5,plazaTrain.z-.4,2.5,3.5);
 function districtFloor(d){
@@ -618,7 +607,7 @@ for(const [id,d] of Object.entries(districts)){
  const p=new T.Group();p.position.set(d.home.x,0,d.home.z);d.group.add(p);
  const shadow=new T.Mesh(new T.CircleGeometry(.4,36),new T.MeshBasicMaterial({color:0x665275,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.07;p.add(shadow);
  const sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.018,depthWrite:false,toneMapped:false,side:T.DoubleSide}));sprite.position.y=.04;sprite.visible=false;p.add(sprite);
- const cozy=createCozyCharacter(T,d.rivalAsset,3,2.8);p.add(cozy);d.actor={p,sprite,cozy,area:id,room:-1,frames:null,pose:null,phase:0};
+ d.actor={p,sprite,area:id,room:-1,frames:null,pose:null,phase:0};
  travelLoads.push(loadFrameStrip('animations/'+d.rivalAsset+'-rival.webp',['idle','step-left','step-right']).then(frames=>{d.actor.frames=frames;setRivalPose(d.actor,'idle');sprite.visible=true}));
 }
 
@@ -642,7 +631,7 @@ function valleySprite(group,url,x,z,height,width){
  sprite.position.set(x,.045,z);sprite.scale.set(width,height,1);sprite.visible=false;group.add(sprite);sceneryFacing.push(sprite);
  let loader=valleyTextureCache.get(url);
  if(!loader){loader=new Promise((resolve,reject)=>new T.TextureLoader().load(url,tex=>{tex.colorSpace=T.SRGBColorSpace;resolve(tex)},undefined,reject));valleyTextureCache.set(url,loader)}
- travelLoads.push(loader.then(tex=>{sprite.material.map=tex;sprite.material.needsUpdate=true;sprite.visible=true}));const asset=url.split('/').pop().replace('.webp','');if(url.startsWith('avatars/')&&asset!=='crystal-guardian'){const id=asset.replace(/-(?:td|npc|village|rival)$/,'');cozyWorld.bind(sprite,id,height,width,{character:true,model:createCozyCharacter(T,id,3,height)})}else cozyWorld.bind(sprite,asset==='crystal-guardian'?'guardian':asset,height,width);return sprite;
+ travelLoads.push(loader.then(tex=>{sprite.material.map=tex;sprite.material.needsUpdate=true;sprite.visible=true}));return sprite;
 }
 // True Damage's new designs are separate from the K/DA wardrobe.
 for(const npc of [
@@ -699,7 +688,7 @@ function buildValley(d){
  const grassArt=document.createElement('canvas');grassArt.width=128;grassArt.height=96;const g=grassArt.getContext('2d');
  for(let i=0;i<17;i++){const x=13+rnd()*102,h=18+rnd()*48;g.fillStyle=['#77a65d','#8ab86b','#a5c977','#5e964e'][i%4];g.beginPath();g.moveTo(x,86);g.quadraticCurveTo(x-10,75-h/2,x+(rnd()-.5)*35,86-h);g.quadraticCurveTo(x+7,81-h/2,x+5,86);g.fill()}
  const gt=new T.CanvasTexture(grassArt);gt.colorSpace=T.SRGBColorSpace;
- for(let i=0;i<75;i++){const x=(rnd()-.5)*42,z=(rnd()-.5)*36;if(Math.abs(x)<3||Math.hypot((x+12)/5,(z+5)/4)<1.15)continue;const clump=new T.Mesh(new T.PlaneGeometry(1.05,.78).translate(0,.5,0),new T.MeshBasicMaterial({map:gt,transparent:true,alphaTest:.04,depthWrite:true,toneMapped:false,side:T.DoubleSide}));clump.position.set(d.center+x,.02,z);d.group.add(clump);sceneryFacing.push(clump);cozyWorld.bind(clump,'grass',.42,.7)}
+ for(let i=0;i<75;i++){const x=(rnd()-.5)*42,z=(rnd()-.5)*36;if(Math.abs(x)<3||Math.hypot((x+12)/5,(z+5)/4)<1.15)continue;const clump=new T.Mesh(new T.PlaneGeometry(1.05,.78).translate(0,.5,0),new T.MeshBasicMaterial({map:gt,transparent:true,alphaTest:.04,depthWrite:true,toneMapped:false,side:T.DoubleSide}));clump.position.set(d.center+x,.02,z);d.group.add(clump);sceneryFacing.push(clump)}
  for(const [name,x,z,asset] of [['Ekko',-2.8,7.5,'ekko-npc'],['Ezreal',7,-3,'ezreal-npc']]){
   const sprite=valleySprite(d.group,'avatars/'+asset+'.webp',d.center+x,z,2.85,1.42);const npc={name,x:d.center+x,z,asset,sprite};valleyNpcs.push(npc);
   if(name==='Ekko'){sprite.scale.set(2.85*330/520,2.85,1);travelLoads.push(loadFrameStrip('animations/ekko-td.webp',['idle','wave']).then(f=>{npc.frames=f}));}
@@ -709,13 +698,13 @@ function buildValley(d){
  for(let i=0;i<wildGroups.length;i++){
   const [species,[x,z],height]=wildGroups[i],sprite=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({transparent:true,alphaTest:.022,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
   sprite.position.set(d.center+x,.04,z);sprite.scale.set(height,height,1);sprite.visible=false;d.group.add(sprite);sceneryFacing.push(sprite);
-  cozyWorld.bind(sprite,species,height,height);const animal={species,x:d.center+x,z,phase:i*1.35,sprite,frames:null,current:null};wildAnimals.push(animal);
+  const animal={species,x:d.center+x,z,phase:i*1.35,sprite,frames:null,current:null};wildAnimals.push(animal);
   let promise=wildCache.get(species);if(!promise){promise=loadFrameStrip('animations/'+species+'-wild.webp',['idle','action']);wildCache.set(species,promise)}
   travelLoads.push(promise.then(frames=>{animal.frames=frames;setWildPose(animal,'idle');sprite.visible=true}));
  }
  const gemArt=document.createElement('canvas');gemArt.width=96;gemArt.height=128;const c=gemArt.getContext('2d');c.fillStyle='#e2f7ff';c.strokeStyle='#8b65c4';c.lineWidth=4;c.beginPath();c.moveTo(48,4);c.lineTo(83,39);c.lineTo(48,121);c.lineTo(13,39);c.closePath();c.fill();c.stroke();c.fillStyle='#b78de8';c.beginPath();c.moveTo(48,4);c.lineTo(48,121);c.lineTo(83,39);c.fill();c.fillStyle='#fff4bc';c.beginPath();c.arc(29,34,6,0,Math.PI*2);c.fill();
  const gemTex=new T.CanvasTexture(gemArt);gemTex.colorSpace=T.SRGBColorSpace;
- crystalSpots.forEach(([x,z],i)=>{const m=new T.Mesh(new T.PlaneGeometry(.42,.6).translate(0,.5,0),new T.MeshBasicMaterial({map:gemTex,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false}));m.position.set(d.center+x,.12,z);m.visible=!valleyProgress.found.includes(i);d.group.add(m);sceneryFacing.push(m);cozyWorld.bind(m,'crystal',.6,.42);valleyCrystals.push({i,x:d.center+x,z,m})});
+ crystalSpots.forEach(([x,z],i)=>{const m=new T.Mesh(new T.PlaneGeometry(.42,.6).translate(0,.5,0),new T.MeshBasicMaterial({map:gemTex,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false}));m.position.set(d.center+x,.12,z);m.visible=!valleyProgress.found.includes(i);d.group.add(m);sceneryFacing.push(m);valleyCrystals.push({i,x:d.center+x,z,m})});
  for(let i=0;i<3;i++){
   const g=new T.Group();d.group.add(g);g.visible=false;
   const sprite=valleySprite(g,'avatars/crystal-guardian.webp',0,0,1.2,1.3);sceneryFacing.pop();
@@ -960,7 +949,7 @@ function secretItem(zone,idx,x,z,emoji){
  const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');const glow=q.createRadialGradient(64,64,6,64,64,64);glow.addColorStop(0,'#fdf3bfcc');glow.addColorStop(1,'#ffffff00');q.fillStyle=glow;q.fillRect(0,0,128,128);q.font='69px system-ui';q.textAlign='center';q.textBaseline='middle';q.fillText(emoji,64,65);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Mesh(new T.PlaneGeometry(.95,.95).translate(0,.5,0),new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.02,toneMapped:false,depthWrite:false}));
  sprite.position.set(x,.08,z);freeAreas[zone].group.add(sprite);sceneryFacing.push(sprite);
- cozyWorld.bind(sprite,emoji==='✉️'?'envelope':'flower',.85,.85);secretPickups.push({zone,idx,x,z,sprite});return sprite;
+ secretPickups.push({zone,idx,x,z,sprite});return sprite;
 }
 function buildSecret(d,id){
  const c=document.createElement('canvas');c.width=c.height=1024;const q=c.getContext('2d'),S=1024/24,px=x=>512+x*S,pz=z=>512+z*S;
@@ -1023,7 +1012,6 @@ for(const [id,d] of Object.entries(freeAreas)){
 }
 const cucumberGarden=createCucumberGarden({T,group:freeAreas.garden.group,x:freeAreas.garden.center-3.8,z:5.4,sceneryFacing,show,dialog,closeDialog,notify:msg=>{toastUntil=t+2;pathToast.textContent=msg;playChime(76,.16)}});
 const cucumberKitchen=createCucumberKitchen({garden:cucumberGarden,show,dialog,closeDialog,notify:msg=>{toastUntil=t+2;pathToast.textContent=msg;playChime(76,.16)}});
-cozyWorld.bind(cucumberGarden.sprite,'crop-'+cucumberGarden.growthStage(),3.2,3.9,{getName:()=> 'crop-'+cucumberGarden.growthStage()});
 // Village life: no real-money transactions, no map markers for undiscovered settlements.
 const villageZones=['brumaflor','nubesol'],villageRooms=new Map(),villageDoors=[],villageNpcs=[],villageErrands=[];
 let villageSaved;try{villageSaved=JSON.parse(localStorage.getItem('kda-village-life-v1')||'{}')}catch{villageSaved={}}
@@ -1069,7 +1057,7 @@ function buildVillageLife(){
    prop('bed',-3.45,-3.9,2.8,3.45);prop('counter',.2,-3.85,2.8,3.9);prop('table',3.35,-1.8,1.65,2.5);prop('chair',-3.7,1.5,1.9,1.9);prop('chest',3.35,2.1,1.15,1.65);
    d.actions=[{x:d.center-2.7,z:-2,label:'🛏 Descansar',type:'rest'},{x:d.center+.15,z:-1.9,label:'🍽️ Cocinar pepinos',type:'kitchen'},{x:d.center+2.6,z:2.75,label:'🥒 Abrir despensa',type:'pantry'},{x:d.center+3.25,z:-1.7,label:'🎨 Decorar mi casa',type:'decor'}];
    questMarker(g,'☾',-2.7,-2);questMarker(g,'♫',.15,-1.9);questMarker(g,'🥒',2.6,2.75);questMarker(g,'✿',3.25,-1.7);
-   homeDecor=createHomeDecor({T,group:g,show,dialog,closeDialog,sceneryFacing,notify:msg=>{toastUntil=t+2;pathToast.textContent=msg;playChime(76,.16)}});for(const [id,sprite] of Object.entries(homeDecor.ornaments))cozyWorld.bind(sprite,'ornament-'+id,1.25,1.05);
+   homeDecor=createHomeDecor({T,group:g,show,dialog,closeDialog,sceneryFacing,notify:msg=>{toastUntil=t+2;pathToast.textContent=msg;playChime(76,.16)}});
   }else if(d.kind==='house'){
    prop('bed',-3.45,-3.9,2.8,3.45);prop('table',3.35,-1.8,1.65,2.5);
    prop('chair',-3.7,1.5,1.9,1.9);prop('chest',3.35,2.1,1.15,1.65);
@@ -1237,7 +1225,7 @@ const wildFloor=new T.Mesh(new T.PlaneGeometry(144,144),new T.MeshBasicMaterial(
 let wildTreesTex=null;
 travelLoads.push(new Promise((resolve,reject)=>new T.TextureLoader().load('scenery/valley-tree.webp',tex=>{tex.colorSpace=T.SRGBColorSpace;wildTreesTex=tex;resolve()},undefined,reject)));
 const wildTrees=[],wildTreeMat=new T.MeshBasicMaterial({transparent:true,alphaTest:.025,depthWrite:true,toneMapped:false,side:T.DoubleSide});
-for(let i=0;i<81;i++){const tree=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),wildTreeMat);tree.visible=false;wildRoot.add(tree);wildTrees.push(tree);cozyWorld.bind(tree,'valley-tree',4.5,5.1)}
+for(let i=0;i<81;i++){const tree=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),wildTreeMat);tree.visible=false;wildRoot.add(tree);wildTrees.push(tree)}
 let lastWildX=Infinity,lastWildZ=Infinity;
 function refreshWilderness(a,p){
  wildRoot.visible=a.room<0;if(a.room>=0)return;
@@ -1463,7 +1451,7 @@ updateHUD();cameraTo(chars[active]);
 Promise.allSettled(ready).then(results=>{document.body.dataset.avatarsReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
 Promise.allSettled(poseReady).then(results=>{document.body.dataset.posesReady=results.every(r=>r.status==='fulfilled')?'true':'error'});
 function loop(now){
- requestAnimationFrame(loop);const dt=Math.min(graphics3D?.10:.05,Math.max(0,(now-last)/1000));last=now;t+=dt;worldWeather.update(dt);
+ requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;t+=dt;worldWeather.update(dt);
  foxPlaceholder.rotation.y=Math.sin(t*.9)*.15;tail.rotation.y=-.65+Math.sin(t*7)*.12;tip.position.x=.67+Math.sin(t*7)*.035;
  nubiSprite.position.y=.035;nubiSprite.rotation.z=0;
  let a=rivalControl?rivalControl.actor:chars[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
@@ -1490,7 +1478,7 @@ function loop(now){
    else if(dance){pose=['wave','step-left','wave','step-right'][Math.floor(t*5)%4];}
    else if(c.blinkUntil>t)pose='blink';
   }
-  setPose(c,pose);c.cozy.visible=graphics3D;c.sprite.material.visible=!graphics3D;c.placeholder.visible=!graphics3D&&!c.sprite.visible;if(graphics3D)c.cozy.userData.update(t,walk?'walk':pose);
+  setPose(c,pose);
   // Only a tiny whole-body bounce for dance; the visible limbs and expressions come from separate illustrations.
   c.sprite.position.y=.04+(dance?Math.abs(Math.sin(t*5))*.10:0);
   c.sprite.rotation.z=0;
@@ -1514,17 +1502,16 @@ function loop(now){
  cucumberGarden.update(dt);updateVillageLife(a,dt);refreshTravelUI(a);updateTDGestures();updateWild(a);updateSecrets(a);updateBattle(a,dt);setBattleUI();drawMinimap(a);
  for(const [id,g] of Object.entries(outdoorGroups)){const b=boundsWorld(id);g.visible=a.room<0&&wp.x>=b.minX-22&&wp.x<=b.maxX+22&&wp.z>=b.minZ-22&&wp.z<=b.maxZ+22;}
  for(const sprite of sceneryFacing)if(sprite.parent.visible)sprite.rotation.y=Math.atan2(camera.position.x-sprite.position.x-sprite.parent.position.x,camera.position.z-sprite.position.z-sprite.parent.position.z);
- const cam=graphics3D?new T.Vector3(wp.x+(a.room>=0?3.0:3.8),a.room>=0?5.7:8.5,wp.z+(a.room>=0?7.0:12.0)):new T.Vector3(wp.x+(a.room<0?2.6:2.4),a.room>=0?3.8:(a.area==='valley'||secretIds.includes(a.area))?6.5:4.8,wp.z+(a.room>=0?5.6:(a.area==='valley'||secretIds.includes(a.area))?10.5:8.3));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(wp.x,1.35,wp.z);
- for(const c of chars){const o=offsetFor(c),cp=worldPos(c);c.renderRoot.position.set(o[0],0,o[1]);c.p.visible=c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z);if(graphics3D){const yaw=c===a&&moving?Math.atan2(dx,dz):c.sprite.rotation.y;c.cozy.visible=c.p.visible&&Math.hypot(cp.x-wp.x,cp.z-wp.z)<18;c.cozy.rotation.y+=Math.atan2(Math.sin(yaw-c.cozy.rotation.y),Math.cos(yaw-c.cozy.rotation.y))*.19}}
- for(const d of Object.values(districts)){const q=d.actor,cp=worldPos(q);q.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z);q.cozy.visible=graphics3D;q.sprite.material.visible=!graphics3D;if(graphics3D){q.cozy.rotation.y=q===a&&moving?Math.atan2(dx,dz):q.sprite.rotation.y;q.cozy.userData.update(t,q===a&&moving?'walk':q.pose||'idle')}}
+ const cam=new T.Vector3(wp.x+(a.room<0?2.6:2.4),a.room>=0?3.8:(a.area==='valley'||secretIds.includes(a.area))?6.5:4.8,wp.z+(a.room>=0?5.6:(a.area==='valley'||secretIds.includes(a.area))?10.5:8.3));camera.position.lerp(cam,1-Math.pow(.04,dt));camera.lookAt(wp.x,1.35,wp.z);
+ for(const c of chars){const o=offsetFor(c),cp=worldPos(c);c.renderRoot.position.set(o[0],0,o[1]);c.p.visible=c.room===a.room;c.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
+ for(const d of Object.values(districts)){const cp=worldPos(d.actor);d.actor.sprite.rotation.y=Math.atan2(camera.position.x-cp.x,camera.position.z-cp.z)}
  nubiSprite.rotation.y=Math.atan2(camera.position.x-fox.position.x,camera.position.z-fox.position.z);fox.visible=a.room<0;
  const near=nearNubi(a),canGreet=near&&!!nubiPoses.paw&&!!nubiPoses.idle&&dialog.style.display!=='block';
  nubiButton.hidden=!canGreet;
  if(!near)nubiUntil=0;
  const reacting=nubiUntil>t;
  setNubiPose(reacting?(nubiUntil-t>.65?'paw':'smile'):'idle');
- document.body.dataset.nubiPose=nubiPose;nubiSprite.material.visible=!graphics3D;foxPlaceholder.visible=!graphics3D&&!nubiSprite.visible;nubiCozy.visible=graphics3D;nubiCozy.rotation.y=nubiSprite.rotation.y;if(graphics3D)nubiCozy.userData.update(t,nubiPose);
- cozyWorld.update(camera,wp);if(graphics3D)for(const n of [...studioNpcs,...valleyNpcs,...villageNpcs]){const m=n.sprite.userData.cozy;if(m?.visible)m.userData.update?.(t,n.waveUntil>t?'wave':n.idle==='step'?'walk':'idle')}
+ document.body.dataset.nubiPose=nubiPose;
  const nextStatus=a.room>=2?'🏡 '+villageRooms.get(a.room).name+(a.room===6?' · 🥒 '+cucumberGarden.count():' · 🪙 '+villageState.coins):nearbyPath(a)||(a.area!=='plaza'?areaInfo(a.area).icon+' '+areaInfo(a.area).name+(villageZones.includes(a.area)?' · 🪙 '+villageState.coins:'')+(rivalControl?' · Ayuda':battle?(battle.zone==='tregua'?' · Guerra de las banderas':' · Entrenamiento'):''):reacting?'🦊 Nubi: ¡Yip!':a.room>=0?(a.room?"🍜 Interior Like the Ramen":"🥒 Interior Pepino Couture"):p.z>3&&Math.abs(p.x)<3?'🏆 Estás en la pasarela':p.z<-2?'👗 Estás cerca de las boutiques':'🌸 Plaza de la moda');
  if(status.textContent!==nextStatus)status.textContent=nextStatus;
  r.render(scene,camera)
