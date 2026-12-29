@@ -19,3 +19,11 @@ see rigged-ahri-demo.js.LEGAL.txt for bundled library legal notices.
 
 Source Git blob: 3c59603eee2028756ed41ed4930dca6d99330f1e
 Source SHA-256: b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e
+
+Carmesí variant: the same verified CC0 Victoria Rubin source and humanoid
+weights, adapted with original black/crimson/silver painted textures, short
+sculpted hair and red tips, red inner ear geometry, decorative shoulder
+costume trims, silver cheek marks, flowing rose tails and a glowing orb.
+The previous Violeta model remains unchanged. The supplied artistic
+reference was used solely for broad visual cues (palette, hair, aesthetic);
+no pixels or geometry from that reference were incorporated or redistributed.
