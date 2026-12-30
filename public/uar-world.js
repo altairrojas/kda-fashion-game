@@ -267,6 +267,7 @@ function renderDialogue(nodeId){
 }
 function addReconnectButton(){
  const b=document.createElement('button');b.textContent=reconnect.stage>=0?'💌 Continuar: Volver a conectar':reconnect.endings.length?'💌 Repetir: Volver a conectar':'💌 Nueva historia: Volver a conectar';b.dataset.next='reconnect';b.onclick=reconnectMenu;$('encounter-choices').append(b);
+ if(reconnect.stage===-1&&reconnect.endings.length){const replay=document.createElement('button');replay.textContent='🎬 Repetir discusión y final';replay.dataset.next='reconnect-quick-replay';replay.onclick=replayReconnectScenes;$('encounter-choices').append(replay)}
 }
 function reconnectScene({title,speaker,line,portrait,art,choices}){
  clearMove();opened=FRIENDS.find(f=>f.id==='kayn');$('encounter-dialog').hidden=false;dialogNode='reconnect';
@@ -298,8 +299,12 @@ function reconnectTrial(){let step=0;function paint(note=''){
 // The additional drama takes place before the apology puzzle. It never changes
 // older saved endings, and the optional embrace requires mutual agreement.
 const reconnectHugArt='uar/world/akayn-reconnect-hug.webp';
+const reconnectAngryArt='uar/world/akali-angry.webp';
 function reconnectDisagreement(next){
- reconnectScene({title:'¡Eso me dolió, Kayn!',speaker:'Akali',line:'¡Kayn, estoy enojada! Me dejaste esperando en el ensayo y luego ni siquiera me explicaste qué pasó. No podías decidir que todo estaba bien sin preguntarme. Yo también tengo sentimientos.',portrait:'akali',choices:[['Escuchar a Kayn',()=>reconnectScene({title:'Kayn baja la mirada',speaker:'Kayn',line:'Tienes razón. Me dio vergüenza admitir que me equivoqué y me cerré. No fue justo contigo. Quiero escucharte, no discutir. ¿Podemos hablar con calma?',portrait:'kayn',choices:[['Akali: Sí, pero necesito que me escuches',next,'reconnect-listen']]}),'reconnect-anger-next']]});
+ function answer(needSpace){
+  reconnectScene({title:needSpace?'Kayn se queda en silencio':'Kayn baja la mirada',speaker:'Kayn',line:needSpace?'Está bien. No voy a interrumpirte. Tómate el tiempo que necesites. Me equivoqué y entiendo por qué estás enojada.':'Tienes razón. Me dio vergüenza admitir que me equivoqué y me cerré. No fue justo contigo. Quiero escucharte, no discutir.',portrait:'kayn',choices:[['Akali: Sí, pero escúchame de verdad',()=>reconnectScene({title:'No quiero volver a sentirme así',speaker:'Akali',line:'¡Yo estaba esperando una explicación! Me dolió pensar que no te importaba. No quiero fingir que no pasó nada. Si vamos a hablar, quiero que seas sincero conmigo.',portrait:'akali',art:reconnectAngryArt,choices:[['Kayn: Te escucho. No voy a justificarme',next,'reconnect-listen']]}),'reconnect-hear-akali']]});
+ }
+ reconnectScene({title:'¡Eso me dolió, Kayn!',speaker:'Akali',line:'¡¿En serio, Kayn?! ¡Me dejaste esperando TODO el ensayo! Y después desapareciste como si nada. ¡Ni siquiera me preguntaste cómo estaba! Estoy ENOJADA. No puedes decidir por los dos que todo está bien.',portrait:'akali',art:reconnectAngryArt,choices:[['Escuchar a Kayn',()=>answer(false),'reconnect-anger-next'],['Akali: ¡Espera! Todavía no he terminado',()=>answer(true),'reconnect-anger-space']]});
 }
 function reconnectHug(next){
  reconnectScene({title:'Un abrazo de reconciliación',speaker:'Akali y Kayn',line:'Akali: «¿Un abrazo?». Kayn: «Sí, me encantaría». Los dos se abrazan con una sonrisa de alivio. Akali: «Esta vez hablemos cuando algo nos moleste». Kayn: «Trato hecho».',art:reconnectHugArt,choices:[['Continuar',next,'reconnect-hug-end']]});
