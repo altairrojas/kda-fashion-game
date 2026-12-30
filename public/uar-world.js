@@ -268,17 +268,17 @@ function renderDialogue(nodeId){
 function addReconnectButton(){
  const b=document.createElement('button');b.textContent=reconnect.stage>=0?'💌 Continuar: Volver a conectar':reconnect.endings.length?'💌 Repetir: Volver a conectar':'💌 Nueva historia: Volver a conectar';b.dataset.next='reconnect';b.onclick=reconnectMenu;$('encounter-choices').append(b);
 }
-function reconnectScene({title,speaker,line,portrait,choices}){
+function reconnectScene({title,speaker,line,portrait,art,choices}){
  clearMove();opened=FRIENDS.find(f=>f.id==='kayn');$('encounter-dialog').hidden=false;dialogNode='reconnect';
  $('encounter-title').textContent=title;$('encounter-speaker').textContent=speaker;$('encounter-line').textContent=line;
- const im=$('encounter-image');im.src=portrait==='akali'?'avatars/akali.webp':portrait==='kayn'?blushPath:opened.image;im.alt=title;im.classList.toggle('sprite-mode',Boolean(portrait));
+ const im=$('encounter-image');im.src=art||(portrait==='akali'?'avatars/akali.webp':portrait==='kayn'?blushPath:opened.image);im.alt=title;im.classList.toggle('sprite-mode',Boolean(portrait));
  const c=$('encounter-choices');c.replaceChildren();for(const [text,fn,id] of choices){const b=document.createElement('button');b.textContent=text;b.dataset.next=id||'reconnect-step';b.onclick=fn;c.append(b)}
 }
 function reconnectMenu(){
  if(idol!=='akali')return;
- if(reconnect.stage===3){reconnectTrial();return}
+ if(reconnect.stage===3){reconnectDisagreement(()=>reconnectTrial());return}
  if(reconnect.stage>=0){const p=RECONNECT_POINTS[reconnect.stage];reconnectScene({title:'Volver a conectar · '+reconnect.stage+'/3',speaker:'Akali',line:p.clue+' Los recuerdos son pistas, no una obligación de volver juntos.',portrait:'akali',choices:[['Seguir explorando',closeEncounter,'close'],['Ver recuerdos encontrados',reconnectNotes,'reconnect-notes']]});return}
- reconnectScene({title:'Volver a conectar',speaker:'Kayn · su punto de vista',line:'En este universo alternativo, Akali y yo éramos novios. Nos malentendimos y terminamos. Quiero hablar con ella, pero no sé cómo empezar. ¿Podemos recordar qué pasó sin presionarla?',portrait:'kayn',choices:[['Aceptar la historia',()=>{reconnect.stage=0;reconnectHint=false;saveReconnect();reconnectScene({title:'Una conversación pendiente',speaker:'Akali',line:'Podemos hablar, Kayn. Pero antes quiero pensar en lo que pasó. Busquemos tres recuerdos y luego decidiremos los dos. '+RECONNECT_POINTS[0].clue,portrait:'akali',choices:[['Ir a buscar el primer recuerdo',closeEncounter,'close']]})},'reconnect-start'],['Más tarde',closeEncounter,'close']]});
+ reconnectScene({title:'Volver a conectar',speaker:'Kayn · su punto de vista',line:'En este universo alternativo, Akali y yo éramos novios. Nos malentendimos y terminamos. Quiero hablar con ella, pero no sé cómo empezar. ¿Podemos recordar qué pasó sin presionarla?',portrait:'kayn',choices:[['Aceptar la historia',()=>{reconnect.stage=0;reconnectHint=false;saveReconnect();reconnectScene({title:'Una conversación pendiente',speaker:'Akali',line:'Podemos hablar, Kayn. Pero antes quiero pensar en lo que pasó. Busquemos tres recuerdos y luego decidiremos los dos. '+RECONNECT_POINTS[0].clue,portrait:'akali',choices:[['Ir a buscar el primer recuerdo',closeEncounter,'close']]})},'reconnect-start'],...(reconnect.endings.length?[['🎬 Ver nuevas escenas guardadas',replayReconnectScenes,'reconnect-replay-scenes']]:[]),['Más tarde',closeEncounter,'close']]});
 }
 function reconnectNotes(){reconnectScene({title:'Recuerdos de la historia',speaker:'Akali',line:RECONNECT_POINTS.slice(0,reconnect.stage).map(p=>p.note).join(' ')||'Aún no encontramos recuerdos.',portrait:'akali',choices:[['Volver a la historia',reconnectMenu,'reconnect-menu'],['Seguir explorando',closeEncounter,'close']]})}
 function collectReconnect(){
@@ -295,8 +295,22 @@ const reconnectQuestions=[
 function reconnectTrial(){let step=0;function paint(note=''){
  const q=reconnectQuestions[step];reconnectScene({title:'Preparar la conversación · '+step+'/3',speaker:'Kayn',line:(note?note+' ':'')+q.ask,portrait:'kayn',choices:[...q.opts.map((text,i)=>[text,()=>{if(i!==q.answer){step=0;paint('Pensemos otra vez.');return}step++;if(step===reconnectQuestions.length)reconnectChoice();else paint('Bien, vamos al siguiente paso.')},'reconnect-answer-'+i]),['📒 Consultar recuerdos',()=>paint(RECONNECT_POINTS.map(p=>p.note).join(' ')),'reconnect-notes'],['Más tarde',closeEncounter,'close']]});
  }paint()}
+// The additional drama takes place before the apology puzzle. It never changes
+// older saved endings, and the optional embrace requires mutual agreement.
+const reconnectHugArt='uar/world/akayn-reconnect-hug.webp';
+function reconnectDisagreement(next){
+ reconnectScene({title:'¡Eso me dolió, Kayn!',speaker:'Akali',line:'¡Kayn, estoy enojada! Me dejaste esperando en el ensayo y luego ni siquiera me explicaste qué pasó. No podías decidir que todo estaba bien sin preguntarme. Yo también tengo sentimientos.',portrait:'akali',choices:[['Escuchar a Kayn',()=>reconnectScene({title:'Kayn baja la mirada',speaker:'Kayn',line:'Tienes razón. Me dio vergüenza admitir que me equivoqué y me cerré. No fue justo contigo. Quiero escucharte, no discutir. ¿Podemos hablar con calma?',portrait:'kayn',choices:[['Akali: Sí, pero necesito que me escuches',next,'reconnect-listen']]}),'reconnect-anger-next']]});
+}
+function reconnectHug(next){
+ reconnectScene({title:'Un abrazo de reconciliación',speaker:'Akali y Kayn',line:'Akali: «¿Un abrazo?». Kayn: «Sí, me encantaría». Los dos se abrazan con una sonrisa de alivio. Akali: «Esta vez hablemos cuando algo nos moleste». Kayn: «Trato hecho».',art:reconnectHugArt,choices:[['Continuar',next,'reconnect-hug-end']]});
+}
+function reconnectReunion(next){
+ reconnectScene({title:'Novios de nuevo',speaker:'Akali y Kayn',line:'Akali: «Sí, quiero intentarlo otra vez, despacio y hablando cuando algo nos moleste». Kayn: «Yo también quiero. Gracias por confiar en mí». Los dos deciden volver a ser novios en este UAR.',choices:[['🤗 Akali pregunta si pueden abrazarse',()=>reconnectHug(next),'reconnect-hug'],['Guardar este final sin abrazo',next,'reconnect-finish-novios']]});
+}
+function reconnectTime(next){reconnectScene({title:'Un paso a la vez',speaker:'Akali y Kayn',line:'Akali: «Te perdono, pero prefiero que seamos amigos por ahora». Kayn: «Lo entiendo. No tienes que decidir hoy. Me alegra poder hablar contigo». Los dos respetan el tiempo del otro.',choices:[['Continuar',next,'reconnect-finish-tiempo']]})}
+function replayReconnectScenes(){reconnectDisagreement(()=>{if(reconnect.endings.includes('novios'))reconnectReunion(closeEncounter);else reconnectTime(closeEncounter)})}
 function reconnectChoice(){
- reconnectScene({title:'Lo que no dije antes',speaker:'Kayn',line:'Akali, lo siento. Te escucho. Si tú quieres, me gustaría que volviéramos a ser novios, pero entenderé si todavía necesitas tiempo. ¿Qué piensas?',portrait:'kayn',choices:[['Akali: Yo también quiero volver a ser tu novia',()=>reconnectScene({title:'Novios de nuevo',speaker:'Akali y Kayn',line:'Akali: «Sí, quiero intentarlo otra vez, despacio y hablando cuando algo nos moleste». Kayn: «Yo también quiero. Gracias por confiar en mí». Los dos deciden volver a ser novios en este UAR.',choices:[['Guardar este final',()=>finishReconnect('novios'),'reconnect-finish-novios']]}),'reconnect-novios'],['Akali: Prefiero que nos demos tiempo',()=>reconnectScene({title:'Un paso a la vez',speaker:'Akali y Kayn',line:'Akali: «Te perdono, pero prefiero que seamos amigos por ahora». Kayn: «Lo entiendo. No tienes que decidir hoy. Me alegra poder hablar contigo». Los dos respetan el tiempo del otro.',choices:[['Guardar este final',()=>finishReconnect('tiempo'),'reconnect-finish-tiempo']]}),'reconnect-tiempo']]});
+ reconnectScene({title:'Lo que no dije antes',speaker:'Kayn',line:'Akali, lo siento. Te escucho. Si tú quieres, me gustaría que volviéramos a ser novios, pero entenderé si todavía necesitas tiempo. ¿Qué piensas?',portrait:'kayn',choices:[['Akali: Yo también quiero volver a ser tu novia',()=>reconnectReunion(()=>finishReconnect('novios')),'reconnect-novios'],['Akali: Prefiero que nos demos tiempo',()=>reconnectTime(()=>finishReconnect('tiempo')),'reconnect-tiempo']]});
 }
 function finishReconnect(ending){if(reconnect.stage!==3)return;if(!reconnect.endings.includes(ending))reconnect.endings.push(ending);reconnect.stage=-1;reconnectHint=false;saveReconnect();updateHUD();toast('🎁 Recuerdo: Volver a conectar');reconnectScene({title:'💌 Recuerdo guardado',speaker:'Historia UAR',line:'Has guardado el final «'+(ending==='novios'?'Novios de nuevo':'Un paso a la vez')+'». Puedes repetir esta historia para descubrir el otro final. Recuerdos: '+reconnect.endings.length+'/2.',choices:[['Volver a explorar',closeEncounter,'close']]})}
 function openEncounter(f){
