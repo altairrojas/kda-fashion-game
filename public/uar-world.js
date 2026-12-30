@@ -535,12 +535,12 @@ function drawRain(){
  // Each event is cosmetic and confined to this cinematic. No audio or
  // real-world pyrotechnics: just an illustrated festival's soft light shapes.
  if(kind==='fireworks'){
-  const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#3d267a78');sky.addColorStop(.4,'#5c4b9c20');sky.addColorStop(1,'#a675bc13');c.fillStyle=sky;c.fillRect(0,0,W,H);
+  const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#3521639c');sky.addColorStop(.4,'#5c4b9c20');sky.addColorStop(1,'#a675bc13');c.fillStyle=sky;c.fillRect(0,0,W,H);
   const fclock=rainReduced()?1.8:clock,palette=story.palette;
-  for(let n=0;n<4;n++){const cycle=(fclock*.38+n*.23)%1.0,alpha=Math.sin(Math.PI*cycle)*.87,cx=[92,236,475,552][n],cy=[67,30,78,35][n],r=12+cycle*(48+n*6);
-   c.save();c.globalAlpha=alpha;c.strokeStyle=palette[n%palette.length];c.lineWidth=1.9;c.shadowColor=palette[n%palette.length];c.shadowBlur=8;c.beginPath();
+  for(let n=0;n<4;n++){const cycle=(fclock*.38+n*.23)%1.0,alpha=.32+Math.sin(Math.PI*cycle)*.65,cx=[87,235,450,552][n],cy=[70,42,80,48][n],r=22+cycle*(58+n*5);
+   c.save();c.globalAlpha=alpha;c.strokeStyle=palette[n%palette.length];c.lineWidth=2.5;c.shadowColor=palette[n%palette.length];c.shadowBlur=11;c.beginPath();
    for(let i=0;i<13;i++){const theta=i*Math.PI*2/13+n*.42;const rr=r*(.85+(i%4)*.055);c.moveTo(cx+Math.cos(theta)*rr*.65,cy+Math.sin(theta)*rr*.65);c.lineTo(cx+Math.cos(theta)*rr,cy+Math.sin(theta)*rr)}
-   c.stroke();c.fillStyle=palette[(n+1)%palette.length];for(let i=0;i<13;i++){const theta=i*Math.PI*2/13+n*.42;const rr=r*(.85+(i%4)*.055);c.beginPath();c.arc(cx+Math.cos(theta)*rr,cy+Math.sin(theta)*rr,1.6,0,Math.PI*2);c.fill()}c.restore()
+   c.stroke();c.fillStyle=palette[(n+1)%palette.length];for(let i=0;i<13;i++){const theta=i*Math.PI*2/13+n*.42;const rr=r*(.85+(i%4)*.055);c.beginPath();c.arc(cx+Math.cos(theta)*rr,cy+Math.sin(theta)*rr,2.0,0,Math.PI*2);c.fill()}c.restore()
   }
   for(let i=0;i<25;i++){const twinkle=.42+.32*Math.sin(fclock*1.8+i*1.5);c.save();c.globalAlpha=twinkle;c.fillStyle=palette[i%3];const x=(i*83+35)%W,y=16+(i*47)%150;c.beginPath();c.arc(x,y,1+i%3*.45,0,Math.PI*2);c.fill();c.restore()}
  }else{
