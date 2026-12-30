@@ -49,6 +49,16 @@ function readSave(){
  return {idol:Object.prototype.hasOwnProperty.call(IDOLS,d.idol)?d.idol:'ahri',x:number(d.x,1050,WIDTH),y:number(d.y,1070,HEIGHT),encounters,journeys,moments};
 }
 const saved=readSave();
+const RECONNECT_KEY='kda-uar-reconnect-v1';
+const RECONNECT_POINTS=[
+ {x:760,y:1280,label:'🎫',title:'El recuerdo del ensayo',clue:'Busca una entrada antigua cerca de la cafetería, al suroeste de la plaza.',line:'Kayn recuerda: «Akali me preguntó si vendría al ensayo. Estaba molesto con otra cosa y no la escuché. Después entendí que también estaba decepcionada».',note:'Primero: escuchar lo que sintió.'},
+ {x:1070,y:270,label:'✉',title:'La carta sin enviar',clue:'Viaja hacia el observatorio del norte. Al otro lado del santuario quedó una carta.',line:'Kayn escribió: «No fue justo dejar de hablarte sin explicarme. No quiero justificar lo que hice. Lo siento». Nunca se atrevió a entregarla.',note:'Después: reconocer el error y pedir disculpas.'},
+ {x:365,y:830,label:'♫',title:'Una canción interrumpida',clue:'Cruza el mundo hasta el jardín de flores del oeste y busca el papel de una canción.',line:'Akali recuerda: «Me gustaba hacer música contigo, pero necesito que me preguntes qué quiero. No tienes que decidir por los dos».',note:'Al final: preguntar y respetar su respuesta.'}
+];
+function readReconnect(){let d={};try{d=JSON.parse(localStorage.getItem(RECONNECT_KEY)||'{}')||{}}catch{}return {stage:Number.isInteger(d.stage)?clamp(d.stage,-1,3):-1,endings:Array.isArray(d.endings)?[...new Set(d.endings.filter(x=>x==='novios'||x==='tiempo'))]:[]}}
+const reconnect=readReconnect();let reconnectHint=false;
+function saveReconnect(){try{localStorage.setItem(RECONNECT_KEY,JSON.stringify(reconnect))}catch{}}
+
 let idol=saved.idol,player={x:saved.x,y:saved.y,dir:1},cam={x:player.x,y:player.y},target=null,walkPhase=0,elapsed=0,last=performance.now(),lastSave=0,pose='idle',waveUntil=0,blinkAt=3;
 // Reloading a save beside a character is not a new approach. The player
 // can continue walking or use Hablar; entering the area again triggers anew.
@@ -100,6 +110,22 @@ function directionHint(x,y){
  const angle=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8;
  return compass[angle]+' · ≈ '+steps+(steps===1?' paso':' pasos')+(d<70?' · ¡Muy cerca!':'');
 }
+const reconnectHud=document.createElement('div');reconnectHud.id='reconnect-hud';reconnectHud.style.cssText='border-top:1px solid #d4bce3;padding-top:6px;margin-top:6px';reconnectHud.hidden=true;
+reconnectHud.innerHTML='<div id="reconnect-summary"></div><button id="reconnect-hint-btn" type="button" aria-pressed="false" style="width:100%;margin-top:5px;padding:6px 8px;min-height:36px;font-size:11px;pointer-events:auto;box-shadow:none;border-radius:10px">🔎 Pista de historia</button><div id="reconnect-clue" style="font-size:11px;margin-top:4px;color:#654583" hidden></div>';
+$('quest-hud').append(reconnectHud);
+$('reconnect-hint-btn').onclick=()=>{if(idol!=='akali'||reconnect.stage<0||modalOpen())return;reconnectHint=!reconnectHint;updateQuestHUD('kayn')};
+function updateReconnectHUD(friendId){
+ const active=friendId==='kayn'&&reconnect.stage>=0;
+ reconnectHud.hidden=!active&&!(friendId==='kayn'&&reconnect.endings.length);
+ if(reconnectHud.hidden)return;
+ $('quest-hud').hidden=false;
+ $('reconnect-summary').textContent=active?(reconnect.stage===3?'💬 Volver a Kayn':'💌 Reconectar · '+reconnect.stage+'/3'):'💌 Volver a conectar ✓';
+ $('reconnect-hint-btn').hidden=!active;
+ $('reconnect-hint-btn').setAttribute('aria-pressed',String(active&&reconnectHint));
+ $('reconnect-hint-btn').textContent=reconnectHint?'🙈 Ocultar pista':'🔎 Pista de historia';
+ const clue=$('reconnect-clue');clue.hidden=!active||!reconnectHint;
+ if(!clue.hidden){const p=reconnect.stage===3?FRIENDS.find(f=>f.id==='kayn'):RECONNECT_POINTS[reconnect.stage];clue.textContent=(reconnect.stage===3?'Vuelve con Kayn: ':p.clue+' · ')+directionHint(p.x,p.y)}
+}
 function updateQuestHUD(friendId){
  const v=saved.journeys[friendId],j=JOURNEYS[friendId],f=FRIENDS.find(f=>f.id===friendId);
  const panel=$('quest-hud'),summary=$('quest-summary'),button=$('quest-hint-button'),clue=$('quest-hint');
@@ -111,6 +137,7 @@ function updateQuestHUD(friendId){
  const showing=active&&hintFriend===friendId;
  button.setAttribute('aria-pressed',String(showing));button.textContent=showing?'🙈 Ocultar pista':'🔎 Pista';
  clue.hidden=!showing;
+ updateReconnectHUD(friendId);
  if(!showing){clue.textContent='';return}
  if(returning){
   clue.textContent=distance(player,f)<150?'💬 Ya estás cerca: pulsa Hablar con '+f.name+'.':'Regresa con '+f.name+': '+directionHint(f.x,f.y);
@@ -138,7 +165,7 @@ function updateHUD(){
 }
 function clearMove(){keys.clear();target=null;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed')}
 function setIdol(id){
- if(!IDOLS[id])return;cancelSurprise();hintFriend=null;idol=id;preloadIdol(id);clearMove();waveUntil=0;lastApproach='';$('idol-dialog').hidden=true;save();updateHUD();toast('Exploras con '+IDOLS[id].name);
+ if(!IDOLS[id])return;cancelSurprise();hintFriend=null;reconnectHint=false;idol=id;preloadIdol(id);clearMove();waveUntil=0;lastApproach='';$('idol-dialog').hidden=true;save();updateHUD();toast('Exploras con '+IDOLS[id].name);
 }
 function openIdols(){
  clearMove();$('idol-dialog').hidden=false;
@@ -235,8 +262,43 @@ function renderDialogue(nodeId){
  for(const [title,next] of n.choices||[['✨ Volver a explorar','close']]){
   const b=document.createElement('button');b.textContent=title;b.dataset.next=next;b.onclick=()=>next==='close'?closeEncounter():next==='surprise'?startSurprise(opened):renderDialogue(next);choices.append(b);
  }
+ if(opened.id==='kayn'&&idol==='akali')addReconnectButton();
  if(n.outcome||n.reward||n.momentSeen)setEncounterOutcome(n);
 }
+function addReconnectButton(){
+ const b=document.createElement('button');b.textContent=reconnect.stage>=0?'💌 Continuar: Volver a conectar':reconnect.endings.length?'💌 Repetir: Volver a conectar':'💌 Nueva historia: Volver a conectar';b.dataset.next='reconnect';b.onclick=reconnectMenu;$('encounter-choices').append(b);
+}
+function reconnectScene({title,speaker,line,portrait,choices}){
+ clearMove();opened=FRIENDS.find(f=>f.id==='kayn');$('encounter-dialog').hidden=false;dialogNode='reconnect';
+ $('encounter-title').textContent=title;$('encounter-speaker').textContent=speaker;$('encounter-line').textContent=line;
+ const im=$('encounter-image');im.src=portrait==='akali'?'avatars/akali.webp':portrait==='kayn'?blushPath:opened.image;im.alt=title;im.classList.toggle('sprite-mode',Boolean(portrait));
+ const c=$('encounter-choices');c.replaceChildren();for(const [text,fn,id] of choices){const b=document.createElement('button');b.textContent=text;b.dataset.next=id||'reconnect-step';b.onclick=fn;c.append(b)}
+}
+function reconnectMenu(){
+ if(idol!=='akali')return;
+ if(reconnect.stage===3){reconnectTrial();return}
+ if(reconnect.stage>=0){const p=RECONNECT_POINTS[reconnect.stage];reconnectScene({title:'Volver a conectar · '+reconnect.stage+'/3',speaker:'Akali',line:p.clue+' Los recuerdos son pistas, no una obligación de volver juntos.',portrait:'akali',choices:[['Seguir explorando',closeEncounter,'close'],['Ver recuerdos encontrados',reconnectNotes,'reconnect-notes']]});return}
+ reconnectScene({title:'Volver a conectar',speaker:'Kayn · su punto de vista',line:'En este universo alternativo, Akali y yo éramos novios. Nos malentendimos y terminamos. Quiero hablar con ella, pero no sé cómo empezar. ¿Podemos recordar qué pasó sin presionarla?',portrait:'kayn',choices:[['Aceptar la historia',()=>{reconnect.stage=0;reconnectHint=false;saveReconnect();reconnectScene({title:'Una conversación pendiente',speaker:'Akali',line:'Podemos hablar, Kayn. Pero antes quiero pensar en lo que pasó. Busquemos tres recuerdos y luego decidiremos los dos. '+RECONNECT_POINTS[0].clue,portrait:'akali',choices:[['Ir a buscar el primer recuerdo',closeEncounter,'close']]})},'reconnect-start'],['Más tarde',closeEncounter,'close']]});
+}
+function reconnectNotes(){reconnectScene({title:'Recuerdos de la historia',speaker:'Akali',line:RECONNECT_POINTS.slice(0,reconnect.stage).map(p=>p.note).join(' ')||'Aún no encontramos recuerdos.',portrait:'akali',choices:[['Volver a la historia',reconnectMenu,'reconnect-menu'],['Seguir explorando',closeEncounter,'close']]})}
+function collectReconnect(){
+ if(idol!=='akali'||modalOpen()||reconnect.stage<0||reconnect.stage>=3)return;
+ const p=RECONNECT_POINTS[reconnect.stage];if(distance(player,p)>=45)return;
+ reconnect.stage++;saveReconnect();toast('💌 Recuerdo '+reconnect.stage+'/3');
+ reconnectScene({title:p.title,speaker:'Recuerdo · '+(reconnect.stage===3?'Akali':'Kayn'),line:p.line+' '+p.note,portrait:reconnect.stage===3?'akali':'kayn',choices:[['Continuar',()=>reconnectScene({title:reconnect.stage===3?'La conversación final':'La siguiente pista',speaker:'Akali',line:reconnect.stage===3?'Ya tenemos los tres recuerdos. Volvamos con Kayn para decidir cómo hablar de esto.':RECONNECT_POINTS[reconnect.stage].clue,portrait:'akali',choices:[['Seguir caminando',closeEncounter,'close']]}),'reconnect-next']]});
+}
+const reconnectQuestions=[
+ {ask:'Kayn: «Quiero explicarle lo que siento. ¿Qué debería hacer primero?»',opts:['Escuchar lo que sintió Akali','Insistir en que ya no importa','Decidir por los dos'],answer:0},
+ {ask:'Kayn: «La dejé sin explicación. ¿Qué paso viene ahora?»',opts:['Cambiar de tema','Reconocer mi error y disculparme','Prometer algo que no puedo cumplir'],answer:1},
+ {ask:'Kayn: «Ya le pedí disculpas. ¿Qué falta?»',opts:['Esperar que responda exactamente lo que quiero','Dar por hecho que volvimos','Preguntar qué quiere y respetar su respuesta'],answer:2}
+];
+function reconnectTrial(){let step=0;function paint(note=''){
+ const q=reconnectQuestions[step];reconnectScene({title:'Preparar la conversación · '+step+'/3',speaker:'Kayn',line:(note?note+' ':'')+q.ask,portrait:'kayn',choices:[...q.opts.map((text,i)=>[text,()=>{if(i!==q.answer){step=0;paint('Pensemos otra vez.');return}step++;if(step===reconnectQuestions.length)reconnectChoice();else paint('Bien, vamos al siguiente paso.')},'reconnect-answer-'+i]),['📒 Consultar recuerdos',()=>paint(RECONNECT_POINTS.map(p=>p.note).join(' ')),'reconnect-notes'],['Más tarde',closeEncounter,'close']]});
+ }paint()}
+function reconnectChoice(){
+ reconnectScene({title:'Lo que no dije antes',speaker:'Kayn',line:'Akali, lo siento. Te escucho. Si tú quieres, me gustaría que volviéramos a ser novios, pero entenderé si todavía necesitas tiempo. ¿Qué piensas?',portrait:'kayn',choices:[['Akali: Yo también quiero volver a ser tu novia',()=>reconnectScene({title:'Novios de nuevo',speaker:'Akali y Kayn',line:'Akali: «Sí, quiero intentarlo otra vez, despacio y hablando cuando algo nos moleste». Kayn: «Yo también quiero. Gracias por confiar en mí». Los dos deciden volver a ser novios en este UAR.',choices:[['Guardar este final',()=>finishReconnect('novios'),'reconnect-finish-novios']]}),'reconnect-novios'],['Akali: Prefiero que nos demos tiempo',()=>reconnectScene({title:'Un paso a la vez',speaker:'Akali y Kayn',line:'Akali: «Te perdono, pero prefiero que seamos amigos por ahora». Kayn: «Lo entiendo. No tienes que decidir hoy. Me alegra poder hablar contigo». Los dos respetan el tiempo del otro.',choices:[['Guardar este final',()=>finishReconnect('tiempo'),'reconnect-finish-tiempo']]}),'reconnect-tiempo']]});
+}
+function finishReconnect(ending){if(reconnect.stage!==3)return;if(!reconnect.endings.includes(ending))reconnect.endings.push(ending);reconnect.stage=-1;reconnectHint=false;saveReconnect();updateHUD();toast('🎁 Recuerdo: Volver a conectar');reconnectScene({title:'💌 Recuerdo guardado',speaker:'Historia UAR',line:'Has guardado el final «'+(ending==='novios'?'Novios de nuevo':'Un paso a la vez')+'». Puedes repetir esta historia para descubrir el otro final. Recuerdos: '+reconnect.endings.length+'/2.',choices:[['Volver a explorar',closeEncounter,'close']]})}
 function openEncounter(f){
  if(!f||modalOpen()||activeBeat)return;clearMove();opened=f;$('encounter-dialog').hidden=false;
  if(f.pair!==idol){
@@ -248,7 +310,7 @@ function openEncounter(f){
  if(quest.active&&quest.found.length<3){
   $('encounter-title').textContent='¡Vamos a explorar!';$('encounter-speaker').textContent=f.name;$('encounter-line').textContent='Ya tienes '+quest.found.length+'/3. Sigue buscando las luces cerca de este lugar; vuelves cuando estén las tres.';
   const im=$('encounter-image');im.src=f.image;im.alt=f.name;im.classList.remove('sprite-mode');
-  const b=document.createElement('button');b.textContent='✨ Seguir explorando';b.dataset.next='close';b.onclick=closeEncounter;$('encounter-choices').replaceChildren(b);dialogNode='progress';return;
+  const b=document.createElement('button');b.textContent='✨ Seguir explorando';b.dataset.next='close';b.onclick=closeEncounter;$('encounter-choices').replaceChildren(b);dialogNode='progress';if(f.id==='kayn'&&idol==='akali')addReconnectButton();return;
  }
  renderDialogue(quest.active&&quest.found.length===3?'reward':saved.moments[f.id]==='done'?'aftermath':'intro');
 }
@@ -367,6 +429,7 @@ function draw(){
  const current=IDOLS[idol].friend;
  const f=FRIENDS.find(f=>f.id===current),q=saved.journeys[current];
  if(q.active&&!q.done)JOURNEYS[current].points.forEach(([x,y],i)=>{if(!q.found.includes(i)&&screenNear(x,y))drawQuest(f,i,x,y)});
+ if(idol==='akali'&&reconnect.stage>=0&&reconnect.stage<3){const p=RECONNECT_POINTS[reconnect.stage];if(screenNear(p.x,p.y)){ctx.save();ctx.fillStyle='#fff4dc';ctx.shadowColor='#ff91c8';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(p.x,p.y-21+Math.sin(elapsed*3)*3,23,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#9964a6';ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.fillText(p.label,p.x,p.y-12+Math.sin(elapsed*3)*3);ctx.restore()}}
  const renderables=[];
  for(const s of scenery)if(screenNear(s.x,s.y,400))renderables.push({y:s.y,draw:()=>{if(loaded(image('scenery/'+s.asset+'.webp'))){shadow(s.x,s.y+3,s.h*.43,s.h*.085,.16);drawImageBottom(image('scenery/'+s.asset+'.webp'),s.x,s.y,s.h)}}});
  for(const s of signs)if(screenNear(s.x,s.y))renderables.push({y:s.y,draw:()=>drawSign(s)});
@@ -409,7 +472,7 @@ function loop(now){
  if(approach&&approach!==lastApproach&&near.pair===idol&&!modalOpen()&&!activeBeat&&worldReady&&keys.size===0&&!target&&moved<.1){
   lastApproach=approach;const journey=saved.journeys[near.id];if(!journey.active||journey.found.length===3)openEncounter(near)
  }
- checkQuest();
+ checkQuest();collectReconnect();
  if(elapsed>lastSave+7){lastSave=elapsed;save()}
  if(elapsed>toastUntil)$('world-toast').hidden=true;
  if(frameCount%4===0){updateHUD();body.dataset.uarIdol=idol;body.dataset.uarArea=areaAt(player.x,player.y);body.dataset.uarX=player.x.toFixed(1);body.dataset.uarY=player.y.toFixed(1);body.dataset.uarPose=pose;body.dataset.uarNear=near?.id||'';body.dataset.uarEncounter=opened?.id||'';body.dataset.uarDialog=dialogNode;body.dataset.uarQuestFound=String(saved.journeys[IDOLS[idol].friend].found.length);body.dataset.uarMoments=String(Object.keys(saved.moments).length);body.dataset.uarBeat=activeBeat?.friend.id||'';body.dataset.uarBeatX=activeBeat?activeBeat.friend.x.toFixed(1):''}
