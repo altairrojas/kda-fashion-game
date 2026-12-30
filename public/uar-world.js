@@ -175,7 +175,7 @@ $('change-idol').onclick=openIdols;$('close-idol').onclick=()=>{$('idol-dialog')
 for(const b of document.querySelectorAll('[data-idol]'))b.onclick=()=>setIdol(b.dataset.idol);
 function modalOpen(){return !$('idol-dialog').hidden||!$('encounter-dialog').hidden}
 function closeEncounter(){
- $('encounter-dialog').hidden=true;opened=null;dialogNode='';clearMove();save();updateHUD();
+ extraBlush(false);$('encounter-dialog').hidden=true;opened=null;dialogNode='';clearMove();save();updateHUD();
 }
 $('close-encounter').onclick=closeEncounter;
 function cancelSurprise(){
@@ -210,8 +210,8 @@ const STORIES={
  },
  kayn:{
   intro:{title:'¡Kayn se pone rojo!',speaker:'Kayn',line:'Se sonroja enterito, desvía la mirada y evita el contacto visual. «A-Akali… ¡Hola! Qué… casualidad.» 😳',image:blushPath,portrait:true,choices:[['😄 Hola, Kayn. No tienes que ponerte nervioso.','calm'],['🎧 ¿Ensayamos un ritmo juntos?','music'],['🌷 ¿Te gustaría hablar un ratito?','talk'],['😆 ¿Por qué estás tan rojo?','panic']]},
-  panic:{title:'Kayn.exe dejó de funcionar',speaker:'Kayn',line:'«¡N-NO ESTOY ROJO! ¡Estoy practicando… atletismo!», dice, ahogando una risa. Akali le deja espacio para que respire. «¡Doy una vuelta y vuelvo!»',image:blushPath,portrait:true,choices:[['🎬 Dale un momento a Kayn','surprise'],['😌 Hablar con calma','calm']]},
-  aftermath:{title:'¡El atleta ha regresado!',speaker:'Kayn',line:'«Listo. Tres segundos de entrenamiento», dice Kayn, intentando parecer serio. Akali se ríe con él. Él respira hondo y sonríe: «¿Un ritmo? ¡Eso sí se me da bien!»',image:blushPath,portrait:true,momentSeen:true,choices:[['🎧 Inventar un ritmo','music'],['🌟 Quedarse como amigos','friends'],['♫ Buscar notas mágicas','quest'],['🔁 Repetir el momento de comedia','panic']]},
+  panic:{title:'Kayn.exe dejó de funcionar',speaker:'Kayn',line:'¡Faaaah! Kayn se pone TODAVÍA MÁS ROJO hasta la nariz. «¡N-NO ESTOY ROJO! ¡ES EL CALOR DEL ESTUDIO!». Se tapa media cara con la mano. Akali se ríe y le deja espacio. «¡Doy una vuelta y vuelvo!»',image:blushPath,portrait:true,extraBlush:true,choices:[['🎬 Dale un momento a Kayn','surprise'],['😌 Hablar con calma','calm']]},
+  aftermath:{title:'¡El atleta ha regresado!',speaker:'Kayn',line:'«Listo. Tres segundos de entrenamiento», dice Kayn, intentando parecer serio. Akali se ríe con él. Él respira hondo y sonríe: «¿Un ritmo? ¡Eso sí se me da bien!»',image:blushPath,portrait:true,momentSeen:true,choices:[['🎧 Inventar un ritmo','music'],['🌟 Quedarse como amigos','friends'],['♫ Buscar notas mágicas','quest'],['😆 ¿Por qué estás tan rojo?','panic']]},
   calm:{title:'Akali lo tranquiliza',speaker:'Akali',line:'Relájate. No tienes que mirar a nadie si no quieres. Podemos hablar cuando te sientas cómodo. ¿Qué te apetece hacer?',image:blushPath,portrait:true,choices:[['🌟 Pasar el rato como amigos','friends'],['🎧 Inventar un ritmo','music'],['♫ Buscar notas mágicas','quest']]},
   talk:{title:'Una conversación sincera',speaker:'Kayn',line:'¡Gracias! Me dio un poco de vergüenza porque me gusta pasar tiempo contigo. Podemos ser amigos o imaginar una salida especial en el UAR.',choices:[['🤝 Prefieren ser amigos','friends'],['💗 Proponer un baile, si ambos quieren','dance'],['♫ Buscar notas neón','quest']]},
   music:{title:'El reto del ritmo',speaker:'Akali',line:'¡Trato hecho! Yo invento un compás y tú el siguiente. Sin presiones: lo importante es divertirnos.',choices:[['🎤 Preparar un dúo amistoso','friends'],['💗 Preguntar si quiere bailar','dance'],['♫ Buscar notas para el ensayo','quest']]},
@@ -253,9 +253,21 @@ function setEncounterOutcome(node){
  if(node.reward){const v=saved.journeys[opened.id];v.done=true;v.active=false;save();toast('¡Recuerdo conseguido! '+JOURNEYS[opened.id].reward)}
  updateHUD();
 }
+// The blush effect is a separately rendered, animated transparent SVG layer.
+// Coordinates are in exactly the same 387 × 620 source frame as kayn-blush.webp.
+const blushOverlay=document.createElement('img');
+blushOverlay.id='kayn-extra-blush';blushOverlay.alt='';blushOverlay.setAttribute('aria-hidden','true');
+blushOverlay.className='sprite-mode';blushOverlay.hidden=true;
+blushOverlay.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="387" height="620" viewBox="0 0 387 620"><defs><radialGradient id="b"><stop offset="0" stop-color="#f74655" stop-opacity=".98"/><stop offset=".48" stop-color="#fa5365" stop-opacity=".88"/><stop offset="1" stop-color="#ff6579" stop-opacity="0"/></radialGradient></defs><ellipse cx="183" cy="70" rx="13" ry="10" fill="url(#b)"/><ellipse cx="201" cy="70" rx="10" ry="9" fill="url(#b)"/><ellipse cx="192" cy="73" rx="9" ry="6" fill="url(#b)"/><g stroke="#b53d4f" stroke-width=".8" stroke-linecap="round" opacity=".8"><path d="M176 70l3 4m1-5 3 4m2-5 3 4m9-5 2 4m1-5 2 4m1-5 2 4"/></g></svg>');
+blushOverlay.style.cssText='position:absolute;inset:0;pointer-events:none;background:none;z-index:2';
+$('encounter-image').parentElement.append(blushOverlay);
+const blushStyle=document.createElement('style');
+blushStyle.textContent='#kayn-extra-blush[hidden]{display:none!important}#kayn-extra-blush:not([hidden]){animation:kaynBlushUp .55s ease-out both}@keyframes kaynBlushUp{0%{opacity:0}100%{opacity:1}}@media(prefers-reduced-motion:reduce){#kayn-extra-blush:not([hidden]){animation:none}}';
+document.head.append(blushStyle);
+function extraBlush(show){blushOverlay.hidden=!show}
 function renderDialogue(nodeId){
  if(!opened)return;
- const n=STORIES[opened.id][nodeId];if(!n)return;dialogNode=nodeId;
+ const n=STORIES[opened.id][nodeId];if(!n)return;dialogNode=nodeId;extraBlush(opened.id==='kayn'&&n.extraBlush===true);
  $('encounter-title').textContent=n.title;$('encounter-speaker').textContent=n.speaker;$('encounter-line').textContent=n.line;
  const im=$('encounter-image'),path=n.image||opened.image;im.src=path;im.alt=n.title;im.classList.toggle('sprite-mode',Boolean(n.portrait));
  const choices=$('encounter-choices');choices.replaceChildren();
@@ -270,7 +282,7 @@ function addReconnectButton(){
  if(reconnect.stage===-1&&reconnect.endings.length){const replay=document.createElement('button');replay.textContent='🎬 Repetir discusión y final';replay.dataset.next='reconnect-quick-replay';replay.onclick=replayReconnectScenes;$('encounter-choices').append(replay)}
 }
 function reconnectScene({title,speaker,line,portrait,art,choices}){
- clearMove();opened=FRIENDS.find(f=>f.id==='kayn');$('encounter-dialog').hidden=false;dialogNode='reconnect';
+ extraBlush(false);clearMove();opened=FRIENDS.find(f=>f.id==='kayn');$('encounter-dialog').hidden=false;dialogNode='reconnect';
  $('encounter-title').textContent=title;$('encounter-speaker').textContent=speaker;$('encounter-line').textContent=line;
  const im=$('encounter-image');im.src=art||(portrait==='akali'?'avatars/akali.webp':portrait==='kayn'?blushPath:opened.image);im.alt=title;im.classList.toggle('sprite-mode',Boolean(portrait));
  const c=$('encounter-choices');c.replaceChildren();for(const [text,fn,id] of choices){const b=document.createElement('button');b.textContent=text;b.dataset.next=id||'reconnect-step';b.onclick=fn;c.append(b)}
@@ -319,7 +331,7 @@ function reconnectChoice(){
 }
 function finishReconnect(ending){if(reconnect.stage!==3)return;if(!reconnect.endings.includes(ending))reconnect.endings.push(ending);reconnect.stage=-1;reconnectHint=false;saveReconnect();updateHUD();toast('🎁 Recuerdo: Volver a conectar');reconnectScene({title:'💌 Recuerdo guardado',speaker:'Historia UAR',line:'Has guardado el final «'+(ending==='novios'?'Novios de nuevo':'Un paso a la vez')+'». Puedes repetir esta historia para descubrir el otro final. Recuerdos: '+reconnect.endings.length+'/2.',choices:[['Volver a explorar',closeEncounter,'close']]})}
 function openEncounter(f){
- if(!f||modalOpen()||activeBeat)return;clearMove();opened=f;$('encounter-dialog').hidden=false;
+ if(!f||modalOpen()||activeBeat)return;extraBlush(false);clearMove();opened=f;$('encounter-dialog').hidden=false;
  if(f.pair!==idol){
   $('encounter-title').textContent='Un saludo';$('encounter-speaker').textContent=f.name;$('encounter-line').textContent='¡Hola, '+IDOLS[idol].name+'! Qué bonito está este lugar. ¡Nos vemos en el ensayo!';
   const im=$('encounter-image');im.src=f.asset;im.alt=f.name;im.classList.add('sprite-mode');
