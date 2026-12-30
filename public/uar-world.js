@@ -461,6 +461,16 @@ const RAIN_STORIES={
  ezreal:{title:'No era una carrera',speaker:'Ezreal',opening:'Kai’Sa alcanza a Ezreal cerca del observatorio. Él deja de celebrar y señala el cielo cubierto.',question:'Ezreal: «Preparé una sorpresa para el concierto, pero la lluvia arruinó todo. Pensé que tenía que salir perfecto para hacerte feliz».',choices:[['Kai’Sa: No tiene que ser perfecto','Kai’Sa: «Me gusta pasar tiempo contigo, no ganar una carrera». Ezreal sonríe aliviado: «Entonces… ¡otra aventura!».'],['Kai’Sa: Inventemos otro plan','Kai’Sa: «Podemos guardar la sorpresa para mañana». Ezreal: «¡Y hoy hacemos algo más sencillo!».']],reward:'🌧️ Una estrella entre nubes',side:-1},
  yone:{title:'Fuera del horario',speaker:'Yone',opening:'Evelynn llega a la terraza del ensayo. Yone se detiene para mirar los charcos, con la agenda bajo el brazo.',question:'Yone: «Organicé cada minuto y aun así el ensayo salió mal. A veces me cuesta admitir que estoy cansado».',choices:[['Eve: Hoy puedes descansar','Evelynn: «No tienes que controlar cada segundo. Descansa un momento». Yone: «Anotaré… nada. Una pausa de verdad».'],['Eve: Hagamos el plan juntos','Evelynn: «Mañana lo organizamos entre todos». Yone: «Gracias. Pedir ayuda también cuenta».']],reward:'🌧️ Una pausa sin reloj',side:1}
 };
+// This is an independent UAR festival vignette, not a replacement for
+// earlier relationship choices, rain memories, story quests or the main canon.
+const FIREWORKS_KEY='kda-uar-fireworks-v1';
+const FIREWORKS_STORIES={
+ sett:{title:'Las estrellas que no conté',speaker:'Sett',opening:'Ahri llega al jardín durante el festival. Sett señala un destello dorado sobre el puente y se queda sin palabras por un instante.',question:'Sett: «Ahri, siempre hago bromas, pero hoy quiero decir algo en serio. Me gusta estar contigo, incluso cuando no hacemos nada especial. ¿Te gustaría imaginar una cita conmigo en este universo?»',choices:[['Ahri: Sí, me gustaría una cita','Ahri: «Me gustaría. Los dos podemos elegir cómo pasar la noche». Sett: «¡Genial! Esta vez prometo no contar tus colas». Sonríen y miran las estrellas juntos.'],['Ahri: Te quiero como amigo','Ahri: «Para mí eres un gran amigo». Sett: «¡Eso también es especial!». Se quedan disfrutando del festival.']],reward:'🎆 Estrella dorada del jardín',side:-1,palette:['#ffe6a3','#ffbcd7','#f3caff']},
+ kayn:{title:'Una confesión sin excusas',speaker:'Kayn',opening:'Akali encuentra a Kayn en el paseo neón. Él intenta fingir que mira los destellos, pero se pone rojo cuando ella se acerca.',question:'Kayn: «A-Akali… esta vez no voy a salir corriendo. Me gusta estar contigo de verdad, y quería decírtelo sin esconderme detrás de un chiste. ¿Tú también sientes algo especial?»',choices:[['Akali: Sí, siento algo por ti','Akali: «Sí. Y me gusta que hayas sido sincero». Kayn: «¡Faaaah! ¿En serio? Yo también quiero estar contigo». Ambos eligen compartir este momento romántico del UAR.'],['Akali: Quiero ir despacio','Akali: «Me importas, pero prefiero ir despacio». Kayn: «Lo entiendo. Gracias por decírmelo». Los dos miran los fuegos sin presiones.']],reward:'🎆 Chispa neón compartida',side:1,palette:['#f8a7ec','#a6ffc9','#cbb5ff']},
+ ezreal:{title:'La estrella que encontré',speaker:'Ezreal',opening:'Kai’Sa llega al observatorio. Ezreal señala una estrella de colores, pero al verla olvida por completo el discurso que ensayó.',question:'Ezreal: «Kai’Saaaa… había preparado una frase espectacular. ¡Se me borró! Solo quería decirte que mis aventuras son mejores contigo. ¿Te gustaría que esta fuera una cita?»',choices:[['Kai’Sa: Claro, vamos juntos','Kai’Sa: «Me encantaría. No necesitabas un discurso». Ezreal: «¡Entonces la sorpresa salió perfecta!». Celebran una cita sencilla entre destellos.'],['Kai’Sa: Una aventura de amigos','Kai’Sa: «Prefiero que sea una aventura entre amigos». Ezreal: «¡Eso también cuenta como un descubrimiento!». Se ríen bajo las luces.']],reward:'🎆 Cometa azul del festival',side:-1,palette:['#b2edff','#fff2b6','#d9b6ff']},
+ yone:{title:'Algo que no estaba previsto',speaker:'Yone',opening:'Evelynn se acerca a la terraza. Yone cierra la agenda mientras las primeras luces dibujan figuras en el cielo.',question:'Yone: «Evelynn, anoté el horario de todo menos de esta conversación. Me importas, y quería saber si te gustaría compartir una cita conmigo. Podemos decidirlo sin prisa».',choices:[['Eve: Sí, algo especial','Evelynn: «¡Una cita sin cronómetro! Me gusta la idea». Yone: «De acuerdo. Sin horario». Ambos aceptan compartir ese momento romántico imaginario.'],['Eve: Sigamos siendo amigos','Evelynn: «Me gusta nuestra amistad tal como es». Yone: «Lo respeto. Gracias por hablar con sinceridad». Eve sonríe y se quedan viendo las luces.']],reward:'🎆 Luz sin horario',side:1,palette:['#ffdba6','#dbb9ff','#ffadca']}
+};
+let fireworksSaved={};try{const raw=JSON.parse(localStorage.getItem(FIREWORKS_KEY)||'{}');for(const id of Object.keys(FIREWORKS_STORIES))if(Array.isArray(raw?.[id]))fireworksSaved[id]=[...new Set(raw[id].filter(n=>n===0||n===1))]}catch{}
 let rainSaved={};try{const raw=JSON.parse(localStorage.getItem(RAIN_KEY)||'{}');for(const id of Object.keys(RAIN_STORIES))if(Array.isArray(raw?.[id]))rainSaved[id]=[...new Set(raw[id].filter(n=>n===0||n===1))]}catch{}
 let rainScene=null,rainPausedMedia=[];
 const rainCanvas=document.createElement('canvas');rainCanvas.id='uar-rain-cinematic';rainCanvas.width=620;rainCanvas.height=465;rainCanvas.hidden=true;rainCanvas.setAttribute('aria-label','Cinemática animada con personajes y lluvia');
@@ -470,38 +480,40 @@ const rainCtx=rainCanvas.getContext('2d');
 const rainReduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function addRainButton(f){
  if(!RAIN_STORIES[f.id]||f.pair!==idol)return;
- const b=document.createElement('button');b.textContent=rainSaved[f.id]?.length?'🌧️ Repetir escena bajo la lluvia':'🌧️ Escena bajo la lluvia';b.dataset.next='rain-scene';b.onclick=()=>startRain(f);$('encounter-choices').append(b)
+ const b=document.createElement('button');b.textContent=rainSaved[f.id]?.length?'🌧️ Repetir escena bajo la lluvia':'🌧️ Escena bajo la lluvia';b.dataset.next='rain-scene';b.onclick=()=>startRain(f);$('encounter-choices').append(b);
+ const fire=document.createElement('button');fire.textContent=fireworksSaved[f.id]?.length?'🎆 Repetir confesión bajo los fuegos':'🎆 Confesión bajo los fuegos';fire.dataset.next='fireworks-scene';fire.onclick=()=>startRain(f,'fireworks');$('encounter-choices').append(fire)
 }
-function stopRain(){for(const m of rainPausedMedia)try{m.play().catch(()=>{})}catch{}rainPausedMedia=[];rainScene=null;rainCanvas.hidden=true;$('encounter-image').style.display='';body.dataset.rainPhase='';body.dataset.rainActorPose=''}
+function stopRain(){for(const m of rainPausedMedia)try{m.play().catch(()=>{})}catch{}rainPausedMedia=[];rainScene=null;rainCanvas.hidden=true;$('encounter-image').style.display='';body.dataset.rainPhase='';body.dataset.rainActorPose='';body.dataset.cinematicKind=''}
 function rainDialog(title,speaker,line,choices){
  $('encounter-title').textContent=title;$('encounter-speaker').textContent=speaker;$('encounter-line').textContent=line;
  const c=$('encounter-choices');c.replaceChildren();for(const [text,fn,id] of choices){const b=document.createElement('button');b.textContent=text;b.dataset.next=id;b.onclick=fn;c.append(b)}
 }
-function startRain(f){
+function startRain(f,kind='rain'){
  if(!f||f.pair!==idol)return;extraBlush(false);clearMove();opened=f;dialogNode='rain';$('encounter-dialog').hidden=false;
- const story=RAIN_STORIES[f.id];if(!rainScene){rainPausedMedia=[...document.querySelectorAll('audio,video')].filter(m=>!m.paused);rainPausedMedia.forEach(m=>m.pause())}rainScene={f,story,at:elapsed,phase:'walk',end:0};rainCanvas.hidden=false;$('encounter-image').style.display='none';
+ const story=(kind==='fireworks'?FIREWORKS_STORIES:RAIN_STORIES)[f.id];if(!rainScene){rainPausedMedia=[...document.querySelectorAll('audio,video')].filter(m=>!m.paused);rainPausedMedia.forEach(m=>m.pause())}rainScene={f,story,kind,at:elapsed,phase:'walk',end:0};rainCanvas.setAttribute('aria-label',kind==='fireworks'?'Cinemática animada con personajes y destellos de colores':'Cinemática animada con personajes y lluvia');rainCanvas.hidden=false;$('encounter-image').style.display='none';
  preloadIdol(f.pair);image(f.asset);if(f.id==='kayn')image(blushPath);for(const p of surpriseArt[f.id]||[])image(p);
- rainDialog(story.title,story.speaker,story.opening,[['⏩ Saltar movimiento',rainQuestion,'rain-skip']]);
+ rainDialog(story.title,story.speaker,story.opening,[['⏩ Saltar movimiento',rainQuestion,kind==='fireworks'?'fireworks-skip':'rain-skip']]);
  drawRain();
 }
 function rainQuestion(){
  if(!rainScene||rainScene.phase!=='walk')return;
- rainScene.phase='question';const {story}=rainScene;
- rainDialog(story.title,story.speaker,story.question,story.choices.map((a,i)=>[a[0],()=>finishRain(i),'rain-choice-'+i]))
+ rainScene.phase='question';const {story,kind}=rainScene;
+ rainDialog(story.title,story.speaker,story.question,story.choices.map((a,i)=>[a[0],()=>finishRain(i),kind+'-choice-'+i]))
 }
 function finishRain(i){
- if(!rainScene||rainScene.phase!=='question')return;const {f,story}=rainScene;
- rainScene.phase='ending';rainScene.end=elapsed;const list=rainSaved[f.id]||[];if(!list.includes(i))list.push(i);rainSaved[f.id]=list;try{localStorage.setItem(RAIN_KEY,JSON.stringify(rainSaved))}catch{}
- rainDialog('Un recuerdo bajo la lluvia',story.speaker,story.choices[i][1]+' '+story.reward+' · Recuerdo '+list.length+'/2.',[['Volver al mundo',closeEncounter,'rain-close'],['🔁 Repetir escena',()=>startRain(f),'rain-replay']])
+ if(!rainScene||rainScene.phase!=='question')return;const {f,story,kind}=rainScene;const memories=kind==='fireworks'?fireworksSaved:rainSaved;
+ rainScene.phase='ending';rainScene.end=elapsed;const list=memories[f.id]||[];if(!list.includes(i))list.push(i);memories[f.id]=list;try{localStorage.setItem(kind==='fireworks'?FIREWORKS_KEY:RAIN_KEY,JSON.stringify(memories))}catch{}
+ rainDialog(kind==='fireworks'?'Un recuerdo entre luces':'Un recuerdo bajo la lluvia',story.speaker,story.choices[i][1]+' '+story.reward+' · Recuerdo '+list.length+'/2.',[['Volver al mundo',closeEncounter,kind+'-close'],['🔁 Repetir escena',()=>startRain(f,kind),kind+'-replay']])
 }
 function drawRain(){
- if(!rainScene)return;const {f,story}=rainScene,c=rainCtx,W=rainCanvas.width,H=rainCanvas.height;
+ if(!rainScene)return;const {f,story,kind}=rainScene,c=rainCtx,W=rainCanvas.width,H=rainCanvas.height;
  const clock=rainReduced()?4:Math.max(0,elapsed-rainScene.at),progress=clamp(clock/3.5,0,1),ease=progress*progress*(3-2*progress);
  // Start with a wide shot, then pan toward the two characters and gently close in.
  const side=story.side,ax=f.homeX+side*(205-128*ease),ay=f.homeY+55-24*ease,fx=f.homeX-side*12,fy=f.homeY+17;
  const cameraX=f.homeX+side*(75-67*ease),cameraY=f.homeY-49-38*ease,z=1.3+1.05*ease;
  c.clearRect(0,0,W,H);c.fillStyle='#b8c9d1';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-cameraX,-cameraY);
  c.drawImage(terrain,0,0);
+ if(kind==='fireworks'){c.fillStyle='#48367542';c.fillRect(0,0,WIDTH,HEIGHT)}
  const shadowAt=(x,y,w)=>{c.fillStyle='#665b842e';c.beginPath();c.ellipse(x,y+2,w,9,0,0,Math.PI*2);c.fill()};
  const sprite=(im,x,y,h,dir=1)=>{if(!loaded(im))return false;const w=h*im.naturalWidth/im.naturalHeight;c.save();c.translate(x,y);c.scale(dir,1);c.drawImage(im,-w/2,-h,w,h);c.restore();return true};
  // Small independently animated mouth shapes in the original art's own face
@@ -520,12 +532,25 @@ function drawRain(){
  items.push({y:ay,draw:()=>{shadowAt(ax,ay,26);const idle=image(pathFor(f.pair)),a=image('animations/'+IDOLS[f.pair].asset+'.webp');if(phase!=='idle'&&loaded(a)){const i={'step-left':0,'step-right':1,blink:2,wave:3}[phase],sw=a.naturalWidth/4,sh=a.naturalHeight/4,h=154,w=h*sw/sh;c.save();c.translate(ax,ay);c.scale(-side,1);c.drawImage(a,0,i*sh,sw,sh,-w/2,-h,w,h);c.restore()}else if(!sprite(idle,ax,ay,154,-side))fallback(ax,ay,IDOLS[f.pair].name);else mouth(idle,ax,ay,154,-side,f.pair)}});
  items.push({y:fy,draw:()=>{shadowAt(fx,fy,25);let im=image(f.id==='kayn'?blushPath:f.asset);if(rainScene.phase==='ending'&&rainScene.end&&elapsed-rainScene.end<1.2&&f.id!=='kayn'&&speaking!==f.id){const gesture=image(surpriseArt[f.id][1]);if(loaded(gesture))im=gesture}if(!sprite(im,fx,fy,154,side))fallback(fx,fy,f.name);else mouth(im,fx,fy,154,side,f.id)}});
  items.sort((a,b)=>a.y-b.y).forEach(s=>s.draw());c.restore();
- // Light cinematic rain and puddle ripples, never modify the main world weather.
+ // Each event is cosmetic and confined to this cinematic. No audio or
+ // real-world pyrotechnics: just an illustrated festival's soft light shapes.
+ if(kind==='fireworks'){
+  const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#3d267a78');sky.addColorStop(.4,'#5c4b9c20');sky.addColorStop(1,'#a675bc13');c.fillStyle=sky;c.fillRect(0,0,W,H);
+  const fclock=rainReduced()?1.8:clock,palette=story.palette;
+  for(let n=0;n<4;n++){const cycle=(fclock*.38+n*.23)%1.0,alpha=Math.sin(Math.PI*cycle)*.87,cx=[92,236,475,552][n],cy=[67,30,78,35][n],r=12+cycle*(48+n*6);
+   c.save();c.globalAlpha=alpha;c.strokeStyle=palette[n%palette.length];c.lineWidth=1.9;c.shadowColor=palette[n%palette.length];c.shadowBlur=8;c.beginPath();
+   for(let i=0;i<13;i++){const theta=i*Math.PI*2/13+n*.42;const rr=r*(.85+(i%4)*.055);c.moveTo(cx+Math.cos(theta)*rr*.65,cy+Math.sin(theta)*rr*.65);c.lineTo(cx+Math.cos(theta)*rr,cy+Math.sin(theta)*rr)}
+   c.stroke();c.fillStyle=palette[(n+1)%palette.length];for(let i=0;i<13;i++){const theta=i*Math.PI*2/13+n*.42;const rr=r*(.85+(i%4)*.055);c.beginPath();c.arc(cx+Math.cos(theta)*rr,cy+Math.sin(theta)*rr,1.6,0,Math.PI*2);c.fill()}c.restore()
+  }
+  for(let i=0;i<25;i++){const twinkle=.42+.32*Math.sin(fclock*1.8+i*1.5);c.save();c.globalAlpha=twinkle;c.fillStyle=palette[i%3];const x=(i*83+35)%W,y=16+(i*47)%150;c.beginPath();c.arc(x,y,1+i%3*.45,0,Math.PI*2);c.fill();c.restore()}
+ }else{
  c.fillStyle='#507bb014';c.fillRect(0,0,W,H);
  const rclock=rainReduced()?1:clock;
  c.strokeStyle='#e5f7ffb5';c.lineWidth=1.45;c.beginPath();for(let i=0;i<75;i++){const x=(i*123.47+rclock*67)%W,y=(i*83.19+rclock*(170+i%8*13))%H;c.moveTo(x,y);c.lineTo(x-8,y+20+i%4*2)}c.stroke();
  for(let i=0;i<9;i++){const a=(rclock*.8+i*.17)%1;c.strokeStyle='rgba(224,248,255,'+(.58*(1-a))+')';c.beginPath();c.ellipse((i*137+65)%W,270+(i*47)%170,4+a*20,2+a*6,0,0,Math.PI*2);c.stroke()}
- c.fillStyle='#fff8f2d9';c.font='bold 17px system-ui';c.textAlign='left';c.fillText('🌧️ CINEMÁTICA',14,24);
+ }
+ c.fillStyle='#fff8f2d9';c.font='bold 17px system-ui';c.textAlign='left';c.fillText(kind==='fireworks'?'🎆 CINEMÁTICA · FESTIVAL':'🌧️ CINEMÁTICA',14,24);
+ body.dataset.cinematicKind=kind;
  body.dataset.rainPhase=rainScene.phase;body.dataset.rainActorX=ax.toFixed(2);body.dataset.rainActorPose=phase;body.dataset.rainCameraX=cameraX.toFixed(2);body.dataset.rainClock=clock.toFixed(2);body.dataset.rainSpeaker=speaking||'';body.dataset.rainMouth=String(mouthFrame);
  if(rainScene.phase==='walk'&&progress>=1)rainQuestion();
 }
