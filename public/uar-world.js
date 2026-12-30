@@ -1086,3 +1086,293 @@ if(active())beginFollow(active());updateDuoHUD();
   addEventListener('pagehide',clearTimers);
   updateHUD();
 })();
+// Optional fictional dates. This IIFE is concatenated into uar-world.js.
+(function installCafeAndWalkDates(){
+'use strict';
+const KEY='kda-uar-date-cafe-walk-v1',ALBUM='kda-uar-date-album-v1';
+const CAFE={x:780,y:1240,label:'Cafetería de ramen',icon:'🍜'};
+const FOOD=[
+ {id:'ramen',name:'🍜 Ramen caliente',detail:'Caldo, fideos y verduras'},
+ {id:'mochi',name:'🍡 Mochis de fresa',detail:'Un postre dulce para la mesa'},
+ {id:'tea',name:'🫖 Té y pastelitos',detail:'Una pausa tranquila'}
+];
+const STORIES={
+ sett:{inv:'Sett: «¿Vamos a comer algo y luego a mirar las flores? Prometo no contar tus colas otra vez». Ahri se ríe.',
+  meals:['Sett: «¡Ramen para recuperar fuerzas! Aunque contigo se me olvida el entrenamiento». Ahri le ofrece los palillos de repuesto y ambos se ríen.',
+         'Sett mira los mochis: «¡Son como pequeñas lunas!». Ahri elige uno de fresa y Sett dice que es su nuevo postre favorito.',
+         'Sett: «Un té sin prisa. Eso sí que no estaba en mi agenda». Ahri le cuenta una anécdota del ensayo que le hace reír.'],
+  stops:[{x:620,y:660,label:'Entrada del jardín',icon:'🌸',line:'Sett encuentra una flor caída y la mira con sorpresa. «Ahri, esta tiene tu color favorito. ¿La guardamos en el cuaderno o hacemos un dibujo?»',opts:[['🌸 Guardarla en el cuaderno','La guardan entre las páginas. Sett promete no sentarse encima del cuaderno.'],['✏️ Dibujarla juntos','Ahri dibuja los pétalos y Sett inventa una firma enorme junto a ellos.']]},
+         {x:390,y:1020,label:'Prado de los pétalos',icon:'🦋',line:'Una mariposa pasa junto a las orejas de Sett. «¡La vi antes que tú! ¿Nos quedamos a mirarla o damos una vuelta entre las flores?»',opts:[['🦋 Mirarla en silencio','Los dos se sientan a observar. Sett baja la voz para no espantarla.'],['🌷 Dar otra vuelta','Caminan entre las flores; Ahri le enseña su rincón favorito.']]},
+         {x:990,y:980,label:'Fuente de la plaza',icon:'✨',line:'Sett: «Qué bonito estar aquí sin tener que ganar nada. ¿Pedimos un deseo a la fuente o nos quedamos con este recuerdo?»',opts:[['✨ Pedir un deseo','Ahri y Sett desean tener más días tranquilos y divertidos como este.'],['📸 Guardar el recuerdo','Los dos sonríen junto a los destellos del agua. No hace falta que el día sea perfecto.']]}]},
+ kayn:{inv:'Kayn: «¿Ramen, Akali? ¡Esta vez no voy a fingir que no tengo hambre! Podemos ir juntos… si quieres».',
+  meals:['Kayn: «¡Sabía que escogerías ramen!». Akali se ríe cuando él intenta atrapar un fideo larguísimo. Kayn: «¡No le cuentes a Sett!».',
+         'Akali parte un mochi y Kayn descubre que eligieron el mismo sabor. «Eh… los gustos también pueden coincidir». Se pone rojo.',
+         'Kayn pasa el té a Akali y murmura: «Gracias por escucharme incluso cuando hago bromas». Ella sonríe y le recuerda que puede ser él mismo.'],
+  stops:[{x:1730,y:800,label:'Mural neón',icon:'🎨',line:'Akali descubre un dibujo divertido al pie del mural. Kayn: «¡Eso no lo hice yo!… bueno, quizá un poquito». ¿Qué hacen?',opts:[['🎨 Añadir un pepino al dibujo','Akali dibuja un pepino diminuto. Kayn lo bautiza oficialmente como mascota del mural.'],['📷 Guardar una foto del mural','Kayn posa como si fuera una estrella y Akali casi se cae de risa.']]},
+         {x:1390,y:960,label:'Camino de los árboles',icon:'💌',line:'Kayn se detiene. «A veces me cuesta decir las cosas bonitas sin hacer chistes. ¿Puedo contarte algo con calma?».',opts:[['💬 Escucharlo con calma','Akali escucha. Kayn: «Me hace feliz que confíes en mí». Ella le dice que también disfruta estos momentos.'],['🌿 Caminar mientras hablan','Akali propone seguir caminando. Kayn encuentra las palabras poco a poco, sin tener que apresurarse.']]},
+         {x:1100,y:1040,label:'Bancos de la plaza',icon:'⭐',line:'Akali señala una lucecita: «Parece una estrella perdida». Kayn: «¿Inventamos una historia o simplemente nos sentamos?».',opts:[['⭐ Inventar una historia','La estrella se convierte en la protagonista de una aventura imaginaria y Kayn pone las voces en silencio con gestos.'],['🌙 Sentarse un momento','Disfrutan la pausa. Kayn: «Me alegra no tener que llenar cada silencio».']]}]},
+ ezreal:{inv:'Ezreal: «¡Kai’Saaaa! Encontré una cafetería junto a la plaza. ¿Exploramos el menú juntos?». Kai’Sa le recuerda llevar el mapa al derecho.',
+  meals:['Ezreal cuenta una aventura mientras sopla el ramen. Kai’Sa lo escucha divertida: «¡A ver si esta vez no confundes el este con el oeste!».',
+         'Ezreal: «Mochis de expedición: ¡tesoro encontrado!». Kai’Sa le señala el segundo y él lo guarda para ella.',
+         'Kai’Sa elige té y Ezreal dibuja un mapa en una servilleta. «Aquí estamos nosotros». Ella dibuja una estrellita al lado.'],
+  stops:[{x:1120,y:475,label:'Mirador del observatorio',icon:'🔭',line:'Ezreal encuentra una vieja brújula de decoración. «¡El instrumento perfecto! ¿La usamos para inventar un rumbo o miramos las estrellas?».',opts:[['🧭 Inventar un rumbo','Kai’Sa dibuja la ruta en el aire. Ezreal sigue sus indicaciones sin darle la vuelta al mapa.'],['🔭 Mirar las estrellas','Los dos encuentran una figura en las luces del observatorio y le ponen nombre.']]},
+         {x:940,y:650,label:'Camino del mirador',icon:'🪶',line:'Una pluma azul cae en el camino. Ezreal la llama un tesoro; Kai’Sa piensa que es un bonito detalle. ¿Qué hacen?',opts:[['🪶 Dibujarla','Kai’Sa dibuja la pluma y Ezreal anota dónde la encontraron.'],['🌬️ Dejarla en el camino','La dejan para que el viento la lleve. Ezreal dice que no todos los tesoros caben en una mochila.']]},
+         {x:1050,y:1040,label:'Paseo de la fuente',icon:'✨',line:'Ezreal: «La mejor aventura de hoy fue caminar contigo. ¿Qué hacemos para recordarla?».',opts:[['🗺️ Crear un mapa del paseo','Ezreal y Kai’Sa marcan los lugares del viaje. Dibujan una estrella al llegar a la plaza.'],['📸 Una foto junto al agua','Se colocan cerca de la fuente y sonríen al guardar el recuerdo.']]}]},
+ yone:{inv:'Yone mira su agenda. «Evelynn, reservé un rato para descansar. ¿Te gustaría ir a la cafetería conmigo?». Evelynn sonríe: «Sin alarmas, por favor».',
+  meals:['Yone mira el ramen: «Pausa oficial». Evelynn ríe cuando ve que no puso temporizador. «¡Eso es progreso!».',
+         'Evelynn elige los mochis. Yone coloca los platos sobre la mesa y dice: «A veces lo sencillo es lo mejor». Ella asiente.',
+         'Yone y Evelynn toman té y charlan mientras miran las luces de la plaza. Yone guarda el reloj en un bolsillo y sonríe.'],
+  stops:[{x:1650,y:1200,label:'Terraza florida',icon:'🎭',line:'Yone ve un papelito olvidado con una nota de ensayo. Evelynn: «Hoy no trabajamos. ¿Lo convertimos en un avioncito o lo guardamos?».',opts:[['✈️ Hacer un avioncito','Los dos doblan el papel y celebran su corto vuelo. Yone no mide la distancia.'],['📒 Guardarlo para mañana','Yone lo guarda sin revisar la agenda. Evelynn celebra la pausa.']]},
+         {x:1390,y:1110,label:'Sendero de faroles',icon:'🏮',line:'Evelynn se detiene a observar los faroles. Yone pregunta qué le gusta del lugar. ¿Le cuenta una historia o le pide su opinión?',opts:[['🏮 Contarle una historia','Evelynn recuerda las luces de un concierto. Yone la escucha con atención, sin interrumpir.'],['💬 Preguntar a Yone','Él cuenta que este sendero le ayuda a descansar. Evelynn dice que es un rincón precioso.']]},
+         {x:1170,y:1060,label:'Estrellas de la plaza',icon:'⭐',line:'Yone cierra la agenda: «Gracias por recordarme que descansar también importa». Evelynn le propone elegir un recuerdo.',opts:[['✨ Elegir un destello','Se quedan contemplando la luz del farol más cercano, tranquilos.'],['📷 Guardar una foto','Evelynn posa con una sonrisa; Yone decide que hoy no habrá horarios para las fotos.']]}]}
+};
+function readState(){
+ let r={};try{r=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+ const out={};for(const f of FRIENDS){const d=r[f.id];if(!d||!['cafe','walk'].includes(d.kind)||!['cita','amistad'].includes(d.mode))continue;
+ const step=d.kind==='walk'&&Number.isInteger(d.step)?clamp(d.step,0,2):0;
+ const picks=Array.isArray(d.picks)?d.picks.slice(0,step).map(n=>n===1?1:0):[];
+ if(picks.length!==step)continue;out[f.id]={kind:d.kind,mode:d.mode,step,picks};}
+ return out;
+}
+const state=readState();
+function remember(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+function record(r){try{
+ let old=JSON.parse(localStorage.getItem(ALBUM)||'[]');if(!Array.isArray(old))old=[];
+ if(!old.some(x=>x?.id===r.id)){old.push({...r,when:Date.now()});localStorage.setItem(ALBUM,JSON.stringify(old.slice(-100)))}
+ }catch{}}
+const current=()=>FRIENDS.find(f=>f.pair===idol);
+let seenArrival='',showHint=false;
+const h=document.createElement('div');h.id='date-travel-hud';h.hidden=true;h.style.cssText='border-top:1px solid #d4bce3;padding-top:6px;margin-top:6px';
+h.innerHTML='<div id="date-travel-summary"></div><button id="date-travel-action" type="button" style="width:100%;margin-top:4px;min-height:38px;padding:5px;font-size:11px;pointer-events:auto;box-shadow:none;border-radius:9px">🔎 Pista de cita</button><div id="date-travel-clue" hidden style="font-size:11px;color:#654583;margin-top:4px"></div>';
+$('quest-hud').append(h);
+const pos=(f,d)=>d.kind==='cafe'?CAFE:STORIES[f.id].stops[d.step];
+function btn(text,fn,id){const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.next=id;b.onclick=fn;return b}
+function scene(f,title,line,choices,art=f.image){
+ stopRain();extraBlush(false);clearMove();opened=f;dialogNode='date-travel';$('encounter-dialog').hidden=false;
+ $('encounter-title').textContent=title;$('encounter-speaker').textContent=IDOLS[f.pair].name+' y '+f.name;$('encounter-line').textContent=line;
+ const im=$('encounter-image');im.src=art;im.alt=title;im.classList.remove('sprite-mode');
+ const box=$('encounter-choices');box.replaceChildren();for(const [title,fn,id] of choices)box.append(btn(title,fn,id));
+ $('encounter-dialog').querySelector('.box').scrollTop=0;
+}
+function invite(f,kind){
+ if(state[f.id]){routeMenu(f,kind);return}
+ const isCafe=kind==='cafe';
+ scene(f,isCafe?'🍜 ¿Vamos a la cafetería?':'🌸 ¿Damos un paseo?',isCafe?STORIES[f.id].inv:f.name+': «¿Te gustaría caminar por unos rincones especiales conmigo? Hay tres sorpresas por descubrir».',[
+ ['💗 Sí, como cita',()=>start(f,kind,'cita'),'date-travel-cita'],['🤝 Mejor como amigos',()=>start(f,kind,'amistad'),'date-travel-amigos'],['Quizá otro día',closeEncounter,'date-travel-close']]);
+}
+function start(f,kind,mode){
+ if(f.pair!==idol||state[f.id])return;
+ state[f.id]={kind,mode,step:0,picks:[]};remember();seenArrival='';showHint=false;
+ const p=pos(f,state[f.id]);
+ scene(f,mode==='cita'?'💗 Un plan para los dos':'🤝 Una salida de amigos',f.name+': «¡Claro! '+(mode==='cita'?'Me gustaría tener una cita contigo.':'Me encanta pasar tiempo contigo como amigos.')+' Nos encontramos en '+p.label+'». '+(kind==='cafe'?'La cafetería está al suroeste de la plaza.':'Primer destino: '+p.label+'.'),[
+ ['🚶 Ir caminando',closeEncounter,'date-travel-go'],['Dejarlo para otro momento',closeEncounter,'date-travel-later']]);
+}
+function routeMenu(f,kind){
+ const d=state[f.id],p=pos(f,d);
+ scene(f,d.kind==='cafe'?'🍜 Tu salida a la cafetería':'🌸 Tu paseo · '+d.step+'/3','Ya hay un plan guardado. Sigue hasta '+p.label+'. Si quieres empezar otro, puedes cancelar este plan sin perder recuerdos. ',[
+ ['🚶 Continuar salida',closeEncounter,'date-travel-go'],['Cancelar este plan',()=>scene(f,'¿Cancelar salida?','Tu álbum y las demás misiones no cambiarán.',[['Sí, cancelar',()=>{delete state[f.id];remember();seenArrival='';showHint=false;invite(f,kind)},'date-travel-cancel-confirm'],['No, seguir',closeEncounter,'date-travel-go']]),'date-travel-cancel'],['Volver al mundo',closeEncounter,'date-travel-close']]);
+}
+function finish(f,d,id,title,detail){
+ record({id,pair:f.id,kind:d.kind,title,detail,image:f.image});
+ delete state[f.id];remember();showHint=false;seenArrival='';
+ toast('📸 Recuerdo guardado');
+ scene(f,'📸 '+title,detail+' Recuerdo añadido al álbum.',[['Volver al mundo',closeEncounter,'date-travel-finish'],['Repetir otra salida',()=>invite(f,d.kind),'date-travel-repeat']]);
+}
+function arrive(f,d){
+ if(d.kind==='cafe'){
+  scene(f,'🍜 Menú de la cafetería',f.name+': «¡Llegaste! ¿Qué te apetece comer? Elige tu plato favorito». Todo es parte del juego, sin gastar monedas.',FOOD.map((m,i)=>[m.name+' · '+m.detail,()=>{
+   const detail=STORIES[f.id].meals[i],title=(d.mode==='cita'?'Cita':'Salida de amigos')+' en la cafetería · '+m.name;
+   scene(f,m.name,detail,[['📸 Guardar este recuerdo',()=>finish(f,d,'cafe-'+f.id+'-'+m.id+'-'+d.mode,title,detail),'date-travel-save'],['Elegir otro plato',()=>arrive(f,d),'date-travel-menu']]);
+  },'date-food-'+m.id]));
+ }else{
+  const p=pos(f,d);
+  scene(f,p.icon+' Sorpresa '+(d.step+1)+'/3 · '+p.label,p.line,p.opts.map(([label,reply],i)=>[label,()=>{
+   scene(f,'✨ Un momento especial',reply,[['Continuar el paseo',()=>{
+    if(d.step===2){const choices=[...d.picks,i];const detail=STORIES[f.id].stops.map((p,j)=>p.opts[choices[j]][1]).join(' ');finish(f,d,'walk-'+f.id+'-'+d.mode+'-'+choices.join(''),(d.mode==='cita'?'Paseo de cita':'Paseo de amigos')+' · '+f.name,detail);return}
+    d.picks.push(i);d.step++;remember();seenArrival='';showHint=false;closeEncounter();toast('🌸 Próxima sorpresa: '+pos(f,d).label);
+   },'date-walk-next'],['Volver a elegir',()=>arrive(f,d),'date-walk-back']]);
+  },'date-walk-choice-'+i]));
+ }
+}
+const oldHUD=updateQuestHUD;
+updateQuestHUD=function(id){
+ oldHUD(id);const f=current(),d=f&&state[f.id];
+ h.hidden=!d;if(!d)return;
+ $('quest-hud').hidden=false;
+ const p=pos(f,d),close=distance(player,p)<66;
+ $('date-travel-summary').textContent=(d.kind==='cafe'?'🍜 Cafetería':'🌸 Paseo '+(d.step+1)+'/3')+' · '+f.name;
+ $('date-travel-action').textContent=close?(d.kind==='cafe'?'🍜 Entrar':'✨ Descubrir'):(showHint?'🙈 Ocultar pista':'🔎 Pista de salida');
+ $('date-travel-action').setAttribute('aria-pressed',String(!close&&showHint));
+ $('date-travel-clue').hidden=close||!showHint;
+ if(!close&&showHint)$('date-travel-clue').textContent=p.label+' · '+directionHint(p.x,p.y);
+};
+$('date-travel-action').onclick=()=>{const f=current(),d=f&&state[f.id];if(!d||modalOpen())return;const p=pos(f,d);if(distance(player,p)<66){seenArrival=f.id+':'+d.kind+':'+d.step;arrive(f,d)}else{showHint=!showHint;updateHUD()}};
+const oldAdd=addRainButton;
+addRainButton=function(f){oldAdd(f);if(f.pair!==idol)return;
+ $('encounter-choices').append(btn('🍜 Ir a la cafetería',()=>invite(f,'cafe'),'date-cafe'),btn('🌸 Paseo de sorpresas',()=>invite(f,'walk'),'date-walk'));
+};
+const oldDraw=draw;
+draw=function(){oldDraw();const f=current(),d=f&&state[f.id];if(!d)return;const p=pos(f,d);if(!screenNear(p.x,p.y))return;
+ ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+ ctx.fillStyle='#fff0f9';ctx.shadowColor='#db99dc';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p.x,p.y-30,24,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#9654a9';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(p.icon,p.x,p.y-21);ctx.restore();
+};
+const oldCheck=checkQuest;
+checkQuest=function(){oldCheck();const f=current(),d=f&&state[f.id];if(!d||modalOpen()||activeBeat)return;const p=pos(f,d),key=f.id+':'+d.kind+':'+d.step;
+ if(distance(player,p)>76){if(seenArrival===key)seenArrival='';return}
+ if(distance(player,p)<56&&seenArrival!==key&&!target&&!keys.size){seenArrival=key;clearMove();arrive(f,d)}
+};
+const oldSet=setIdol;
+setIdol=function(id){oldSet(id);seenArrival='';showHint=false;updateHUD()};
+updateHUD();
+})();
+/* UAR: detalles simbólicos y álbum de recuerdos. Concat after world module. */
+(() => {
+  'use strict';
+  const KEY='kda-uar-date-album-v1', GIFT='gift';
+  const fs=Object.fromEntries(FRIENDS.map(f=>[f.id,f]));
+  const ids=Object.keys(fs);
+  const labels={sett:'Ahri y Sett',kayn:'Akali y Kayn',ezreal:'Kai’Sa y Ezreal',yone:'Evelynn y Yone'};
+  const pairIcons={sett:'🦊',kayn:'🍓',ezreal:'💎',yone:'🎭'};
+  const giftOptions={
+    sett:[
+      {id:'estrella',name:'⭐ Estrella de papel',note:'Plegada a mano para su próximo ensayo.',title:'Una estrella para Sett',line:'Sett abre las manos: «¡La hiciste tú! Va directo a mi mesa de ensayo». Ahri sonríe: «No hace falta que me regales nada». Sett: «¡Gracias, zorrita!».',art:'uar/world/sett-surprised.webp'},
+      {id:'galleta',name:'🍪 Galletas de estrellas',note:'Dos galletas para compartir si le apetece.',title:'La galleta desaparecida',line:'Sett mira las galletas. «Me guardo una para después…». Un segundo más tarde: «¿Ya me la comí?». Ahri se ríe y él le ofrece la otra. «¡Un momento! Esta es tuya».',art:'uar/world/sett-laugh.webp'},
+      {id:'flor',name:'🌼 Flor de recuerdo',note:'Una flor de papel del jardín.',title:'Una flor del jardín',line:'Sett sostiene la flor con cuidado. «Nunca me habían hecho una así. Es preciosa». Ahri señala sus pétalos dorados. «Me acordé de ti». Sett: «La voy a cuidar».',art:'uar/world/sett-laugh.webp'}
+    ],
+    kayn:[
+      {id:'ramen',name:'🍜 Ramen de papel',note:'Un mini ramen hecho con papel para su escritorio.',title:'El mini ramen de Akali',line:'Kayn contempla el ramen diminuto. «¿P-pero… para mí?». Se sonroja. «¡No estoy rojo! Es el calor del ramen». Akali: «Kayn, es de papel». Kayn se queda sin palabras y los dos se ríen.',art:'uar/world/kayn-blush.webp'},
+      {id:'pulsera',name:'🎀 Pulsera de colores',note:'Un detalle tejido con los colores de los dos.',title:'La pulsera que lo dejó callado',line:'Kayn mira la pulsera y luego mira hacia otro lado. «Me gusta mucho, Akali. Gracias». Akali: «Te queda genial». Kayn se pone todavía más rojo. «¡Faaaah!».',art:'uar/world/kayn-blush.webp'},
+      {id:'cancion',name:'🎵 Nota de ánimo',note:'Un dibujo con una nota musical y un mensaje de buena suerte.',title:'Una nota antes del ensayo',line:'Kayn lee el dibujo. «¡Eh! ¿Ese soy yo haciendo una pose de estrella?». Akali: «Sí, para que te acuerdes de divertirte». Kayn: «¡Me encanta!». Practica una pose exagerada hasta que Akali se ríe.',art:'uar/world/kayn-dash1.webp'}
+    ],
+    ezreal:[
+      {id:'mapa',name:'🗺️ Mapa de aventuras',note:'Mapa imaginario dibujado para explorar juntos.',title:'El mapa al revés',line:'Ezreal abre el mapa: «¡KAI’SAAAA! ¡Nuestra próxima aventura!». Kai’Sa gira el mapa. «Ezreal, lo tienes al revés». Él se ríe: «¡Claro! Estaba comprobando tu atención».',art:'uar/world/ezreal-cheer.webp'},
+      {id:'estrella',name:'🌟 Estrella azul de papel',note:'Una estrella hecha con sus colores favoritos.',title:'La estrella azul',line:'Ezreal se queda mirando la estrella. «¡Me acordaré del observatorio!». Kai’Sa: «Te la hice porque te gustan las aventuras». Él la levanta feliz. «¡La llevo en mi mochila!».',art:'uar/world/ezreal-jump.webp'},
+      {id:'dibujo',name:'🎨 Dibujo divertido',note:'Un pequeño dibujo de una aventura que compartieron.',title:'El gran explorador del dibujo',line:'Ezreal: «¡Ese peinado es perfecto!». Kai’Sa: «También dibujé la brújula que olvidaste». Los dos se ríen. Ezreal promete guardarlo junto a todos sus mapas.',art:'uar/world/ezreal-cheer.webp'}
+    ],
+    yone:[
+      {id:'pagina',name:'📖 Marcapáginas violeta',note:'Un marcapáginas para su agenda, sin añadir tareas.',title:'Una página libre',line:'Yone toma el marcapáginas con una sonrisa tranquila. «Pondré una página libre para descansar». Evelynn: «¡Por fin! Una actividad sin horario». Yone responde: «La mejor idea del día».',art:'uar/world/yone-reaction.webp'},
+      {id:'flor',name:'🌹 Rosa de papel',note:'Una rosa de papel con un lazo dorado.',title:'La rosa sin horario',line:'Yone mira la rosa, sorprendido. «No tenía anotado un regalo hoy». Evelynn se ríe. «Precisamente». Yone: «Gracias. Me alegra». La coloca junto a su agenda.',art:'uar/world/yone-reaction.webp'},
+      {id:'te',name:'🫖 Tarjeta de una pausa',note:'Una invitación para descansar con una bebida imaginaria.',title:'Cinco minutos sin reloj',line:'Yone lee la tarjeta: «Pausa: no hacer nada». Evelynn: «¡Es mi tarea favorita!». Él guarda la agenda y sonríe. «Acepto la pausa». Se quedan conversando con calma.',art:'uar/yone-avatar.webp'}
+    ]
+  };
+  const imagePaths=new Set(ids.flatMap(id=>[fs[id].image,fs[id].asset,...giftOptions[id].map(g=>g.art)]));
+  const validKind=new Set(['cafe','walk','gift']);
+  function readRaw(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
+  function readMemories(){
+    const records=readRaw(KEY,[]);if(!Array.isArray(records))return [];
+    const seen=new Set();
+    return records.filter(r=>r&&typeof r.id==='string'&&r.id.length<220&&ids.includes(r.pair)&&validKind.has(r.kind)&&typeof r.title==='string'&&typeof r.detail==='string'&&!seen.has(r.id)&&seen.add(r.id)).slice(-100)
+  }
+  function addMemory(record){
+    const records=readMemories();if(records.some(r=>r.id===record.id))return true;
+    records.push(record);
+    try{localStorage.setItem(KEY,JSON.stringify(records.slice(-100)));return true}catch{return false}
+  }
+  // Saved legacy outcomes are authoritative. The fireworks key does not distinguish
+  // accepted confessions with an embrace from accepted confessions without one.
+  // Use neutral pair artwork and do not claim the player chose an embrace.
+  function allMemories(){
+    const records=readMemories().slice().reverse(), present=new Set(records.map(r=>r.id)),
+      fireworks=readRaw('kda-uar-fireworks-v1',{}), festival=readRaw('kda-uar-festival-games-v1',{}),
+      push=r=>{if(!present.has(r.id)){records.push(r);present.add(r.id)}};
+    for(const id of ids){
+      const f=fs[id],story=FIREWORKS_STORIES[id];
+      if(Array.isArray(fireworks?.[id])&&fireworks[id].includes(0))
+        push({id:'legacy-fireworks-'+id,pair:id,kind:'fireworks',title:story.title,detail:story.choices[0][1]+' '+story.reward,image:f.image});
+      const outcomes=festival?.dates?.[id];
+      if(Array.isArray(outcomes))for(const v of ['cita','amistad'])if(outcomes.includes(v))
+        push({id:'legacy-festival-'+id+'-'+v,pair:id,kind:'festival',title:v==='cita'?'Cita en el festival':'Paseo de amigos en el festival',detail:labels[id]+' '+(v==='cita'?'eligieron compartir una cita en el Festival de chispas.':'eligieron disfrutar de un paseo amistoso entre las luces.')+' Este recuerdo es parte de su aventura guardada.',image:f.image});
+    }
+    return records
+  }
+  const kindLabels={cafe:'🍜 Cafetería',walk:'🌸 Paseo',gift:'🎁 Regalo',fireworks:'🎆 Fuegos',festival:'🎡 Festival'};
+  const node=document.createElement('div');node.id='uar-date-album-dialog';node.className='overlay';node.hidden=true;
+  node.innerHTML='<div class="box da-box" role="dialog" aria-modal="true" aria-labelledby="da-title"><div class="eyebrow">UAR · Recuerdos de fantasía</div><h2 id="da-title"></h2><div id="da-content"></div><button type="button" class="close" id="da-close">Volver al mundo</button></div>';
+  document.body.append(node);
+  const css=document.createElement('style');css.textContent=`
+#uar-date-album-dialog .da-box{max-width:440px;max-height:91vh;max-height:91dvh;padding:14px;background:linear-gradient(165deg,#fff9f1,#fcf1ff);color:#463755}
+#uar-date-album-dialog [data-da-card]{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:0;padding:6px;text-align:left;background:#fffafd;border-radius:12px;border:1px solid #d5bdde;color:#583c6d;box-shadow:0 3px 10px #51356d16;font-size:12px}
+#uar-date-album-dialog [data-da-card] img{width:100%;height:102px;object-fit:cover;border-radius:8px;background:#ead5ec}
+#uar-date-album-dialog .da-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+#uar-date-album-dialog .da-card-type{font-size:11px;color:#88669b}#uar-date-album-dialog .da-card-title{font-size:13px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+#uar-date-album-dialog .da-filter{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 11px}
+#uar-date-album-dialog .da-filter button{font-size:11px;border-radius:999px;padding:6px 9px;min-height:44px;background:#fffafd;box-shadow:none}
+#uar-date-album-dialog .da-filter button[aria-pressed=true]{background:#e8c9f5;border-color:#ac81c2;color:#553568}
+#uar-date-album-dialog .da-banner{border-radius:13px;background:linear-gradient(135deg,#f6d9ec,#e9d7fd);padding:12px;color:#634679;font-size:13px;font-weight:750;line-height:1.4}
+#uar-date-album-dialog .da-scene{width:100%;height:clamp(150px,32vh,245px);object-fit:cover;object-position:center 25%;border-radius:13px;display:block;background:linear-gradient(135deg,#f0d6eb,#c6b1e7);border:1px solid #d0b1e0}
+#uar-date-album-dialog .da-scene.portrait{object-fit:contain;object-position:center top}
+#uar-date-album-dialog .da-line{font-size:15px;line-height:1.45;padding:10px 12px;border-radius:12px;background:#f3e2f8;white-space:pre-line}
+#uar-date-album-dialog .da-gift-list{display:grid;gap:8px;margin-top:10px}
+#uar-date-album-dialog .da-gift-list button{padding:10px 12px;display:block;text-align:left;width:100%;font-size:14px;border-radius:12px;background:#fff8ed;border-color:#dec4bd}
+#uar-date-album-dialog .da-gift-list small{display:block;margin-top:4px;font-size:11px;color:#846778;font-weight:600;line-height:1.35}
+#uar-date-album-dialog .da-actions{display:grid;gap:7px;margin-top:10px}
+#uar-date-album-dialog .da-actions button{text-align:left;font-size:13px;background:#ead5f5;border-radius:12px}
+#uar-date-album-dialog .da-empty{padding:24px 12px;text-align:center;border:1px dashed #c9aad9;border-radius:12px;background:#fff8ed;margin-top:12px;line-height:1.45;color:#76568d}
+#uar-date-album-dialog .da-reaction{position:relative}
+#uar-date-album-dialog .da-sparkles{position:absolute;right:12px;top:12px;padding:7px 11px;border-radius:999px;background:#fff7e5dd;font-weight:850;font-size:16px;color:#91649b;animation:da-pop .5s ease-out}
+@keyframes da-pop{from{opacity:0;transform:scale(.65) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@media(prefers-reduced-motion:reduce){#uar-date-album-dialog .da-sparkles{animation:none}}
+@media(max-height:540px){#uar-date-album-dialog .da-box{max-height:95vh;max-height:95dvh}#uar-date-album-dialog .da-scene{height:135px}}
+#date-album-shortcut{padding:7px 10px;min-height:39px;font-size:12px;background:#ffe9f5;border-color:#d8badd}
+`;document.head.append(css);
+  const content=node.querySelector('#da-content'),heading=node.querySelector('#da-title');
+  function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+  function btn(txt,fn,data){
+    const e=el('button','',txt);e.type='button';e.onclick=fn;
+    if(data)e.dataset.daAction=data;return e
+  }
+  function img(path,pair,portrait=false){const i=el('img',portrait?'da-scene portrait':'da-scene');i.alt=labels[pair];i.src=imagePaths.has(path)?path:fs[pair].image;i.onerror=()=>{i.onerror=null;i.src=fs[pair].image};return i}
+  function stage(title){heading.textContent=title;content.replaceChildren();node.querySelector('.da-box').scrollTop=0}
+  function close(){node.hidden=true;clearMove();updateHUD()}
+  function open(){clearMove();node.hidden=false}
+  node.querySelector('#da-close').onclick=close;
+  const oldModal=modalOpen;
+  modalOpen=function(){return !node.hidden||oldModal.apply(this,arguments)};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!node.hidden)close()});
+  const shortcut=btn('📸 Álbum',()=>{if(modalOpen()||activeBeat)return;open();showAlbum('all')},'album-open');shortcut.id='date-album-shortcut';
+  document.querySelector('.top-actions').append(shortcut);
+  function showAlbum(filter='all'){
+    const records=allMemories(),list=filter==='all'?records:records.filter(r=>r.pair===filter);
+    stage('📸 Álbum de recuerdos');
+    const banner=el('div','da-banner',records.length+' recuerdos guardados · Solo aparecen los momentos que ya encontraste.');
+    content.append(banner);
+    const filters=el('div','da-filter');filters.setAttribute('aria-label','Filtrar recuerdos por pareja');
+    for(const id of ['all',...ids]){const button=btn(id==='all'?'Todos':pairIcons[id]+' '+labels[id],()=>showAlbum(id),'filter-'+id);button.setAttribute('aria-pressed',String(filter===id));filters.append(button)}
+    content.append(filters,el('div','da-card-type',list.length+' en esta colección'));
+    if(!list.length){content.append(el('div','da-empty','Este álbum todavía está vacío. Busca encuentros, paseos, regalos o una cita para coleccionar su recuerdo.'));return}
+    const grid=el('div','da-grid');
+    for(const r of list){const card=btn('',()=>detail(r,filter),'memory-'+r.id);card.dataset.daCard=r.id;const cover=img(r.image,r.pair);cover.loading='lazy';card.append(cover,el('span','da-card-type',kindLabels[r.kind]+' · '+labels[r.pair]),el('span','da-card-title',r.title));grid.append(card)}
+    content.append(grid)
+  }
+  function detail(r,filter){
+    stage(r.title);content.append(img(r.image,r.pair),el('div','speaker',kindLabels[r.kind]+' · '+labels[r.pair]),el('p','da-line',r.detail));
+    const actions=el('div','da-actions');actions.append(btn('📸 Regresar al álbum',()=>showAlbum(filter),'album-back'));content.append(actions)
+  }
+  function showGifts(f){
+    stage('🎁 Elegir un detalle');content.append(img(f.image,f.id),el('p','da-line','Elige un detalle hecho a mano para '+f.name+'. Es gratis, y no tiene que regalar nada a cambio. También puedes pasar sin elegir.'));
+    const list=el('div','da-gift-list');
+    for(const g of giftOptions[f.id]){
+      const b=btn(g.name,()=>offerGift(f,g),'gift-'+g.id);
+      b.append(el('small','',g.note));list.append(b)
+    }
+    content.append(list)
+  }
+  function offerGift(f,g){
+    stage('🎁 '+g.name);content.append(img(f.image,f.id),el('p','da-line',IDOLS[f.pair].name+': «Hice un pequeño detalle para ti, '+f.name+'. ¿Te gustaría recibirlo?»'));
+    const a=el('div','da-actions');a.append(btn('Entregar el regalo',()=>reactGift(f,g),'gift-confirm'),btn('Elegir otro',()=>showGifts(f),'gift-back'),btn('Dejarlo para otra ocasión',close,'gift-cancel'));content.append(a)
+  }
+  function reactGift(f,g){
+    const record={id:'gift-'+f.id+'-'+g.id,pair:f.id,kind:GIFT,title:g.title,detail:g.line,image:g.art,when:Date.now()},ok=addMemory(record);
+    stage('✨ '+g.title);const scene=el('div','da-reaction');scene.append(img(g.art,f.id,true),el('span','da-sparkles',f.id==='kayn'?'😳 ✨':'🎁 ✨'));content.append(scene,el('div','speaker',labels[f.id]),el('p','da-line',g.line));
+    content.append(el('div','da-banner',ok?'📸 Recuerdo guardado en el álbum.':'Puedes ver el recuerdo ahora; no se pudo guardar en el dispositivo.'));
+    const a=el('div','da-actions');a.append(btn('📸 Ver álbum',()=>showAlbum(f.id),'gift-album'),btn('Elegir otro regalo',()=>showGifts(f),'gift-back'));content.append(a)
+  }
+  const priorAdd=addRainButton;
+  addRainButton=function(f){
+    priorAdd.apply(this,arguments);if(!f||f.pair!==idol||!giftOptions[f.id])return;
+    const gift=btn('🎁 Elegir un regalo',()=>{closeEncounter();open();showGifts(f)});gift.dataset.next='date-gifts';
+    const album=btn('📸 Álbum de recuerdos',()=>{closeEncounter();open();showAlbum(f.id)});album.dataset.next='date-album';
+    $('encounter-choices').append(gift,album)
+  };
+})();
