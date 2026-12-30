@@ -649,3 +649,440 @@ function loop(now){
  draw();if(rainScene)drawRain();
 }
 updateHUD();requestAnimationFrame(loop);
+// Optional UAR Mundo adventures; concatenate inside existing world module.
+// No connection to a real person, no external requests, and no changes to old saves.
+(function installDuoAdventures(){
+'use strict';
+const KEY='kda-uar-duo-adventures-v1';
+const ADVENTURES={
+ sett:{title:'Las linternas de la amistad',reward:'🏮 Farol de las nueve estrellas',icon:'🏮',color:'#ffd993',intro:'Sett: «El viento se llevó las piezas del farol del jardín. ¡Vamos los dos! Tú descubres los caminos y yo llevo las piezas». Ahri: «Pero sin contar mis colas».',stops:[
+  {x:270,y:770,icon:'🎀',title:'La cinta entre las flores',clue:'Al oeste del jardín de las flores, junto al prado.',ask:'Sett intenta alcanzar una cinta sin pisar las flores. ¿Cómo ayudan juntos?',opts:['Ahri señala las flores y Sett alcanza la cinta.','Correr por encima de las flores.','Tirar de la cinta sin mirar.'],answer:0,success:'Ahri muestra el hueco entre las flores. Sett recupera la cinta sin pisarlas: «¡Equipo zorrito!»',hint:'Cuidar las flores y avisar dónde pisar.'},
+  {x:1110,y:235,icon:'⭐',title:'La estrella del mirador',clue:'Al norte del observatorio, más allá del santuario.',ask:'La estrella responde a dos saludos: primero una luz, luego un aplauso. ¿Qué hacen?',opts:['Los dos aplauden primero.','Ahri enciende la luz y Sett aplaude después.','Se van sin probar.'],answer:1,success:'La estrella se enciende. Sett: «¡La fuerza de las nueve colas y un aplauso!»',hint:'Recuerda el orden: luz y después aplauso.'},
+  {x:710,y:1320,icon:'🏮',title:'El farol de la plaza',clue:'Al suroeste de la plaza, detrás de la cafetería.',ask:'Hay una cinta, una estrella y un farol. ¿Cómo montan el recuerdo?',opts:['Guardar todo por separado.','Dejar que el viento lo lleve otra vez.','Ahri ata la cinta mientras Sett sostiene el farol.'],answer:2,success:'El farol ilumina a los dos. Ahri: «Así brilla mucho más».',hint:'Una persona sostiene y la otra ata.'}
+ ],end:'Sett coloca el farol recuperado junto al camino. «Gracias, Ahri. ¡El jardín nunca había brillado tanto!» Ahri sonríe: «Fue trabajo de los dos». '},
+ kayn:{title:'El ritmo perdido',reward:'🎛️ Mezcla de dos ritmos',icon:'🎵',color:'#bbffe5',intro:'Kayn: «¡Mi demo de ensayo desapareció! Bueno, no desapareció… la dejé en tres sitios». Akali: «Vamos. Pero esta vez no salgas corriendo».' ,stops:[
+  {x:1865,y:750,icon:'🎤',title:'Una pista en el paseo neón',clue:'Al extremo este del paseo neón.',ask:'El micrófono tiene dos señales: rojo = espera, verde = graba. Kayn se apresura. ¿Qué hacen?',opts:['Grabar cuando está rojo.','Akali avisa cuando cambia a verde y Kayn graba.','Apagarlo sin escuchar.'],answer:1,success:'Akali da la señal y Kayn graba a tiempo: «¡FAAAAH! ¡Lo hicimos!»',hint:'El verde es la señal para grabar.'},
+  {x:460,y:390,icon:'♫',title:'El segundo compás',clue:'En los prados al noroeste del mundo, arriba del jardín.',ask:'Akali encuentra una secuencia de cuatro símbolos: 🎵 ⭐ 🎵 ❓. ¿Qué falta para repetir el patrón?',opts:['💎','🌸','⭐'],answer:2,success:'Kayn marca el último compás: «¡Ahora sí suena perfecto!»',hint:'El patrón alterna nota y estrella.'},
+  {x:1135,y:1300,icon:'🎛️',title:'La mezcla del final',clue:'Al sur de la plaza, hacia el camino de la terraza.',ask:'Akali propone una versión distinta y Kayn tiene otra. ¿Cómo prueban las dos ideas?',opts:['Escuchan ambas y crean una mezcla de las dos.','Kayn borra la idea de Akali.','Akali decide sin escuchar.'],answer:0,success:'¡El ritmo final combina ambas ideas! Kayn sonríe: «Tu parte es genial». Akali: «Y la tuya también».',hint:'Un buen dúo escucha las dos ideas.'}
+ ],end:'Akali y Kayn guardan su pista original de fantasía. Kayn: «Mejor con tu ritmo». Akali: «Pues no pierdas esta copia». Los dos se ríen. '},
+ ezreal:{title:'El telescopio del cometa',reward:'☄️ Brújula de los cometas',icon:'☄️',color:'#b5e9ff',intro:'Ezreal: «¡He encontrado un mapa celestial! Aunque… está al revés». Kai’Sa: «Voltéalo. Vamos a buscar las tres señales juntos».',stops:[
+  {x:850,y:160,icon:'🧭',title:'La primera brújula',clue:'Al noroeste del observatorio, junto al límite del prado.',ask:'El mapa indica norte, luego este. ¿Qué camino deben buscar?',opts:['Abajo y luego izquierda.','Solo hacia el sur.','Arriba y luego derecha.'],answer:2,success:'Kai’Sa gira el mapa. Ezreal: «¡Ahora todo tiene sentido!»',hint:'Norte es arriba; este es derecha.'},
+  {x:1800,y:455,icon:'🔭',title:'La lente brillante',clue:'Al noreste del paseo neón, más allá de los árboles.',ask:'Hay tres lentes, pero solo sirve la que tiene forma de círculo. ¿Cuál eligen?',opts:['🟠 La redonda','🔺 La triangular','🔶 La romboidal'],answer:0,success:'Kai’Sa coloca la lente mientras Ezreal sostiene el telescopio. Un destello azul aparece.',hint:'Busca la forma sin esquinas.'},
+  {x:350,y:1160,icon:'☄️',title:'La señal del cometa',clue:'Al suroeste del jardín, en el campo abierto.',ask:'Kai’Sa ve el rastro del cometa mientras Ezreal mira el telescopio. ¿Cómo lo encuentran los dos?',opts:['Ezreal sigue mirando sin escuchar.','Kai’Sa guía a Ezreal hacia el rastro y enfocan juntos.','Se apartan en sentidos opuestos.'],answer:1,success:'Los dos enfocan el rastro: ¡es una lluvia de estrellas de colores!',hint:'Compartir lo que encontró cada uno ayuda a enfocar.'}
+ ],end:'Ezreal: «¡La mejor expedición del universo!». Kai’Sa le enseña la brújula que armaron juntos. «¿La próxima vez lees el mapa antes de salir?» '},
+ yone:{title:'El gran ensayo sorpresa',reward:'🎭 Programa de un dúo estelar',icon:'🎭',color:'#ffe3b9',intro:'Yone tiene el horario perfecto, pero una ráfaga desordenó el programa. Eve: «Tranquilo, señor agenda. ¡Hagamos un espectáculo improvisado juntos!»',stops:[
+  {x:1280,y:180,icon:'📜',title:'El programa desordenado',clue:'Al noreste del observatorio, más arriba del santuario.',ask:'El programa empieza con un saludo, luego música y al final agradecimientos. ¿Cuál es el orden?',opts:['Agradecimientos → saludo → música.','Saludo → música → agradecimientos.','Música → agradecimientos → saludo.'],answer:1,success:'Yone ordena las tarjetas. Eve: «¡Y faltan los aplausos dramáticos!»',hint:'Inicio, actuación y despedida.'},
+  {x:265,y:1045,icon:'🎨',title:'El telón de colores',clue:'Al oeste de la plaza, abajo del jardín.',ask:'Yone prefiere un telón azul; Eve uno violeta. Hay espacio para dos colores. ¿Qué acuerdan?',opts:['Solo el de Yone.','Ninguno, mejor no hacer el ensayo.','Combinan las dos ideas en el diseño.'],answer:2,success:'El telón queda azul y violeta. Yone: «17:09: diseño aprobado». Eve: «¡Por fin!»',hint:'Si caben los dos colores, no hace falta descartar uno.'},
+  {x:1770,y:1320,icon:'🎭',title:'El ensayo compartido',clue:'Al extremo sureste de la terraza del ensayo.',ask:'Eve necesita tiempo para practicar y Yone quiere empezar puntual. ¿Cómo se organizan?',opts:['Reservan una pausa breve y ensayan juntos después.','Yone empieza sin Eve.','Eve cambia todo sin avisar.'],answer:0,success:'La pausa funciona. Yone: «¡El mejor retraso planificado!» Eve: «Así me gusta».',hint:'Una pausa acordada permite que ambos participen.'}
+ ],end:'Evelynn hace una última reverencia y Yone sonríe. «¡Programa completo!» En el recuerdo guardado aparecen las dos firmas del equipo. '}
+};
+function read(){
+ let raw={};try{raw=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+ const all={};for(const id of Object.keys(ADVENTURES)){
+  const r=raw[id]||{},stage=Number.isInteger(r.stage)?clamp(r.stage,-1,2):-1;
+  all[id]={stage,running:stage>=0&&r.running===true,completed:r.completed===true,wins:Number.isInteger(r.wins)?clamp(r.wins,0,999):0};
+ }return all;
+}
+const state=read();
+function write(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+const getFriend=()=>FRIENDS.find(f=>f.pair===idol);
+const active=()=>{const f=getFriend();return f&&state[f.id].running&&state[f.id].stage>=0?f:null};
+let followed=null,lastFollow=elapsed,showHint=false,followSide=1,followMoving=false,followDir=1,prompted='';
+function resetFollow(){
+ if(followed){if(activeBeat?.friend===followed)cancelSurprise();followed.x=followed.homeX;followed.y=followed.homeY}
+ followed=null;followMoving=false;prompted='';lastFollow=elapsed;
+}
+function beginFollow(f){
+ if(followed&&followed!==f)resetFollow();
+ followed=f;lastFollow=elapsed;followSide=player.x<=f.x?1:-1;followDir=player.dir;
+ // A resumed adventure begins with the companion visible beside the current idol.
+ if(distance(player,f)>180){f.x=clamp(player.x+followSide*100,80,WIDTH-80);f.y=clamp(player.y+12,80,HEIGHT-80)}
+ lastApproach=f.id+':'+idol;
+}
+function button(text,fn,id){const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.next=id;b.onclick=fn;return b}
+function scene(f,title,line,choices,speaker=f.name){
+ stopRain();extraBlush(false);clearMove();opened=f;dialogNode='duo-adventure';$('encounter-dialog').hidden=false;
+ $('encounter-title').textContent=title;$('encounter-speaker').textContent=speaker;$('encounter-line').textContent=line;
+ const im=$('encounter-image');im.src=f.image;im.alt=title;im.classList.remove('sprite-mode');
+ const box=$('encounter-choices');box.replaceChildren();for(const [text,fn,id] of choices)box.append(button(text,fn,id));
+}
+function start(f){
+ if(f.pair!==idol)return;const v=state[f.id];v.stage=0;v.running=true;showHint=false;prompted='';write();beginFollow(f);
+ const a=ADVENTURES[f.id];scene(f,a.title,a.intro+' Primera pista: '+a.stops[0].clue,[['🤝 ¡Vamos juntos!',closeEncounter,'duo-walk'],['Más tarde',()=>pause(f),'duo-pause']]);
+}
+function pause(f){
+ state[f.id].running=false;write();if(followed===f)resetFollow();showHint=false;closeEncounter();toast('Aventura guardada. Puedes continuar cuando quieras.');
+}
+function resume(f){
+ state[f.id].running=true;showHint=false;prompted='';write();beginFollow(f);closeEncounter();toast('🤝 '+f.name+' te acompaña de nuevo');
+}
+function menu(f){
+ if(f.pair!==idol)return;const a=ADVENTURES[f.id],v=state[f.id];
+ if(v.stage>=0){
+  const p=a.stops[v.stage];
+  scene(f,a.title+' · '+v.stage+'/3',(v.running?'¡Seguimos juntos! ':'Tu aventura está guardada. ')+p.clue,
+   [...(v.running?[['Seguir explorando',closeEncounter,'duo-walk'],['🔎 Mostrar pista',()=>{showHint=true;closeEncounter()},'duo-menu-hint'],['Pausar aventura',()=>pause(f),'duo-pause']]:[['🤝 Continuar aventura',()=>resume(f),'duo-resume'],['Más tarde',closeEncounter,'duo-later']])]);
+ }else scene(f,a.title,(v.completed?'Recuerdo guardado: '+a.reward+' · '+v.wins+' veces. ¿Otra expedición? ':a.intro+' ¿Quieren comenzar esta aventura en equipo? '),
+  [[v.completed?'🔁 Repetir aventura':'🤝 Comenzar aventura',()=>start(f),'duo-start'],['Ahora no',closeEncounter,'duo-later']]);
+}
+function challenge(f,stage,note=''){
+ const v=state[f.id];if(!v.running||v.stage!==stage)return;
+ const p=ADVENTURES[f.id].stops[stage];
+ scene(f,p.title,(note?note+' ':'')+p.ask,
+  [...p.opts.map((label,i)=>[label,()=>{if(v.running&&v.stage===stage){if(i===p.answer)solve(f,stage);else challenge(f,stage,'¡Casi! Intentemos otra vez.')}},'duo-answer-'+i]),
+   ['🔎 Una pista',()=>challenge(f,stage,p.hint),'duo-challenge-hint'],['Volver al camino',closeEncounter,'duo-later']]);
+}
+function solve(f,stage){
+ const v=state[f.id],a=ADVENTURES[f.id],p=a.stops[stage];if(v.stage!==stage||!v.running)return;
+ if(stage===2){
+  v.stage=-1;v.running=false;v.completed=true;v.wins=Math.min(v.wins+1,999);write();resetFollow();showHint=false;
+  scene(f,'¡Aventura en pareja completada!',p.success+' '+a.end+' Recuerdo: '+a.reward,
+   [['🎁 Guardar recuerdo y volver',closeEncounter,'duo-finish'],['🔁 Repetir aventura',()=>start(f),'duo-replay']],'Recuerdo del equipo');
+ }else{
+  v.stage++;write();prompted='';const next=a.stops[v.stage];
+  scene(f,'¡Objetivo '+(stage+1)+'/3!',p.success+' Siguiente parada: '+next.clue,[['🤝 Seguir caminando',closeEncounter,'duo-next'],['Pausar por ahora',()=>pause(f),'duo-pause']],'Trabajo en equipo');
+ }
+}
+const panel=document.createElement('div');panel.id='duo-adventure-hud';panel.hidden=true;panel.style.cssText='border-top:1px solid #d4bce3;padding-top:6px;margin-top:6px;line-height:1.3';
+const status=document.createElement('div'),hint=document.createElement('div');status.id='duo-adventure-summary';hint.id='duo-adventure-hint';hint.style.cssText='font-size:11px;color:#654583;font-weight:750;margin-top:4px';
+const btnStyle='width:100%;margin-top:5px;padding:6px 8px;min-height:36px;font-size:11px;pointer-events:auto;box-shadow:none;border-radius:10px';
+const clueBtn=button('🔎 Pista de aventura',()=>{if(!modalOpen()){showHint=!showHint;updateDuoHUD()}},'duo-hud-hint');clueBtn.id='duo-adventure-hint-button';clueBtn.style.cssText=btnStyle;
+const menuBtn=button('🤝 Mi compañero',()=>{if(!modalOpen()){const f=getFriend();if(f)menu(f)}},'duo-hud-menu');menuBtn.id='duo-adventure-menu-button';menuBtn.style.cssText=btnStyle;
+panel.append(status,clueBtn,hint,menuBtn);$('quest-hud').append(panel);
+function updateDuoHUD(){
+ const f=getFriend(),v=f&&state[f.id],a=f&&ADVENTURES[f.id];
+ panel.hidden=!v||v.stage<0;
+ body.dataset.duoAdventure=f?.id||'';body.dataset.duoStage=String(v?.stage??-1);body.dataset.duoActive=String(Boolean(v?.running));
+ body.dataset.duoCompanionX=followed?followed.x.toFixed(1):'';body.dataset.duoCompanionY=followed?followed.y.toFixed(1):'';
+ if(panel.hidden)return;
+ $('quest-hud').hidden=false;
+ status.textContent='🤝 '+f.name+' · '+v.stage+'/3 '+(v.running?'':'(pausada)');
+ menuBtn.textContent=v.running?'🤝 Mi compañero':'▶ Continuar aventura';
+ clueBtn.hidden=!v.running;clueBtn.setAttribute('aria-pressed',String(showHint&&v.running));clueBtn.textContent=showHint?'🙈 Ocultar pista':'🔎 Pista de aventura';
+ hint.hidden=!showHint||!v.running;
+ if(!hint.hidden){const p=a.stops[v.stage];hint.textContent=p.clue+' · '+directionHint(p.x,p.y)}
+}
+const originalHUD=updateQuestHUD;
+updateQuestHUD=function(friendId){originalHUD(friendId);updateDuoHUD()};
+const prevButton=addRainButton;
+addRainButton=function(f){prevButton(f);if(f.pair===idol&&ADVENTURES[f.id]){
+ const v=state[f.id],b=button(v.stage>=0?'🤝 Continuar aventura en pareja':v.completed?'🤝 Repetir aventura en pareja':'🤝 Aventura en pareja',()=>menu(f),'duo-adventure');
+ $('encounter-choices').append(b)
+}};
+const originalSetIdol=setIdol;
+setIdol=function(id){if(id!==idol){resetFollow();showHint=false}originalSetIdol(id);if(active())beginFollow(active())};
+const originalSurprise=updateSurprise;
+updateSurprise=function(){
+ originalSurprise();const f=active();
+ if(!f){if(followed)resetFollow();return}
+ if(f!==followed)beginFollow(f);
+ const dt=clamp(elapsed-lastFollow,0,.06);lastFollow=elapsed;
+ if(activeBeat?.friend===f)return;
+ if(!modalOpen()){
+  const dx=f.x-player.x,dy=f.y-player.y,d=Math.hypot(dx,dy);
+  // Follow at a visible, walkable distance instead of stacking sprites.
+  if(d>112){const step=Math.min(d-100,dt*300);f.x=clamp(f.x-dx/d*step,65,WIDTH-65);f.y=clamp(f.y-dy/d*step,65,HEIGHT-65);if(Math.abs(dx)>8)followDir=dx<0?1:-1;followMoving=step>.3}
+  else if(d<83){const rx=d>1?dx/d:followSide,ry=d>1?dy/d:0;const step=Math.min(98-d,dt*180);f.x=clamp(f.x+rx*step,65,WIDTH-65);f.y=clamp(f.y+ry*step,65,HEIGHT-65);followMoving=step>.3}
+  else followMoving=false;
+ }
+ // The companion is conversational, not a repeated automatic pop-up.
+ if(near===f&&distance(player,f)<108)lastApproach=f.id+':'+idol;
+};
+const originalFriend=drawFriend;
+drawFriend=function(f){
+ if(f!==followed||activeBeat?.friend===f){originalFriend(f);return}
+ shadow(f.x,f.y+2,25,9);
+ const im=image(f.asset);if(!drawImageBottom(im,f.x,f.y,154,followDir))drawPlaceholder(f.x,f.y,154,'🤝');
+ ctx.fillStyle='#fff2e5';ctx.strokeStyle='#cdaecb';ctx.lineWidth=2;roundedRect(ctx,f.x-52,f.y-185,104,22,10);ctx.fill();ctx.stroke();ctx.fillStyle='#634776';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('🤝 '+f.name,f.x,f.y-170);
+ if(followMoving&&Math.sin(elapsed*11)>.25){ctx.save();ctx.globalAlpha=.64;ctx.fillStyle='#fff2bd';ctx.font='bold 17px system-ui';ctx.fillText('✧',f.x-followDir*32,f.y-4);ctx.restore()}
+};
+const originalDraw=draw;
+draw=function(){
+ originalDraw();const f=active();if(!f)return;const p=ADVENTURES[f.id].stops[state[f.id].stage];if(!screenNear(p.x,p.y))return;
+ ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+ const b=Math.sin(elapsed*3)*3;
+ ctx.fillStyle='#fff4dc';ctx.shadowColor=ADVENTURES[f.id].color;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(p.x,p.y-24+b,23,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.fillText(p.icon,p.x,p.y-14+b);ctx.font='bold 12px system-ui';ctx.fillStyle='#654583';ctx.fillText('🤝 '+(state[f.id].stage+1)+'/3',p.x,p.y+15);ctx.restore();
+};
+const prevCheck=checkQuest;
+checkQuest=function(){
+ prevCheck();const f=active();if(!f||modalOpen())return;
+ const v=state[f.id],p=ADVENTURES[f.id].stops[v.stage],key=f.id+':'+v.stage;
+ if(distance(player,p)>62){if(prompted===key)prompted='';return}
+ // Wait for release after touch walking. No accidental choice activation.
+ if(distance(player,p)<54&&prompted!==key&&!target&&!keys.size){prompted=key;clearMove();challenge(f,v.stage)}
+};
+if(active())beginFollow(active());updateDuoHUD();
+})();
+// UAR extra: secret letters, deliberately isolated from existing quests and saves.
+(() => {
+ 'use strict';
+ const KEY='kda-uar-secret-letters-v1';
+ const LETTERS={
+  sett:{title:'Una estrella de papel',stamp:'🌼',color:'#c8913c',x:304,y:1040,clue:'Desde el jardín de flores, camina hacia abajo y a la izquierda. Busca debajo del árbol del sur, donde termina el pasto.',from:'Sett',to:'Ahri',text:'Ahri:\nMe encanta verte dirigir los ensayos, pero también me encanta cuando olvidas el reloj y te ríes de mis bromas. Gracias por escucharme cuando no sé qué decir. Esta pequeña estrella es para ti.\n— Sett',romance:'Ahri: «Gracias por pensar en mí, Sett. Me alegra compartir estos momentos tan bonitos contigo».',friendship:'Ahri: «Eres un amigo estupendo. Gracias por estar siempre dispuesto a animar a los demás».',answerLove:'Sett: «¡Sabía que las estrellas traían suerte! Me hace muy feliz saberlo».',answerFriend:'Sett: «¡Equipo de amigos por siempre! Me alegra que te gustara mi carta».'},
+  kayn:{title:'Lo que no me atreví a escribir',stamp:'🍓',color:'#b34a87',x:1810,y:1050,clue:'Desde el paseo neón, baja hacia el árbol del extremo derecho y sigue un poquito más hasta el pasto rosado.',from:'Kayn',to:'Akali',text:'Akali:\nEscribir esto me da más nervios que subir al escenario. Tu música me recuerda que puedo ser yo mismo. Me importas mucho, incluso cuando no encuentro las palabras correctas. P.D.: NO dibujé ese corazoncito.\n— Kayn',romance:'Akali: «El corazoncito te delató. Yo también te quiero, Kayn».',friendship:'Akali: «La carta me hizo sonreír. Gracias por confiar en mí; sigamos creando música como amigos».',answerLove:'Kayn: «¿E-EL CORAZÓN? ¡Faaaaah! Bueno… sí lo dibujé». 😳',answerFriend:'Kayn: «Eso significa mucho para mí. ¡La próxima canción será buenísima!»'},
+  ezreal:{title:'La brújula de las estrellas',stamp:'💫',color:'#548fbc',x:1315,y:220,clue:'Desde el observatorio, ve hacia arriba y a la derecha. En el prado detrás de la roca del norte hay un sobre azul.',from:'Ezreal',to:'Kai’Sa',text:'Kai’Sa:\nHe recorrido caminos increíbles, pero mi recuerdo favorito es cuando encontramos aquel cometa y nos reímos tanto que perdimos la cuenta. Gracias por hacer de cada camino una nueva aventura.\n— Ezreal',romance:'Kai’Sa: «Mi explorador favorito. Me encantaría descubrir más estrellas contigo».',friendship:'Kai’Sa: «¡Gracias, compañero de aventuras! Siempre podemos descubrir nuevos lugares como amigos».',answerLove:'Ezreal: «¡Kai’Saaaa! Entonces queda pendiente nuestra próxima expedición estelar».',answerFriend:'Ezreal: «¡Pacto de exploradores! Tenemos muchísimos lugares por descubrir».'},
+  yone:{title:'Una pausa sin partitura',stamp:'🎵',color:'#9d5e9c',x:700,y:1360,clue:'Desde la terraza del ensayo, camina mucho hacia la izquierda hasta la cafetería de ramen. Mira un poco abajo y a la izquierda de la cafetería.',from:'Yone',to:'Evelynn',text:'Evelynn:\nSuelo organizar cada minuto del día. Sin embargo, hay conversaciones contigo que me hacen querer cerrar la agenda y escuchar. Gracias por recordarme que no todo tiene que salir perfecto.\n— Yone',romance:'Evelynn: «Una agenda cerrada y una carta tan bonita… Me alegra que disfrutes estar conmigo».',friendship:'Evelynn: «Gracias, Yone. Tu amistad también merece ocupar un lugar en esa agenda tan llena».',answerLove:'Yone: «Apartaré un rato para ti. Sin alarmas, sin horarios; solo una conversación».',answerFriend:'Yone: «Anotaré algo importante: descansar y cuidar nuestras amistades».'}
+ };
+ const ids=Object.keys(LETTERS),pair=()=>IDOLS[idol].friend,friend=id=>FRIENDS.find(f=>f.id===id);
+ let data={};try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');if(raw&&typeof raw==='object')for(const id of ids){const s=raw[id]||{};data[id]={active:s.active===true&&s.found!==true,found:s.found===true,replies:Array.isArray(s.replies)?[...new Set(s.replies.filter(x=>x==='romance'||x==='friendship'))]:[]}}}catch{}
+ for(const id of ids)if(!data[id])data[id]={active:false,found:false,replies:[]};
+ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
+ const total=()=>ids.filter(id=>data[id].found).length;
+ const addBtn=(parent,text,fn,next)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.next=next;b.onclick=fn;parent.append(b);return b};
+ const css=document.createElement('style');css.textContent=`#secret-letter-hud[hidden]{display:none!important}#secret-letter-hud{border-top:1px solid #d7bdcf;padding-top:6px;margin-top:4px}#secret-letter-hint{width:100%;margin-top:4px;padding:6px 8px;min-height:36px;font-size:11px;pointer-events:auto;box-shadow:none;border-radius:10px;background:#f7e1ed}#secret-letter-clue{font-size:11px;margin-top:4px;color:#654583;line-height:1.35}body[data-uar-letter-view] #encounter-line{background:#fff4db;border:1px solid #d4b58b;color:#674c59;white-space:pre-line;line-height:1.55;padding:12px;font-family:Georgia,serif}body[data-uar-letter-view] #encounter-title{color:#80526b}body[data-uar-letter-view] #encounter-dialog .scene{border:2px solid #e6c8a7}body[data-uar-letter-view] #encounter-speaker{color:#955876}`;document.head.append(css);
+ const hud=document.createElement('div');hud.id='secret-letter-hud';hud.hidden=true;
+ const summary=document.createElement('div');summary.id='secret-letter-summary';hud.append(summary);
+ const hint=addBtn(hud,'🔎 Pista de carta',()=>{if(modalOpen())return;revealHint=!revealHint;updateQuestHUD(pair())},'secret-letter-hint');hint.id='secret-letter-hint';hint.setAttribute('aria-pressed','false');
+ const clue=document.createElement('div');clue.id='secret-letter-clue';clue.hidden=true;hud.append(clue);$('quest-hud').append(hud);
+ let revealHint=false,shownPair=pair();
+ const oldUpdate=updateQuestHUD;
+ updateQuestHUD=function(id){oldUpdate(id);if(shownPair!==id){shownPair=id;revealHint=false}const l=LETTERS[id],s=data[id];hud.hidden=!l||!s.active||s.found;if(hud.hidden){clue.hidden=true;return}$('quest-hud').hidden=false;summary.textContent='💌 Carta escondida';hint.textContent=revealHint?'🙈 Ocultar pista':'🔎 Pista de carta';hint.setAttribute('aria-pressed',String(revealHint));clue.hidden=!revealHint;if(revealHint)clue.textContent=l.clue+' · '+directionHint(l.x,l.y)};
+ // This wrapper composes with rain/firework, adventure and festival cleanup.
+ const oldStop=stopRain;
+ stopRain=function(){oldStop();delete body.dataset.uarLetterView};
+ function show(id,title,speaker,line,buttons,view='menu'){
+  stopRain();extraBlush(false);clearMove();opened=friend(pair());dialogNode='secret-letter';$('encounter-dialog').hidden=false;body.dataset.uarLetterView=view;
+  $('encounter-title').textContent=title;$('encounter-speaker').textContent=speaker;$('encounter-line').textContent=line;
+  const im=$('encounter-image');im.src=friend(id).image;im.alt=LETTERS[id].from+' y '+LETTERS[id].to;im.classList.remove('sprite-mode');
+  const choices=$('encounter-choices');choices.replaceChildren();for(const [t,fn,next] of buttons)addBtn(choices,t,fn,next);
+  $('encounter-dialog').querySelector('.box').scrollTop=0;
+ }
+ const close=()=>closeEncounter();
+ function menu(){const id=pair(),l=LETTERS[id],s=data[id],buttons=[];
+  if(s.found)buttons.push(['📜 Leer la carta de '+l.from,()=>read(id),'letter-read']);
+  else if(s.active)buttons.push(['🌸 Seguir buscando',close,'letter-search']);
+  else buttons.push(['🔍 Aceptar la pista',()=>{s.active=true;revealHint=false;store();show(id,'💌 Una carta para '+l.to,l.from,'He dejado una carta en un lugar especial. Si quieres leerla, aquí está la pista: '+l.clue,[['Ir a buscarla',close,'letter-search']]);},'letter-start']);
+  buttons.push(['📚 Mi colección ('+total()+'/4)',album,'letter-album'],['Volver al mundo',close,'letter-close']);
+  show(id,'💌 Cartas secretas',l.from,s.found?'Encontraste mi carta. Puedes volver a leerla y elegir una respuesta distinta cuando quieras.':s.active?l.clue:'Escribí algo para ti y lo guardé en un lugar especial. Encontrarlo es una pequeña aventura. Leer y responder será siempre tu decisión.',buttons);
+ }
+ function album(){const id=pair();const buttons=ids.filter(i=>data[i].found).map(i=>[LETTERS[i].stamp+' '+LETTERS[i].title+' · '+LETTERS[i].from,()=>read(i),'letter-album-'+i]);buttons.push(['↩ Volver a las pistas',menu,'letter-menu'],['Volver al mundo',close,'letter-close']);
+  show(id,'📚 Álbum de cartas · '+total()+'/4','Recuerdos guardados',total()?'Aquí están las cartas que encontraste. Elige una para volver a leerla.':'Tu álbum aún está vacío. Habla con cada compañero desde su idol y sigue la pista para encontrar su carta.',buttons);
+ }
+ function read(id){if(!data[id].found)return;const l=LETTERS[id],s=data[id],buttons=[];if(id===pair())buttons.push(['💗 Responder con cariño',()=>reply(id,'romance'),'letter-reply-romance'],['🤝 Responder como amigos',()=>reply(id,'friendship'),'letter-reply-friendship']);buttons.push(['📚 Guardar sin responder / álbum',album,'letter-album'],['Volver al mundo',close,'letter-close']);
+  show(id,l.stamp+' '+l.title,'Carta de '+l.from+' para '+l.to,l.text+(id!==pair()?'\n\nPuedes leerla aquí. Cambia a '+l.to+' para responderla.':s.replies.length?'\n\nRecuerdo guardado · '+s.replies.length+'/2 respuestas.':''),buttons,'read');
+ }
+ function reply(id,kind){if(id!==pair()||!data[id].found)return;const l=LETTERS[id],s=data[id];if(!s.replies.includes(kind))s.replies.push(kind);store();show(id,'✉️ Respuesta guardada',l.to+' y '+l.from,l[kind]+'\n\n'+(kind==='romance'?l.answerLove:l.answerFriend),[['📜 Leer carta otra vez',()=>read(id),'letter-read'],['📚 Mi colección',album,'letter-album'],['Volver al mundo',close,'letter-close']],'reply');}
+ const oldAdd=addRainButton;
+ addRainButton=function(f){oldAdd(f);if(f.pair!==idol)return;addBtn($('encounter-choices'),'💌 Cartas secretas · '+total()+'/4',menu,'letter-menu')};
+ // Pickup markers are visible only during that idol's selected letter quest.
+ const oldDraw=draw;
+ draw=function(){oldDraw();const id=pair(),l=LETTERS[id],s=data[id];if(!s.active||s.found||!screenNear(l.x,l.y))return;
+  ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);const yy=l.y-26+(matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.sin(elapsed*3)*3);
+  ctx.fillStyle='#fff5d1';ctx.shadowColor='#f8d1ff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(l.x,yy,28,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fffcf7';ctx.strokeStyle=l.color;ctx.lineWidth=2;roundedRect(ctx,l.x-20,yy-14,40,28,4);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(l.x-20,yy-14);ctx.lineTo(l.x,yy+3);ctx.lineTo(l.x+20,yy-14);ctx.stroke();ctx.fillStyle=l.color;ctx.beginPath();ctx.arc(l.x,yy+4,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 8px system-ui';ctx.fillText('♥',l.x,yy+7);ctx.restore();
+ };
+ const oldCheck=checkQuest;
+ checkQuest=function(){oldCheck();const id=pair(),l=LETTERS[id],s=data[id];if(!s.active||s.found||modalOpen()||activeBeat||distance(player,l)>45)return;s.active=false;s.found=true;revealHint=false;store();toast('💌 ¡Carta encontrada! ('+total()+'/4)');read(id);updateQuestHUD(id)};
+})();
+/* UAR · Festival de chispas — independent optional outing and minigames.
+   Append after the world module's source; no new globals or save mutations. */
+(() => {
+  'use strict';
+  const KEY='kda-uar-festival-games-v1';
+  const stand={x:1250,y:1010};
+  const friends=Object.fromEntries(FRIENDS.map(f=>[f.id,f]));
+  const names={pairs:'Farolitos gemelos',stars:'Atrapaestrellas',order:'Reto de chispas'};
+  const art={pairs:'🏮',stars:'🌟',order:'✨'};
+  const icons=['🌸','🌟','🎀','🦋','💎','🍒'];
+  const dateStories={
+    sett:{request:'Sett: «Ahri, hay un festival en la plaza. A mí me encantaría ir contigo, si tú también quieres. ¿Vamos?»',accept:'Ahri: «Sí, ¡vamos juntos!». Sett: «¡Eso quería oír!». Ahri se ríe cuando él intenta escoger el farol más grande.',friendly:'Ahri: «Me gustaría ir, pero como amigos». Sett: «¡Claro! Lo importante es pasarla bien».',activity:'Escoger un farol juntos',end:'Sett le ofrece un farol dorado a Ahri. Ella escoge el que parece una estrella; caminan juntos entre las luces.',friendEnd:'Ahri y Sett compiten por encontrar el farol más grande y se ríen del empate.'},
+    kayn:{request:'Kayn: «Akali, antes de que se me olvide… eh… ¿quieres venir al festival conmigo? Si te apetece, como cita». Se sonroja y mira sus zapatos.',accept:'Akali: «Sí, Kayn, me encantaría». Kayn: «¿E-en serio? ¡Faaaah!». Los dos sonríen y se ponen de acuerdo.',friendly:'Akali: «Vamos como amigos, ¿sí?». Kayn: «Sí, por supuesto. No tenemos que decidir nada más».',activity:'Compartir ramen de la feria',end:'Se sientan frente a las luces de papel con dos tazones de ramen. Kayn se sonroja cuando Akali le ofrece una servilleta y ambos se ríen.',friendEnd:'Akali reta a Kayn a encontrar el ramen más rico del festival. Comparten las recomendaciones sin prisa.'},
+    ezreal:{request:'Ezreal: «¡Kai’Saaaa! Descubrí un festival con juegos. ¿Quieres que sea nuestra próxima cita? Solo si te apetece».',accept:'Kai’Sa: «Me encantaría». Ezreal: «¡La aventura perfecta!». Kai’Sa sonríe y señala el camino.',friendly:'Kai’Sa: «Prefiero ir de aventura como amigos». Ezreal: «¡Hecho! Tengo un mapa imaginario».',activity:'Elegir una estrella de papel',end:'Kai’Sa elige una estrella azul y Ezreal una dorada. Juntan los dos recuerdos junto al mural de luces y celebran su paseo.',friendEnd:'Ezreal y Kai’Sa inventan nombres graciosos para las estrellas y guardan el mapa imaginario.'},
+    yone:{request:'Yone: «Evelynn, hoy dejé una hora libre en la agenda. El festival se ve hermoso. ¿Te gustaría pasear conmigo como una cita?»',accept:'Evelynn: «Sí. Pero esta vez, nada de cronómetros». Yone: «Trato hecho». Los dos sonríen.',friendly:'Evelynn: «Un paseo de amigos me parece perfecto». Yone: «De acuerdo, sin horarios ni presión».',activity:'Pasear entre las luces',end:'Yone guarda su agenda. Evelynn señala unos faroles violetas y ambos recorren la plaza a su propio ritmo.',friendEnd:'Evelynn y Yone eligen sus faroles favoritos y disfrutan de un descanso de los ensayos.'}
+  };
+  const blank=()=>({visited:false,best:{},wins:{},dates:{}});
+  let record=blank();
+  try{
+    const raw=JSON.parse(localStorage.getItem(KEY)||'{}');
+    record.visited=Boolean(raw.visited);
+    for(const k of Object.keys(names)){
+      if(Number.isFinite(raw.best?.[k])&&raw.best[k]>=0&&raw.best[k]<=999)record.best[k]=raw.best[k];
+      if(raw.wins?.[k])record.wins[k]=true;
+    }
+    for(const k of Object.keys(dateStories)){
+      const val=raw.dates?.[k];
+      if(Array.isArray(val))record.dates[k]=[...new Set(val.filter(v=>v==='cita'||v==='amistad'))];
+    }
+  }catch{}
+  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(record))}catch{}};
+  const stage=document.createElement('div');
+  stage.id='festival-games-dialog';stage.className='overlay';stage.hidden=true;
+  stage.innerHTML='<div class="box fg-box" role="dialog" aria-modal="true" aria-labelledby="fg-title"><div class="fg-head"><div><div class="eyebrow">UAR · Experiencia opcional</div><h2 id="fg-title">Festival de chispas</h2></div><button type="button" data-fg-action="close" aria-label="Salir del festival">×</button></div><div id="fg-content"></div><div class="fg-foot"><button type="button" data-fg-action="menu">🎡 Puestos</button><button type="button" data-fg-action="close">Volver al mundo</button></div></div>';
+  const style=document.createElement('style');style.textContent=`
+#festival-games-dialog{z-index:11;background:#34254f7a}
+#festival-games-dialog .fg-box{width:min(460px,100%);background:linear-gradient(155deg,#fff8f0,#fff2f8);border-color:#d39fc2;padding:14px;max-height:92vh;max-height:92dvh}
+.fg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.fg-head h2{line-height:1.15;color:#6b417d}.fg-head button{font-size:23px;line-height:1;width:44px;padding:5px;min-height:44px;background:#f9dcec}
+#fg-content{margin-top:5px}.fg-banner{position:relative;border-radius:15px;overflow:hidden;color:#fff7ef;padding:14px;background:radial-gradient(ellipse at 20% 15%,#bb749d90,transparent 65%),linear-gradient(155deg,#4c3e79,#745992 60%,#aa739c);border:1px solid #b18cad;min-height:102px}
+.fg-banner strong{font-size:24px;display:block;letter-spacing:-.025em}.fg-banner span{display:block;font-size:13px;color:#ffe8ea;margin-top:4px;max-width:260px}.fg-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffe0a2;font-weight:850}.fg-lights{float:right;font-size:35px;margin:5px 0 0 8px;letter-spacing:-8px}.fg-sub{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 8px;font-size:12px;color:#795687;font-weight:800}
+.fg-pill{border:1px solid #dfb8ca;background:#fae3ec;padding:5px 9px;border-radius:999px}.fg-items{display:grid;gap:7px}.fg-item{display:grid!important;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;text-align:left;padding:9px 10px!important;border-radius:14px!important;background:#fff8fd!important;box-shadow:0 2px 8px #55386412}
+.fg-item>span:first-child{font-size:26px;display:grid;place-items:center;width:44px;height:44px;background:#f2d9f6;border-radius:12px}.fg-item strong{display:block;font-size:14px;color:#624278}.fg-item small{display:block;font-weight:550;color:#7a6379;font-size:11px;margin-top:2px}.fg-item>span:last-child{color:#985f99;font-size:19px}
+.fg-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:11px 0}.fg-board button{aspect-ratio:1.26;min-height:52px;box-shadow:0 3px 9px #7b4f9d24;border-radius:15px;font-size:clamp(20px,7vw,35px);padding:7px;background:linear-gradient(145deg,#f1d8f7,#e4c7ef);touch-action:manipulation;color:#6a408b}
+.fg-board button.fg-shown{background:#fff9ee;border-color:#e5b97b}.fg-board button.fg-matched{background:#d9edda;border-color:#9bc8a8;opacity:1;color:#345e4e}.fg-board button.fg-star{background:radial-gradient(circle,#fff5bb,#fad4a4);border:2px solid #e6b968;color:#66512c;box-shadow:0 0 11px #f5c47985}.fg-board button:disabled{opacity:1}.fg-note{font-size:13px;color:#684c7e;min-height:30px;margin:7px 0 4px;padding:8px 10px;background:#f2e2f5;border-radius:10px;line-height:1.4}
+.fg-actions{display:grid;gap:6px;margin-top:9px}.fg-actions button{text-align:left;background:#ecd4f2;border-radius:12px;font-size:13px;min-height:44px}.fg-foot{display:flex;gap:7px;justify-content:space-between;margin-top:13px}.fg-foot button{width:50%;background:#f0e0e4;font-size:12px;padding:8px}
+.fg-result{background:linear-gradient(150deg,#ffeac6,#f8dcef);border:1px solid #ddb6cd;border-radius:15px;text-align:center;padding:16px}.fg-result .fg-medal{display:block;font-size:44px}.fg-result strong{display:block;font-size:20px;color:#6b417c;margin:5px}.fg-result p{font-size:13px;margin:4px}
+.fg-sequence{display:flex;justify-content:center;align-items:center;gap:6px;min-height:52px;background:#e7d6f0;padding:6px;border-radius:13px}.fg-sequence span{display:grid;place-items:center;font-size:25px;width:40px;min-height:39px;background:#fff7e9;border:1px solid #d9b9d6;border-radius:9px}.fg-order{grid-template-columns:repeat(2,minmax(0,1fr))}.fg-order button{aspect-ratio:2.5}
+.fg-date-art{height:185px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 25% 25%,#c88cc3,#544777 85%);border-radius:15px;border:1px solid #c29ecf;display:flex;justify-content:center;align-items:flex-end}
+.fg-date-art:before{position:absolute;content:"✧　✦　✧　✦　✧　✦";color:#fff1b3;white-space:nowrap;left:0;right:0;text-align:center;top:10px;font-size:19px}.fg-date-art img{position:relative;height:91%;min-width:0;max-width:52%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 4px #2b1d4a55)}.fg-date-art.together img{animation:fg-approach .8s ease-out both}.fg-date-art.together img:nth-of-type(2){animation-name:fg-approach-right}.fg-date-line{background:#f1e1f5;border-radius:12px;padding:10px;margin:9px 0;font-size:15px;line-height:1.5}
+@keyframes fg-approach{from{transform:translateX(-16px)}to{transform:translateX(7px)}}@keyframes fg-approach-right{from{transform:translateX(16px)}to{transform:translateX(-7px)}}@media(prefers-reduced-motion:reduce){.fg-date-art img{animation:none!important}}
+#festival-visit{font-size:13px;background:linear-gradient(135deg,#ffeabd,#f1c8df);border:1px solid #cda2c4;min-height:44px;max-width:190px}#festival-visit[hidden]{display:none}
+@media(max-height:540px){#festival-games-dialog .fg-box{max-height:96vh;max-height:96dvh}.fg-banner{min-height:72px;padding:9px}.fg-banner strong{font-size:19px}.fg-board button{aspect-ratio:2.25}.fg-date-art{height:135px}.fg-result{padding:8px}.fg-result .fg-medal{font-size:30px}.fg-head h2{font-size:18px}.fg-foot{margin-top:8px}}
+`;
+  document.head.append(style);document.body.append(stage);
+  const content=stage.querySelector('#fg-content'),title=stage.querySelector('#fg-title');
+  const button=document.createElement('button');button.id='festival-visit';button.hidden=true;button.type='button';button.textContent='🎡 Entrar al festival';
+  $('action-wrap').insertBefore(button,$('wave'));
+  const prevModal=modalOpen;modalOpen=function(){return !stage.hidden||prevModal.apply(this,arguments)};
+  const prevHUD=updateHUD;updateHUD=function(){
+    prevHUD.apply(this,arguments);
+    const close=distance(player,stand)<155;
+    button.hidden=!close||!stage.hidden||prevModal();
+    if(close&&!modalOpen()&&!near)$('world-help').textContent='¡Festival! Entra para jugar.';
+    body.dataset.festivalNear=String(close);
+  };
+  // Use an existing hand-painted scene prop at a new position, with a special
+  // festival sign. Sorted by the world's own y-depth, so walking stays intact.
+  scenery.push({asset:'secret-stall',x:stand.x,y:stand.y,h:188});
+  signs.push({x:stand.x,y:stand.y+18,label:'🎡 Festival de chispas'});
+  const prevDraw=draw;draw=function(){
+    prevDraw.apply(this,arguments);
+    if(!screenNear(stand.x,stand.y,100))return;
+    ctx.save();ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+    const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const waveClock=reduced?0:elapsed;
+    // Floating paper stars above the canopy, not actual pyrotechnics.
+    for(let i=0;i<5;i++){const x=stand.x-72+i*36,y=stand.y-196+Math.sin(waveClock*1.2+i*.65)*2;ctx.fillStyle=['#ffd78c','#efb0cf','#f5cefa','#ffd78c','#bbe5d8'][i];ctx.strokeStyle='#fff6d8';ctx.shadowColor='#fff1aa';ctx.shadowBlur=7;ctx.beginPath();
+      for(let a=0;a<8;a++){const rad=a%2===0?8:3.3,ang=-Math.PI/2+a*Math.PI/4;const xx=x+Math.cos(ang)*rad,yy=y+Math.sin(ang)*rad;if(a===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy)}ctx.closePath();ctx.fill();ctx.stroke();
+    }ctx.restore();
+  };
+  const prevEncounter=addRainButton;
+  addRainButton=function(f){prevEncounter.apply(this,arguments);if(!f||f.pair!==idol)return;
+    const b=document.createElement('button');b.type='button';b.textContent='🎡 Invitar al festival';b.dataset.next='festival-invite';b.onclick=()=>{
+      closeEncounter();toast('🎡 Festival de chispas: desde la plaza, busca el puesto con farolitos dorados.');showFestivalInvite(f);
+    };$('encounter-choices').append(b);
+  };
+  // No reward or date completion for merely accepting an invitation remotely.
+  // The next step is to actually walk to the festival stand.
+  let pendingInvite=null,screen='menu',generation=0,timers=[];
+  function clearTimers(){generation++;for(const id of timers)clearTimeout(id);timers=[]}
+  function later(fn,ms){const token=generation;const handle=setTimeout(()=>{timers=timers.filter(t=>t!==handle);if(token===generation&&!stage.hidden)fn()},ms);timers.push(handle)}
+  function screenTo(t,html){clearTimers();screen=t;title.textContent=t==='menu'?'Festival de chispas':t==='invite'?'Una invitación':t==='date'?'Un paseo entre luces':names[t]||'Recuerdo del festival';content.innerHTML=html;stage.dataset.fgScreen=t;content.scrollTop=0;stage.querySelector('.fg-box').scrollTop=0;stage.querySelector('[data-fg-action=menu]').hidden=t==='menu'}
+  function openStage(){clearMove();stage.hidden=false;button.hidden=true}
+  function closeStage(){clearTimers();stage.hidden=true;clearMove();updateHUD()}
+  function rewardCount(){return Object.keys(record.wins).length+Object.values(record.dates).reduce((n,v)=>n+v.length,0)}
+  const menuItem=(k,icon,heading,desc,tail='›')=>'<button class="fg-item" type="button" data-fg-action="'+k+'"><span>'+icon+'</span><span><strong>'+heading+'</strong><small>'+desc+'</small></span><span>'+tail+'</span></button>';
+  function menu(){
+    record.visited=true;persist();
+    const f=friends[IDOLS[idol].friend],ready=Boolean(pendingInvite&&pendingInvite.id===f.id);
+    screenTo('menu','<div class="fg-banner"><div class="fg-lights">🏮✨</div><div class="fg-kicker">La plaza está de fiesta</div><strong>¡Jugamos!</strong><span>Gana recuerdos sin gastar nada y comparte un paseo.</span></div><div class="fg-sub"><span class="fg-pill">🏅 '+Object.keys(record.wins).length+'/3 premios</span><span class="fg-pill">🎟️ '+rewardCount()+'/11 recuerdos</span></div><div class="fg-items">'+
+      menuItem('pairs','🏮',names.pairs,'Encuentra las tres parejas iguales',record.wins.pairs?'✓':'›')+
+      menuItem('stars','🌟',names.stars,'Atrapa 10 estrellas, a tu ritmo',record.wins.stars?'✓':'›')+
+      menuItem('order','✨',names.order,'Memoriza una fila de chispas',record.wins.order?'✓':'›')+
+      menuItem('date','🎡','Paseo con '+f.name,ready?'Tu invitación está lista':'Invita a tu compañero; cita o amistad',record.dates[f.id]?.length?'♥':'›')+
+      '</div>');
+  }
+  button.onclick=()=>{if(distance(player,stand)>=155||modalOpen())return;openStage();menu()};
+  function showFestivalInvite(f){
+    openStage();
+    screenTo('invite','<div class="fg-date-art"><img src="'+pathFor(f.pair)+'" alt="'+IDOLS[f.pair].name+'"><img src="'+f.asset+'" alt="'+f.name+'"></div><p class="fg-date-line">'+dateStories[f.id].request+'</p><div class="fg-actions"><button data-fg-action="walk-festival">🎡 Sí, vamos al festival</button><button data-fg-action="close">Quizá más tarde</button></div><div class="fg-note">El puesto está al este de la Plaza de las flores. Primero camina hasta allí.</div>');
+    content.querySelector('[data-fg-action=walk-festival]').onclick=()=>{
+      pendingInvite={id:f.id};closeStage();toast('🎡 Busca el puesto: '+directionHint(stand.x,stand.y));
+    };
+    // Prevent accessing the menu until physically nearby.
+    stage.querySelector('[data-fg-action=menu]').hidden=true;
+  }
+  const shuffled=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function updateWin(k,score,won,lower=false){
+    const old=record.best[k];if(old===undefined||(lower?score<old:score>old))record.best[k]=score;
+    if(won)record.wins[k]=true;persist();
+  }
+  function result(k,score,detail,won){
+    screenTo(k,'<div class="fg-result"><span class="fg-medal">'+(won?'🏆':'🌟')+'</span><strong>'+(won?'¡Recuerdo conseguido!':'¡Buen intento!')+'</strong><p>'+score+'</p><p>'+detail+'</p></div><div class="fg-actions"><button data-fg-action="'+k+'">🔁 Jugar otra vez</button><button data-fg-action="menu">🎡 Otro puesto</button></div>');
+  }
+  function pairs(){
+    const deck=shuffled(['🌸','🌸','🏮','🏮','🌟','🌟']);let first=-1,second=-1,matched=[],moves=0,locked=false;
+    screenTo('pairs','<p>Descubre dos farolitos iguales. ¡Sin prisa! Encuentra las tres parejas.</p><div class="fg-sub"><span class="fg-pill" id="fg-pairs-score">0/3 parejas</span><span class="fg-pill" id="fg-moves">0 intentos</span></div><div class="fg-board" id="fg-pairs-board"></div><div class="fg-note" id="fg-game-note" aria-live="polite">Elige el primer farolito.</div>');
+    const board=content.querySelector('#fg-pairs-board'),note=content.querySelector('#fg-game-note');
+    const tiles=deck.map((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent='❔';b.setAttribute('aria-label','Farolito '+(i+1));b.dataset.fgTile=i;board.append(b);return b});
+    const flip=(i,show)=>{const b=tiles[i];b.classList.toggle('fg-shown',show);b.textContent=show?deck[i]:'❔';b.setAttribute('aria-label',show?'Farolito '+(i+1)+': '+deck[i]:'Farolito '+(i+1))};
+    tiles.forEach((b,i)=>b.onclick=()=>{
+      if(locked||matched.includes(i)||i===first)return;flip(i,true);
+      if(first<0){first=i;note.textContent='Ahora busca su pareja.';return}
+      second=i;moves++;content.querySelector('#fg-moves').textContent=moves+' intentos';
+      if(deck[first]===deck[second]){
+        matched.push(first,second);for(const j of [first,second]){tiles[j].classList.add('fg-matched');tiles[j].disabled=true}
+        first=second=-1;content.querySelector('#fg-pairs-score').textContent=matched.length/2+'/3 parejas';note.textContent='¡Una pareja encontrada!';
+        if(matched.length===6){locked=true;updateWin('pairs',moves,true,true);later(()=>result('pairs','3 parejas · '+moves+' intentos','Premio: 🏮 Farolito gemelo. Mejor marca: '+record.best.pairs+' intentos.',true),650)}
+      }else{
+        locked=true;note.textContent='No son iguales, recuerda dónde están.';
+        later(()=>{flip(first,false);flip(second,false);first=second=-1;locked=false;note.textContent='Inténtalo otra vez.'},780);
+      }
+    });
+  }
+  function stars(){
+    // Tap-based precision, no timer pressure or random reward. Every round
+    // displays a single star; 10 attempts, each tile is comfortably sized.
+    let round=0,score=0,star=-1,lastStar=-1,resolving=false;
+    screenTo('stars','<p>Toca la estrella dorada, ¡no las nubes! Tienes diez rondas, sin límite de tiempo.</p><div class="fg-sub"><span class="fg-pill" id="fg-star-round">Ronda 1/10</span><span class="fg-pill" id="fg-star-score">0/10 estrellas</span></div><div class="fg-board" id="fg-stars-board"></div><div class="fg-note" id="fg-game-note" aria-live="polite">¡Busca la estrella!</div>');
+    const board=content.querySelector('#fg-stars-board'),note=content.querySelector('#fg-game-note');
+    const cells=Array.from({length:9},(_,i)=>{const b=document.createElement('button');b.type='button';b.dataset.fgStarCell=i;board.append(b);return b});
+    function next(){
+      if(round>=10){updateWin('stars',score,score>=8);result('stars',score+'/10 estrellas',score>=8?'Premio: 🌟 Estrella de bolsillo. Récord: '+record.best.stars+'/10.':'Necesitas 8 para el premio. Récord: '+record.best.stars+'/10. ¡Puedes repetir!',score>=8);return}
+      round++;lastStar=star;const choices=Array.from({length:9},(_,i)=>i).filter(i=>i!==lastStar);star=choices[Math.floor(Math.random()*choices.length)];resolving=false;
+      content.querySelector('#fg-star-round').textContent='Ronda '+round+'/10';
+      cells.forEach((b,i)=>{b.disabled=false;b.classList.toggle('fg-star',i===star);b.textContent=i===star?'🌟':'☁️';b.setAttribute('aria-label',i===star?'Estrella dorada':'Nube '+(i+1))});
+    }
+    cells.forEach((b,i)=>b.onclick=()=>{
+      if(resolving)return;resolving=true;cells.forEach(x=>x.disabled=true);
+      if(i===star){score++;note.textContent='¡Estrella atrapada!';content.querySelector('#fg-star-score').textContent=score+'/10 estrellas'}
+      else{note.textContent='¡Era una nube! No pasa nada.';b.textContent='💨'}
+      later(next,340);
+    });next();
+  }
+  function order(){
+    let round=1,sequence=[],selected=[],playing=false;
+    const symbols=icons.slice(0,4);
+    screenTo('order','<p>Observa el orden de las chispas. Luego repítelo. Puedes tomarte tu tiempo para memorizar.</p><div class="fg-sub"><span class="fg-pill" id="fg-order-round">Ronda 1/3</span></div><div class="fg-sequence" id="fg-sequence" aria-live="polite"></div><div class="fg-actions" id="fg-order-actions"><button id="fg-ready">¡Ya lo memoricé!</button></div><div class="fg-board fg-order" id="fg-order-board" hidden></div><div class="fg-note" id="fg-game-note" aria-live="polite">Memoriza la fila.</div>');
+    const seqView=content.querySelector('#fg-sequence'),note=content.querySelector('#fg-game-note'),board=content.querySelector('#fg-order-board'),actions=content.querySelector('#fg-order-actions');
+    const show=(values)=>{seqView.replaceChildren(...values.map(v=>{const s=document.createElement('span');s.textContent=v;return s}))};
+    const choices=symbols.map(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.dataset.fgSymbol=s;board.append(b);return b});
+    function memorize(newSeq=true){
+      playing=false;selected=[];if(newSeq)sequence=Array.from({length:round+2},()=>symbols[Math.floor(Math.random()*symbols.length)]);
+      content.querySelector('#fg-order-round').textContent='Ronda '+round+'/3';
+      show(sequence);board.style.display='none';actions.style.display='grid';note.textContent='Memoriza la fila de '+sequence.length+' chispas.';
+    }
+    content.querySelector('#fg-ready').onclick=()=>{if(playing)return;playing=true;selected=[];show(sequence.map(()=>'?'));board.style.display='grid';actions.style.display='none';note.textContent='Repítelas en el mismo orden.'};
+    choices.forEach((b,i)=>b.onclick=()=>{
+      if(!playing)return;
+      if(symbols[i]!==sequence[selected.length]){playing=false;note.textContent='Casi. Mira la misma fila otra vez.';later(()=>memorize(false),600);return}
+      selected.push(symbols[i]);show(sequence.map((_,j)=>selected[j]??'?'));
+      if(selected.length===sequence.length){
+        playing=false;note.textContent='¡Orden perfecto!';
+        later(()=>{if(round===3){updateWin('order',3,true);result('order','3/3 secuencias','Premio: ✨ Pulsera de chispas. ¡Memoria brillante!',true)}else{round++;memorize()}},650);
+      }
+    });memorize();
+  }
+  function date(){
+    const f=friends[IDOLS[idol].friend],s=dateStories[f.id];
+    screenTo('date','<div class="fg-date-art"><img src="'+pathFor(f.pair)+'" alt="'+IDOLS[f.pair].name+'"><img src="'+f.asset+'" alt="'+f.name+'"></div><p class="fg-date-line">'+s.request+'</p><div class="fg-actions"><button data-fg-action="date-yes">💗 Sí, me gustaría una cita</button><button data-fg-action="date-friend">🤝 Mejor, como amigos</button><button data-fg-action="menu">Otro día</button></div>');
+    const confirm=(kind)=>{
+      screenTo('date','<div class="fg-date-art together"><img src="'+pathFor(f.pair)+'" alt="'+IDOLS[f.pair].name+'"><img src="'+f.asset+'" alt="'+f.name+'"></div><p class="fg-date-line">'+(kind==='cita'?s.accept:s.friendly)+'</p><div class="fg-actions"><button data-fg-action="date-finish">'+(kind==='cita'?'✨ '+s.activity:'🎡 Pasear como amigos')+'</button><button data-fg-action="menu">Volver a los puestos</button></div>');
+      content.querySelector('[data-fg-action=date-finish]').onclick=()=>{
+        const arr=record.dates[f.id]||[];if(!arr.includes(kind))arr.push(kind);record.dates[f.id]=arr;pendingInvite=null;persist();
+        screenTo('date','<div class="fg-date-art together"><img src="'+pathFor(f.pair)+'" alt="'+IDOLS[f.pair].name+'"><img src="'+f.asset+'" alt="'+f.name+'"></div><p class="fg-date-line">'+(kind==='cita'?s.end:s.friendEnd)+'</p><div class="fg-note">🎟️ Recuerdo guardado · '+arr.length+'/2 de '+f.name+'.</div><div class="fg-actions"><button data-fg-action="date">🔁 Repetir paseo</button><button data-fg-action="menu">Volver a los puestos</button></div>');
+      };
+    };
+    content.querySelector('[data-fg-action=date-yes]').onclick=()=>confirm('cita');
+    content.querySelector('[data-fg-action=date-friend]').onclick=()=>confirm('amistad');
+  }
+  stage.addEventListener('click',e=>{
+    const a=e.target.closest('[data-fg-action]')?.dataset.fgAction;
+    if(!a)return;
+    if(a==='close'){closeStage();return}
+    if(a==='menu'){if(distance(player,stand)<155)menu();else closeStage();return}
+    if(distance(player,stand)>=155)return;
+    if(a==='pairs')pairs();else if(a==='stars')stars();else if(a==='order')order();else if(a==='date')date();
+  });
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!stage.hidden)closeStage()});
+  addEventListener('pagehide',clearTimers);
+  updateHUD();
+})();
