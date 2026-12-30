@@ -25,6 +25,14 @@
 #uar .scene-caption{position:absolute;bottom:0;left:0;right:0;text-align:left;padding:22px 13px 10px;background:linear-gradient(transparent,#100e20d9);color:#fff;font-weight:800;font-size:14px}
 #uar .dialogue{line-height:1.55;min-height:82px}
 #uar .choice{text-align:left;min-height:48px}
+#uar .drama-note{background:#4b334f;border:1px solid #eeacb75c;border-radius:12px;padding:11px 12px;color:#ffdfed;font-size:14px}
+#uar .drama-choice{background:linear-gradient(100deg,#b75580,#7a4da5);box-shadow:0 5px 14px #b85f9140}
+#uar #uar-story[data-drama=true]{border-color:#e9a6c3;box-shadow:0 8px 25px #140d2890}
+#uar #uar-story[data-drama=true] #uar-path{background:#79465f;color:#ffe4ed}
+#uar .dialogue .speech-row{display:flow-root;padding:4px 0}
+#uar .dialogue .speech-row+.speech-row{border-top:1px solid #9e7cad55;margin-top:8px;padding-top:10px}
+#uar .dialogue .speech-row .speaker-portrait{height:72px;width:58px}
+
 #uar .story-controls{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
 #uar .story-controls button{flex:1;min-width:120px}
 #uar .story-progress{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
@@ -41,7 +49,7 @@
 </style></head><body><main><header><div><div class="eyebrow">K/DA · Fashion World</div><h1 id="page-title">Conciertos</h1></div><a class="button" href="./" aria-label="Volver a la plaza">← Mundo</a></header>
 <nav><button id="tab-concert" aria-current="true">🎤 Conciertos</button><button id="tab-duo" aria-current="false">👯 Dúo</button><button id="tab-uar" aria-current="false">💗 UAR</button></nav>
 <section id="uar" hidden>
-<div class="panel" id="uar-menu"><div class="eyebrow">Universo Alternativo Romance</div><div class="uar-preparing" role="note"><strong>🚧 PREPARANDO… ERROR</strong><small>Modelos 3D en preparación. Puedes seguir jugando.</small></div><h2>Elige cómo jugar</h2><div class="uar-mode-choices"><button id="uar-mode-history" class="primary" aria-current="true">📖 Modo Historia<small>Elige una pareja y decide qué sucede</small></button><a class="button uar-world-link" id="uar-mode-world" href="uar-world.html">🌸 Modo Mundo<small>Camina, explora y conoce a los personajes</small></a></div><h3>Historias del UAR</h3><p class="uar-info">Cuatro historias imaginarias en un universo aparte. Tú decides si los personajes se enamoran, viven una pequeña aventura o siguen siendo amigos. Nada cambia en la historia normal de K/DA.</p>
+<div class="panel" id="uar-menu"><div class="eyebrow">Universo Alternativo Romance</div><div class="uar-preparing" role="note"><strong>🚧 PREPARANDO… ERROR</strong><small>Modelos 3D en preparación. Puedes seguir jugando.</small></div><h2>Elige cómo jugar</h2><div class="uar-mode-choices"><button id="uar-mode-history" class="primary" aria-current="true">📖 Modo Historia<small>Elige una pareja y decide qué sucede</small></button><a class="button uar-world-link" id="uar-mode-world" href="uar-world.html">🌸 Modo Mundo<small>Camina, explora y conoce a los personajes</small></a></div><h3>Historias del UAR</h3><p class="uar-info">Cuatro historias imaginarias en un universo aparte. Tú decides si los personajes se enamoran, viven una pequeña aventura o siguen siendo amigos. Nada cambia en la historia normal de K/DA.</p><p class="drama-note">🎭 <b>¡Más drama!</b> Cada pareja tiene un capítulo nuevo con discusiones, sorpresas y decisiones distintas. Entra en una historia y elige «Drama».</p>
 <div class="uar-pairs">
 <button class="pair-card" id="uar-start" data-pair="ahri" aria-pressed="false"><img class="pair-picture" src="uar/ahri-sett.webp" alt="Ahri y Sett en un jardín de estrellas"><span>🦊 Ahri y Sett</span><small>Un baile bajo las estrellas<br><b data-pair-progress="ahri">0/3 finales</b></small></button>
 <button class="pair-card" data-pair="kayn" aria-pressed="false"><img class="pair-picture" src="uar/kayn-akali.webp" alt="Kayn y Akali en la azotea neón"><span>⚡ Kayn y Akali</span><small>Reto en la azotea<br><b data-pair-progress="kayn">0/3 finales</b></small></button>
@@ -136,6 +144,46 @@ const uarPairs={
   'y-adventure':{title:'Final UAR · El calendario del caos',speaker:'Evelynn',line:'¡El espectáculo salió genial! Yone guarda una tarjeta de recuerdo: «Ensayo terminado, drama aprobado». ¡Una aventura completada!',final:'y-adventure',choices:[['Volver a elegir','y-start']]}
  },endings:[['y-romance','💗 Baile sin horario'],['y-friends','🌟 Amigos del calendario'],['y-adventure','🎭 El calendario del caos']]}
 };
+// Optional dramatic chapters. Original paths and twelve album finale IDs remain intact.
+const dramaChapters={
+ ahri:{label:'🎭 Drama: El cartel equivocado',nodes:{
+  'a-drama':{title:'¡El dúo desapareció del cartel!',speaker:'Ahri',line:'¿Por qué quitaron mi nombre del ensayo contigo, Sett? Yo organicé todo para esta noche.',exchange:[['Sett','¡¿Qué?! A mí me dijeron que tú habías pedido cambiar el plan. No quería estropear tu presentación.']],place:'Detrás del escenario',choices:[['🗣️ Hablar del malentendido sin acusarse','a-drama-talk'],['🔎 Comparar los dos carteles','a-drama-clue'],['🎤 Resolverlo con un desafío musical','a-drama-challenge']]},
+  'a-drama-talk':{title:'Dos versiones de la misma noche',speaker:'Sett',line:'Pensé que no confiabas en mí para el ensayo. Me molestó, pero debí preguntarte primero.',exchange:[['Ahri','No quería cambiar de compañero. Me preocupaba que tú hubieras decidido dejar el ensayo. ¡Los dos entendimos otra cosa!']],choices:[['🤝 Escucharse y revisar el horario','a-drama-reveal'],['🎤 Ensayar una vez más para recuperar la confianza','a-drama-challenge']]},
+  'a-drama-clue':{title:'¡El misterio de Nubi!',speaker:'Ahri',line:'El cartel de Sett dice «ensayo A» y el mío dice «ensayo B». ¿Pero quién los puso juntos?',exchange:[['Nubi','¡Yip!'],['Sett','¡Mira! Nubi está sentado encima del papel que dice «BORRADOR». ¡Ese cartel jamás debió salir!']],choices:[['😂 Enseñar la pista a Ahri','a-drama-reveal'],['🎊 Preparar un anuncio nuevo entre los dos','a-drama-stage']]},
+  'a-drama-challenge':{title:'El ensayo que nadie esperaba',speaker:'Sett',line:'¡Una ronda cada uno! Tú inventa el primer paso y yo el segundo. No necesitamos demostrar quién es mejor.',exchange:[['Ahri','¡Trato! Si fallamos, repetimos. La banda necesita a los dos, no una pelea.']],choices:[['🎤 Hacer un ensayo en equipo','a-drama-stage'],['🔎 Resolver primero el error del cartel','a-drama-reveal']]},
+  'a-drama-reveal':{title:'¡Ah, ERA UN BORRADOR!',speaker:'Sett',line:'¡AJA! El cartel nuevo sí tiene los dos nombres. ¡Estábamos discutiendo por una hoja vieja!',image:'uar/world/sett-surprised.webp',imageAlt:'Sett descubre el error del cartel',portrait:true,exchange:[['Ahri','Faaa, casi organizamos un concierto entero para descubrir un error de impresión. Corrijamos el cartel juntos.']],choices:[['🌟 Reconciliarse como amigos','friends'],['💗 Preguntar si ambos quieren el baile especial','dance'],['🎊 Anunciar una sorpresa para la banda','a-drama-stage']]},
+  'a-drama-stage':{title:'La presentación salvada',speaker:'Ahri',line:'El nuevo cartel tiene a todo el equipo. ¡Y Nubi recibió el cargo de inspector oficial de papeles!',exchange:[['Sett','¡Y que no imprima nada sin nuestra aprobación!']],choices:[['🎉 Celebrar con la fiesta de luciérnagas','gift'],['🤝 Quedar como amigos y compañeros','friends'],['💗 Preguntar por un baile de estrellas','dance']]}
+ }},
+ kayn:{label:'🎭 Drama: El segundo puesto',nodes:{
+  'k-drama':{title:'¡¿ME CAMBIASTE DE DÚO?!',speaker:'Kayn',line:'Acabo de ver la lista del concurso: tu nombre está junto a otro equipo. ¿Ya no vamos a presentar nuestro ritmo?',exchange:[['Akali','¡Ni siquiera hemos hablado de la lista! No decidas lo que pienso por mí, Kayn.']],place:'Sala de ensayo neón',choices:[['🎧 Preguntar qué significa la lista','k-drama-talk'],['⚡ Resolverlo con una competencia amistosa','k-drama-battle'],['🔎 Examinar el papel antes de discutir','k-drama-clue']]},
+  'k-drama-talk':{title:'El orgullo de Kayn',speaker:'Kayn',line:'Vale... me dio rabia imaginar que nuestro ritmo ya no importaba. No debí darlo por hecho.',exchange:[['Akali','Nuestro trabajo sí importa. Pero yo también puedo colaborar con otros artistas. ¿Me dejas explicarte lo que pasó?']],choices:[['🤝 Escuchar la explicación','k-drama-reveal'],['🎧 Demostrarlo ensayando juntos','k-drama-battle']]},
+  'k-drama-battle':{title:'TRES, DOS, UNO… ¡SILENCIO!',speaker:'Akali',line:'A ver, señor competitivo: yo marco cuatro tiempos, tú haces cuatro. ¡Y después mezclamos los dos ritmos!',exchange:[['Kayn','¡Fácil! …¿Por qué tu ritmo me gusta tanto? No he dicho nada.'],['Akali','JAJAJA. ¡Eso cuenta como un punto para el equipo!']],choices:[['🎤 Juntar ambos ritmos','k-drama-stage'],['🔎 Revisar la lista entre los dos','k-drama-clue']]},
+  'k-drama-clue':{title:'La lista no era del concierto',speaker:'Akali',line:'Espera… arriba dice «ORDEN DE PEDIDOS». ¿Kayn, por qué estás leyendo el cartel de la cafetería?',exchange:[['Kayn','…NO. NO ES POSIBLE.'],['Akali','¡Mi nombre aparecía junto al pedido de ramen de otro grupo! 💀']],choices:[['😂 Reír y aclarar el malentendido','k-drama-reveal'],['🍜 Llevar el ramen al ensayo y hacer música','k-drama-stage']]},
+  'k-drama-reveal':{title:'Kayn.exe: reiniciando',speaker:'Kayn',line:'No voy a discutir con un cartel de ramen NUNCA MÁS. Perdón, Akali. Mejor pregunto primero.',image:'uar/world/kayn-dash1.webp',imageAlt:'Kayn se aparta un instante, avergonzado',portrait:true,exchange:[['Akali','¡Y no corras! Tenemos un ritmo pendiente. Podemos estrenarlo juntos o elegir otro plan.']],choices:[['🌟 Seguir como compañeros de ritmo','k-friends'],['🎤 Estrenar la sorpresa neón','k-drama-stage'],['💗 Hablar de sentimientos sin presiones','k-dance']]},
+  'k-drama-stage':{title:'El dúo del ramen',speaker:'Akali',line:'¡El ritmo está listo! Y por favor: la próxima vez, guarda las listas de ramen lejos de nuestras partituras.',exchange:[['Kayn','¡QUE SÍ, CAPITANA! …¿Por qué te estás riendo otra vez?']],choices:[['🎊 Celebrarlo con el festival neón','k-show'],['🤝 Terminar como buenos compañeros','k-friends'],['💗 Preguntar por el baile especial','k-dance']]}
+ }},
+ ezreal:{label:'🎭 Drama: La estrella sin nombre',nodes:{
+  'e-drama':{title:'¡El descubrimiento salió sin mi nombre!',speaker:'Kai’Sa',line:'Ezreal, todos están aplaudiendo tu mapa del cometa, pero yo encontré la constelación que lo hacía funcionar. Eso me dejó triste.',exchange:[['Ezreal','¡Espera! Yo envié el dibujo al grupo antes de revisarlo. No quería dejarte fuera.']],place:'Observatorio · sala de mapas',choices:[['🗣️ Explicar cómo se siente Kai’Sa','e-drama-talk'],['🔭 Competir por la siguiente pista','e-drama-race'],['✏️ Revisar el dibujo original','e-drama-clue']]},
+  'e-drama-talk':{title:'A veces un aplauso no basta',speaker:'Ezreal',line:'Tienes razón. Quería compartir la noticia tan rápido que olvidé incluir tu trabajo. Lo siento.',exchange:[['Kai’Sa','Gracias por escucharme. El descubrimiento es mucho más divertido cuando compartimos el mérito.']],choices:[['✏️ Corregir el mural juntos','e-drama-reveal'],['🔭 Buscar otra pista como equipo','e-drama-race']]},
+  'e-drama-race':{title:'La carrera del telescopio',speaker:'Ezreal',line:'¡Yo apunto al oeste! ¡He encontrado algo ENORME!',exchange:[['Kai’Sa','Ezreal… ese es el reflejo de tu nariz en el cristal. Miremos juntos al este.'],['Ezreal','Ah. Bueno. ¡Gran descubrimiento nasal!']],choices:[['😆 Dejar de competir y cooperar','e-drama-reveal'],['✏️ Dibujar el hallazgo entre los dos','e-drama-gift']]},
+  'e-drama-clue':{title:'El dibujo tenía dos firmas',speaker:'Kai’Sa',line:'Aquí está mi firma en una esquina y la tuya en la otra. ¡La foto cortó justo el borde donde estaba mi nombre!',exchange:[['Ezreal','¡Noooo! Voy a mandar el dibujo entero y decir quién hizo cada parte.']],choices:[['✨ Corregir el error antes de la celebración','e-drama-reveal'],['🎁 Preparar un dibujo nuevo para todos','e-drama-gift']]},
+  'e-drama-reveal':{title:'¡DOS ESTRELLAS, DOS EXPLORADORES!',speaker:'Ezreal',line:'¡KAI’SAAAAA! El mural tiene nuestras dos firmas. Y esta vez revisé los bordes cinco veces.',portrait:true,image:'uar/world/ezreal-jump.webp',imageAlt:'Ezreal celebra el descubrimiento compartido',exchange:[['Kai’Sa','¡Bien! Ahora podemos celebrar tranquilos.']],choices:[['🤝 Prometer otra aventura de amigos','e-friends'],['💗 Preguntar por una salida especial','e-romanceTalk'],['🎁 Dejar el nuevo mapa en la banda','e-drama-gift']]},
+  'e-drama-gift':{title:'El mapa más famoso de la noche',speaker:'Kai’Sa',line:'Nuestro mapa tiene todas las pistas, dos firmas y un pequeño dibujo de la nariz del explorador.',exchange:[['Ezreal','¡Ese dibujo NO iba en el mural! 😆']],choices:[['🎁 Terminar el recuerdo del observatorio','e-sketch'],['🤝 Celebrar como exploradores amigos','e-friends'],['💗 Preguntar por otra salida especial','e-romanceTalk']]}
+ }},
+ yone:{label:'🎭 Drama: Ensayo cancelado',nodes:{
+  'y-drama':{title:'¡EN EL HORARIO DICE CANCELADO!',speaker:'Yone',line:'Evelynn, faltan diez minutos y el ensayo aparece cancelado. ¿Cambiaste la agenda para preparar tu entrada?',exchange:[['Evelynn','¿¡Perdón!? Mis luces ya estaban listas. ¿Acabas de cancelar MI momento espectacular?']],place:'Camerino del ensayo',choices:[['🗣️ Hablar sin culpar a nadie','y-drama-talk'],['📋 Revisar las agendas del día','y-drama-clue'],['🎭 Improvisar una entrada de emergencia','y-drama-improv']]},
+  'y-drama-talk':{title:'El señor horario también se equivoca',speaker:'Yone',line:'Debí comprobar la información antes de acusarte. Era importante que todos tuvieran claro el plan.',exchange:[['Evelynn','Y yo debí preguntar antes de anunciar que mi espectáculo había sido arruinado. Aunque admito que el anuncio fue magnífico.']],choices:[['🗓️ Buscar el horario correcto','y-drama-clue'],['🎭 Preparar juntos una solución','y-drama-improv']]},
+  'y-drama-clue':{title:'La agenda del martes… ¡es viernes!',speaker:'Evelynn',line:'Yone, mira el día de esa agenda. ¡El ensayo cancelado era el del martes pasado!',exchange:[['Yone','…Silencio. Absoluto silencio.'],['Evelynn','¿Programo cinco minutos de silencio dramático?']],choices:[['😂 Reírse del error y corregirlo','y-drama-reveal'],['🎭 Preparar un ensayo de emergencia igualmente','y-drama-improv']]},
+  'y-drama-improv':{title:'Drama de última hora',speaker:'Evelynn',line:'¡Tenemos una entrada, luces, tres ensayos y… no tenemos música todavía!',exchange:[['Yone','Cinco minutos de prueba, uno de cambio y dos de descanso. Ahora sí hay plan.'],['Evelynn','Mmm. Un plan bastante fabuloso, señor horario.']],choices:[['✨ Montar el espectáculo entre los dos','y-drama-stage'],['📋 Verificar por fin el calendario','y-drama-clue']]},
+  'y-drama-reveal':{title:'¡17:05, DRAMA DESACTIVADO!',speaker:'Yone',line:'El ensayo sigue programado para hoy. Error corregido. Evelynn, tienes exactamente cinco minutos para tu entrada.',portrait:true,image:'uar/world/yone-reaction.webp',imageAlt:'Yone revisa sorprendido su agenda',exchange:[['Evelynn','¡Y treinta segundos para que admitas que el drama fue espectacular!']],choices:[['🌟 Celebrar como amigos del calendario','y-friends'],['💗 Preguntar por un baile sin horario','y-dance'],['🎭 Preparar el espectáculo teatral','y-drama-stage']]},
+  'y-drama-stage':{title:'El espectáculo que casi se cancela',speaker:'Evelynn',line:'¡El ensayo ha salido perfecto! ¿Ves? Hasta tu agenda sobrevivió a mis efectos especiales.',exchange:[['Yone','18:00. Ensayo terminado. 18:01. Evelynn sigue saludando.'],['Evelynn','¡Es que el público merece un saludo más!']],choices:[['🎭 Terminar la aventura del calendario','y-show'],['🤝 Quedar como compañeros de escenario','y-friends'],['💗 Preguntar si ambos quieren bailar','y-dance']]}
+ }}
+};
+for(const [pairId,chapter] of Object.entries(dramaChapters)){
+ const pair=uarPairs[pairId],start=Object.keys(chapter.nodes)[0];pair.nodes[pair.opening].choices.push([chapter.label,start]);
+ for(const [id,node] of Object.entries(chapter.nodes))pair.nodes[id]={...node,drama:true};
+}
+
 const uarCharacters=[
  {name:'Ahri',group:'K/DA',image:'avatars/ahri.webp'},
  {name:'Sett',group:'HEARTSTEEL',image:'avatars/sett-rival.webp'},
@@ -172,21 +220,20 @@ function updateUarAlbum(){
 function renderUarNode(k,{scroll=true}={}){
  const pair=uarPairs[uarPair],node=pair.nodes[k];if(!node)return;
  uarNode=k;
+ $('uar-story').dataset.drama=String(Boolean(node.drama));
  $('uar-story').hidden=false;
  $('uar-menu').hidden=true;
  $('uar-step').textContent=node.final?'✨ Final desbloqueado':pair.name+' · Escena '+(uarHistory.length+1);
  $('uar-title').textContent=node.title;
- $('uar-path').textContent=node.final?'🏅 Recuerdo conseguido':uarHistory.length?'Escena '+(uarHistory.length+1):'✨ Nueva aventura';
+ $('uar-path').textContent=node.final?'🏅 Recuerdo conseguido':node.drama?'🎭 Drama · Escena '+(uarHistory.length+1):uarHistory.length?'Escena '+(uarHistory.length+1):'✨ Nueva aventura';
  $('uar-potion').hidden=!uarPotion;$('uar-potion').textContent=uarPotion?'🧪 Poción de '+uarPotion:'';
  $('uar-place').textContent=node.place||pair.place;
  const img=$('uar-image'),path=node.image||pair.image;if(img.getAttribute('src')!==path)img.src=path;img.alt=node.imageAlt||pair.alt;img.classList.toggle('sprite-scene',Boolean(node.portrait));
- const speaker=document.createElement('b');speaker.textContent=node.speaker+':';
- const character=uarCharacters.find(c=>c.name===node.speaker);
- if(character){const portrait=new Image();portrait.className='speaker-portrait';portrait.src=character.image;portrait.alt=character.name;$('uar-dialogue').replaceChildren(portrait,speaker,document.createElement('br'),document.createTextNode(node.line))}
- else $('uar-dialogue').replaceChildren(speaker,document.createElement('br'),document.createTextNode(node.line));
+ const speech=(name,line)=>{const row=document.createElement('div');row.className='speech-row';const character=uarCharacters.find(c=>c.name===name);if(character){const portrait=new Image();portrait.className='speaker-portrait';portrait.src=character.image;portrait.alt=character.name;row.append(portrait)}const speaker=document.createElement('b');speaker.textContent=name+':';row.append(speaker,document.createElement('br'),document.createTextNode(line));return row};
+ $('uar-dialogue').replaceChildren(speech(node.speaker,node.line),...(node.exchange||[]).map(([name,line])=>speech(name,line)));
  $('uar-choices').replaceChildren();
  for(const [label,next] of node.choices){
-  const button=document.createElement('button');button.className='choice primary';button.dataset.next=next;button.textContent=label;
+  const button=document.createElement('button');button.className='choice primary';button.dataset.next=next;button.textContent=label;if(label.startsWith('🎭 Drama:'))button.classList.add('drama-choice');
   button.onclick=()=>{if(next===pair.opening){startUarPair(uarPair);return}uarHistory.push({node:uarNode,potion:uarPotion});if(node.potion&&label.includes('Guardar la poción'))uarPotion=node.potion;renderUarNode(next)};$('uar-choices').append(button);
  }
  $('uar-previous').disabled=!uarHistory.length;
