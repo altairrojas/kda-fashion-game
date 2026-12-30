@@ -462,7 +462,7 @@ const RAIN_STORIES={
  yone:{title:'Fuera del horario',speaker:'Yone',opening:'Evelynn llega a la terraza del ensayo. Yone se detiene para mirar los charcos, con la agenda bajo el brazo.',question:'Yone: «Organicé cada minuto y aun así el ensayo salió mal. A veces me cuesta admitir que estoy cansado».',choices:[['Eve: Hoy puedes descansar','Evelynn: «No tienes que controlar cada segundo. Descansa un momento». Yone: «Anotaré… nada. Una pausa de verdad».'],['Eve: Hagamos el plan juntos','Evelynn: «Mañana lo organizamos entre todos». Yone: «Gracias. Pedir ayuda también cuenta».']],reward:'🌧️ Una pausa sin reloj',side:1}
 };
 let rainSaved={};try{const raw=JSON.parse(localStorage.getItem(RAIN_KEY)||'{}');for(const id of Object.keys(RAIN_STORIES))if(Array.isArray(raw?.[id]))rainSaved[id]=[...new Set(raw[id].filter(n=>n===0||n===1))]}catch{}
-let rainScene=null;
+let rainScene=null,rainPausedMedia=[];
 const rainCanvas=document.createElement('canvas');rainCanvas.id='uar-rain-cinematic';rainCanvas.width=620;rainCanvas.height=465;rainCanvas.hidden=true;rainCanvas.setAttribute('aria-label','Cinemática animada con personajes y lluvia');
 rainCanvas.style.cssText='width:100%;height:100%;display:block;object-fit:contain;pointer-events:none';$('encounter-image').parentElement.append(rainCanvas);
 const rainCss=document.createElement('style');rainCss.textContent='#uar-rain-cinematic[hidden]{display:none!important}';document.head.append(rainCss);
@@ -472,14 +472,14 @@ function addRainButton(f){
  if(!RAIN_STORIES[f.id]||f.pair!==idol)return;
  const b=document.createElement('button');b.textContent=rainSaved[f.id]?.length?'🌧️ Repetir escena bajo la lluvia':'🌧️ Escena bajo la lluvia';b.dataset.next='rain-scene';b.onclick=()=>startRain(f);$('encounter-choices').append(b)
 }
-function stopRain(){rainScene=null;rainCanvas.hidden=true;$('encounter-image').style.display='';body.dataset.rainPhase='';body.dataset.rainActorPose=''}
+function stopRain(){for(const m of rainPausedMedia)try{m.play().catch(()=>{})}catch{}rainPausedMedia=[];rainScene=null;rainCanvas.hidden=true;$('encounter-image').style.display='';body.dataset.rainPhase='';body.dataset.rainActorPose=''}
 function rainDialog(title,speaker,line,choices){
  $('encounter-title').textContent=title;$('encounter-speaker').textContent=speaker;$('encounter-line').textContent=line;
  const c=$('encounter-choices');c.replaceChildren();for(const [text,fn,id] of choices){const b=document.createElement('button');b.textContent=text;b.dataset.next=id;b.onclick=fn;c.append(b)}
 }
 function startRain(f){
  if(!f||f.pair!==idol)return;extraBlush(false);clearMove();opened=f;dialogNode='rain';$('encounter-dialog').hidden=false;
- const story=RAIN_STORIES[f.id];rainScene={f,story,at:elapsed,phase:'walk',end:0};rainCanvas.hidden=false;$('encounter-image').style.display='none';
+ const story=RAIN_STORIES[f.id];if(!rainScene){rainPausedMedia=[...document.querySelectorAll('audio,video')].filter(m=>!m.paused);rainPausedMedia.forEach(m=>m.pause())}rainScene={f,story,at:elapsed,phase:'walk',end:0};rainCanvas.hidden=false;$('encounter-image').style.display='none';
  preloadIdol(f.pair);image(f.asset);if(f.id==='kayn')image(blushPath);for(const p of surpriseArt[f.id]||[])image(p);
  rainDialog(story.title,story.speaker,story.opening,[['⏩ Saltar movimiento',rainQuestion,'rain-skip']]);
  drawRain();
@@ -499,17 +499,24 @@ function drawRain(){
  const clock=rainReduced()?4:Math.max(0,elapsed-rainScene.at),progress=clamp(clock/3.5,0,1),ease=progress*progress*(3-2*progress);
  // Start with a wide shot, then pan toward the two characters and gently close in.
  const side=story.side,ax=f.homeX+side*(205-128*ease),ay=f.homeY+55-24*ease,fx=f.homeX-side*12,fy=f.homeY+17;
- const cameraX=f.homeX+side*(75-67*ease),cameraY=f.homeY-49+12*ease,z=1.3+.22*ease;
+ const cameraX=f.homeX+side*(75-67*ease),cameraY=f.homeY-49-38*ease,z=1.3+1.05*ease;
  c.clearRect(0,0,W,H);c.fillStyle='#b8c9d1';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-cameraX,-cameraY);
  c.drawImage(terrain,0,0);
  const shadowAt=(x,y,w)=>{c.fillStyle='#665b842e';c.beginPath();c.ellipse(x,y+2,w,9,0,0,Math.PI*2);c.fill()};
  const sprite=(im,x,y,h,dir=1)=>{if(!loaded(im))return false;const w=h*im.naturalWidth/im.naturalHeight;c.save();c.translate(x,y);c.scale(dir,1);c.drawImage(im,-w/2,-h,w,h);c.restore();return true};
+ // Small independently animated mouth shapes in the original art's own face
+ // coordinates. No sound, voice, body distortion or full-image swaps for speech.
+ const mouthSites={sett:[.55,.105],kayn:[.50,.139],ezreal:[.60,.13],yone:[.55,.133],ahri:[.53,.153],akali:[.58,.181],kaisa:[.51,.148],evelynn:[.53,.149]};
+ const speaking=rainScene.phase==='question'?f.id:rainScene.phase==='ending'?((clock-(rainScene.end-rainScene.at))%4<2.4?f.pair:f.id):null;
+ const mouthFrame=rainReduced()?0:[0,1,2,1,0,2][Math.floor(clock*8)%6];
+ const mouth=(im,x,y,h,dir,id)=>{if(speaking!==id||!loaded(im)||!mouthFrame)return;const m=mouthSites[id];if(!m)return;const w=h*im.naturalWidth/im.naturalHeight,mx=x+dir*(m[0]-.5)*w,my=y-h+m[1]*h;
+ c.save();c.fillStyle='#743d46';c.beginPath();c.ellipse(mx,my,1.7,mouthFrame===2?1.35:.68,0,0,Math.PI*2);c.fill();if(mouthFrame===2){c.fillStyle='#e8aeb1';c.beginPath();c.ellipse(mx,my+.65,.95,.36,0,0,Math.PI*2);c.fill()}c.restore()};
  const fallback=(x,y,name)=>{c.fillStyle='#f0def5';c.beginPath();c.ellipse(x,y-68,29,50,0,0,Math.PI*2);c.fill();c.fillStyle='#71578f';c.font='bold 18px system-ui';c.textAlign='center';c.fillText(name,x,y-62)};
  const items=[];for(const s of scenery){if(Math.abs(s.x-cameraX)>390||Math.abs(s.y-cameraY)>350)continue;items.push({y:s.y,draw:()=>sprite(image('scenery/'+s.asset+'.webp'),s.x,s.y,s.h)})}
  // The walking idol uses alternating real pose cels, not warped still artwork.
- const phase=progress<.99?(Math.floor(clock*7)%2?'step-right':'step-left'):rainScene.phase==='ending'&&clock-(rainScene.end-rainScene.at)<1.3?'wave':Math.floor(clock*3)%13===0?'blink':'idle';
- items.push({y:ay,draw:()=>{shadowAt(ax,ay,26);const idle=image(pathFor(f.pair)),a=image('animations/'+IDOLS[f.pair].asset+'.webp');if(phase!=='idle'&&loaded(a)){const i={'step-left':0,'step-right':1,blink:2,wave:3}[phase],sw=a.naturalWidth/4,sh=a.naturalHeight/4,h=154,w=h*sw/sh;c.save();c.translate(ax,ay);c.scale(-side,1);c.drawImage(a,0,i*sh,sw,sh,-w/2,-h,w,h);c.restore()}else if(!sprite(idle,ax,ay,154,-side))fallback(ax,ay,IDOLS[f.pair].name)}});
- items.push({y:fy,draw:()=>{shadowAt(fx,fy,25);let im=image(f.id==='kayn'?blushPath:f.asset);if(rainScene.phase==='ending'&&rainScene.end&&elapsed-rainScene.end<1.2&&f.id!=='kayn'){const gesture=image(surpriseArt[f.id][1]);if(loaded(gesture))im=gesture}if(!sprite(im,fx,fy,154,side))fallback(fx,fy,f.name)}});
+ const phase=progress<.99?(Math.floor(clock*7)%2?'step-right':'step-left'):speaking!==f.pair&&rainScene.phase==='ending'&&clock-(rainScene.end-rainScene.at)<1.3?'wave':speaking!==f.pair&&Math.floor(clock*3)%13===0?'blink':'idle';
+ items.push({y:ay,draw:()=>{shadowAt(ax,ay,26);const idle=image(pathFor(f.pair)),a=image('animations/'+IDOLS[f.pair].asset+'.webp');if(phase!=='idle'&&loaded(a)){const i={'step-left':0,'step-right':1,blink:2,wave:3}[phase],sw=a.naturalWidth/4,sh=a.naturalHeight/4,h=154,w=h*sw/sh;c.save();c.translate(ax,ay);c.scale(-side,1);c.drawImage(a,0,i*sh,sw,sh,-w/2,-h,w,h);c.restore()}else if(!sprite(idle,ax,ay,154,-side))fallback(ax,ay,IDOLS[f.pair].name);else mouth(idle,ax,ay,154,-side,f.pair)}});
+ items.push({y:fy,draw:()=>{shadowAt(fx,fy,25);let im=image(f.id==='kayn'?blushPath:f.asset);if(rainScene.phase==='ending'&&rainScene.end&&elapsed-rainScene.end<1.2&&f.id!=='kayn'&&speaking!==f.id){const gesture=image(surpriseArt[f.id][1]);if(loaded(gesture))im=gesture}if(!sprite(im,fx,fy,154,side))fallback(fx,fy,f.name);else mouth(im,fx,fy,154,side,f.id)}});
  items.sort((a,b)=>a.y-b.y).forEach(s=>s.draw());c.restore();
  // Light cinematic rain and puddle ripples, never modify the main world weather.
  c.fillStyle='#507bb014';c.fillRect(0,0,W,H);
@@ -517,7 +524,7 @@ function drawRain(){
  c.strokeStyle='#e5f7ffb5';c.lineWidth=1.45;c.beginPath();for(let i=0;i<75;i++){const x=(i*123.47+rclock*67)%W,y=(i*83.19+rclock*(170+i%8*13))%H;c.moveTo(x,y);c.lineTo(x-8,y+20+i%4*2)}c.stroke();
  for(let i=0;i<9;i++){const a=(rclock*.8+i*.17)%1;c.strokeStyle='rgba(224,248,255,'+(.58*(1-a))+')';c.beginPath();c.ellipse((i*137+65)%W,270+(i*47)%170,4+a*20,2+a*6,0,0,Math.PI*2);c.stroke()}
  c.fillStyle='#fff8f2d9';c.font='bold 17px system-ui';c.textAlign='left';c.fillText('🌧️ CINEMÁTICA',14,24);
- body.dataset.rainPhase=rainScene.phase;body.dataset.rainActorX=ax.toFixed(2);body.dataset.rainActorPose=phase;body.dataset.rainCameraX=cameraX.toFixed(2);body.dataset.rainClock=clock.toFixed(2);
+ body.dataset.rainPhase=rainScene.phase;body.dataset.rainActorX=ax.toFixed(2);body.dataset.rainActorPose=phase;body.dataset.rainCameraX=cameraX.toFixed(2);body.dataset.rainClock=clock.toFixed(2);body.dataset.rainSpeaker=speaking||'';body.dataset.rainMouth=String(mouthFrame);
  if(rainScene.phase==='walk'&&progress>=1)rainQuestion();
 }
 function screenNear(x,y,extra=260){return Math.abs(x-cam.x)<viewW/zoom/2+extra&&Math.abs(y-cam.y)<viewH/zoom/2+extra}
