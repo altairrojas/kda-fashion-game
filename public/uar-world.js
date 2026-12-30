@@ -506,11 +506,13 @@ function drawRain(){
  const sprite=(im,x,y,h,dir=1)=>{if(!loaded(im))return false;const w=h*im.naturalWidth/im.naturalHeight;c.save();c.translate(x,y);c.scale(dir,1);c.drawImage(im,-w/2,-h,w,h);c.restore();return true};
  // Small independently animated mouth shapes in the original art's own face
  // coordinates. No sound, voice, body distortion or full-image swaps for speech.
- const mouthSites={sett:[.55,.105],kayn:[.50,.139],ezreal:[.60,.13],yone:[.55,.133],ahri:[.53,.153],akali:[.58,.181],kaisa:[.51,.148],evelynn:[.53,.149]};
+ // Measured against the unscaled idle WebP source frames (not approximate
+ // proportions): mouth center X/Y, half-width, open half-height, rotation.
+ const mouthSites={sett:[179,51,5.8,3.7,.18],kayn:[191,80,6.2,4.1,.02],ezreal:[118,62,7.4,4.2,.34],yone:[163,70,5.5,3.6,-.09],ahri:[265,76,5.1,3.7,.02],akali:[158,91,5.3,3.6,-.05],kaisa:[147,72,4.8,3.4,.04],evelynn:[158,70,5.4,3.5,-.1]};
  const speaking=rainScene.phase==='question'?f.id:rainScene.phase==='ending'?((clock-(rainScene.end-rainScene.at))%4<2.4?f.pair:f.id):null;
  const mouthFrame=rainReduced()?0:[0,1,2,1,0,2][Math.floor(clock*8)%6];
- const mouth=(im,x,y,h,dir,id)=>{if(speaking!==id||!loaded(im)||!mouthFrame)return;const m=mouthSites[id];if(!m)return;const w=h*im.naturalWidth/im.naturalHeight,mx=x+dir*(m[0]-.5)*w,my=y-h+m[1]*h;
- c.save();c.fillStyle='#743d46';c.beginPath();c.ellipse(mx,my,1.7,mouthFrame===2?1.35:.68,0,0,Math.PI*2);c.fill();if(mouthFrame===2){c.fillStyle='#e8aeb1';c.beginPath();c.ellipse(mx,my+.65,.95,.36,0,0,Math.PI*2);c.fill()}c.restore()};
+ const mouth=(im,x,y,h,dir,id)=>{if(speaking!==id||!loaded(im)||!mouthFrame)return;const m=mouthSites[id];if(!m)return;const k=h/im.naturalHeight,mx=x+dir*(m[0]-im.naturalWidth/2)*k,my=y-h+m[1]*k;
+ c.save();c.translate(mx,my);c.rotate(dir*m[4]);c.fillStyle='#743d46';c.beginPath();c.ellipse(0,0,m[2]*k,m[3]*k*(mouthFrame===2?1:.5),0,0,Math.PI*2);c.fill();if(mouthFrame===2){c.fillStyle='#dfabb0';c.beginPath();c.ellipse(0,m[3]*k*.45,m[2]*k*.45,m[3]*k*.22,0,0,Math.PI*2);c.fill()}c.restore()};
  const fallback=(x,y,name)=>{c.fillStyle='#f0def5';c.beginPath();c.ellipse(x,y-68,29,50,0,0,Math.PI*2);c.fill();c.fillStyle='#71578f';c.font='bold 18px system-ui';c.textAlign='center';c.fillText(name,x,y-62)};
  const items=[];for(const s of scenery){if(Math.abs(s.x-cameraX)>390||Math.abs(s.y-cameraY)>350)continue;items.push({y:s.y,draw:()=>sprite(image('scenery/'+s.asset+'.webp'),s.x,s.y,s.h)})}
  // The walking idol uses alternating real pose cels, not warped still artwork.
