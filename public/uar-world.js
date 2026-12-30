@@ -1294,6 +1294,7 @@ updateHUD();
 #uar-date-album-dialog .da-box{max-width:440px;max-height:91vh;max-height:91dvh;padding:14px;background:linear-gradient(165deg,#fff9f1,#fcf1ff);color:#463755}
 #uar-date-album-dialog [data-da-card]{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:0;padding:6px;text-align:left;background:#fffafd;border-radius:12px;border:1px solid #d5bdde;color:#583c6d;box-shadow:0 3px 10px #51356d16;font-size:12px}
 #uar-date-album-dialog [data-da-card] img{width:100%;height:102px;object-fit:cover;border-radius:8px;background:#ead5ec}
+#uar-date-album-dialog [data-da-card] img.portrait{object-fit:contain;object-position:center}
 #uar-date-album-dialog .da-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
 #uar-date-album-dialog .da-card-type{font-size:11px;color:#88669b}#uar-date-album-dialog .da-card-title{font-size:13px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
 #uar-date-album-dialog .da-filter{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 11px}
@@ -1342,11 +1343,11 @@ updateHUD();
     content.append(filters,el('div','da-card-type',list.length+' en esta colección'));
     if(!list.length){content.append(el('div','da-empty','Este álbum todavía está vacío. Busca encuentros, paseos, regalos o una cita para coleccionar su recuerdo.'));return}
     const grid=el('div','da-grid');
-    for(const r of list){const card=btn('',()=>detail(r,filter),'memory-'+r.id);card.dataset.daCard=r.id;const cover=img(r.image,r.pair);cover.loading='lazy';card.append(cover,el('span','da-card-type',kindLabels[r.kind]+' · '+labels[r.pair]),el('span','da-card-title',r.title));grid.append(card)}
+    for(const r of list){const card=btn('',()=>detail(r,filter),'memory-'+r.id);card.dataset.daCard=r.id;const cover=img(r.image,r.pair,r.kind===GIFT);cover.loading='lazy';card.append(cover,el('span','da-card-type',kindLabels[r.kind]+' · '+labels[r.pair]),el('span','da-card-title',r.title));grid.append(card)}
     content.append(grid)
   }
   function detail(r,filter){
-    stage(r.title);content.append(img(r.image,r.pair),el('div','speaker',kindLabels[r.kind]+' · '+labels[r.pair]),el('p','da-line',r.detail));
+    stage(r.title);content.append(img(r.image,r.pair,r.kind===GIFT),el('div','speaker',kindLabels[r.kind]+' · '+labels[r.pair]),el('p','da-line',r.detail));
     const actions=el('div','da-actions');actions.append(btn('📸 Regresar al álbum',()=>showAlbum(filter),'album-back'));content.append(actions)
   }
   function showGifts(f){
