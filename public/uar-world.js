@@ -465,10 +465,16 @@ const RAIN_STORIES={
 // earlier relationship choices, rain memories, story quests or the main canon.
 const FIREWORKS_KEY='kda-uar-fireworks-v1';
 const FIREWORKS_STORIES={
- sett:{title:'Las estrellas que no conté',speaker:'Sett',opening:'Ahri llega al jardín durante el festival. Sett señala un destello dorado sobre el puente y se queda sin palabras por un instante.',question:'Sett: «Ahri, siempre hago bromas, pero hoy quiero decir algo en serio. Me gusta estar contigo, incluso cuando no hacemos nada especial. ¿Te gustaría imaginar una cita conmigo en este universo?»',choices:[['Ahri: Sí, me gustaría una cita','Ahri: «Me gustaría. Los dos podemos elegir cómo pasar la noche». Sett: «¡Genial! Esta vez prometo no contar tus colas». Sonríen y miran las estrellas juntos.'],['Ahri: Te quiero como amigo','Ahri: «Para mí eres un gran amigo». Sett: «¡Eso también es especial!». Se quedan disfrutando del festival.']],reward:'🎆 Estrella dorada del jardín',side:-1,palette:['#ffe6a3','#ffbcd7','#f3caff']},
- kayn:{title:'Una confesión sin excusas',speaker:'Kayn',opening:'Akali encuentra a Kayn en el paseo neón. Él intenta fingir que mira los destellos, pero se pone rojo cuando ella se acerca.',question:'Kayn: «A-Akali… esta vez no voy a salir corriendo. Me gusta estar contigo de verdad, y quería decírtelo sin esconderme detrás de un chiste. ¿Tú también sientes algo especial?»',choices:[['Akali: Sí, siento algo por ti','Akali: «Sí. Y me gusta que hayas sido sincero». Kayn: «¡Faaaah! ¿En serio? Yo también quiero estar contigo». Ambos eligen compartir este momento romántico del UAR.'],['Akali: Quiero ir despacio','Akali: «Me importas, pero prefiero ir despacio». Kayn: «Lo entiendo. Gracias por decírmelo». Los dos miran los fuegos sin presiones.']],reward:'🎆 Chispa neón compartida',side:1,palette:['#f8a7ec','#a6ffc9','#cbb5ff']},
- ezreal:{title:'La estrella que encontré',speaker:'Ezreal',opening:'Kai’Sa llega al observatorio. Ezreal señala una estrella de colores, pero al verla olvida por completo el discurso que ensayó.',question:'Ezreal: «Kai’Saaaa… había preparado una frase espectacular. ¡Se me borró! Solo quería decirte que mis aventuras son mejores contigo. ¿Te gustaría que esta fuera una cita?»',choices:[['Kai’Sa: Claro, vamos juntos','Kai’Sa: «Me encantaría. No necesitabas un discurso». Ezreal: «¡Entonces la sorpresa salió perfecta!». Celebran una cita sencilla entre destellos.'],['Kai’Sa: Una aventura de amigos','Kai’Sa: «Prefiero que sea una aventura entre amigos». Ezreal: «¡Eso también cuenta como un descubrimiento!». Se ríen bajo las luces.']],reward:'🎆 Cometa azul del festival',side:-1,palette:['#b2edff','#fff2b6','#d9b6ff']},
- yone:{title:'Algo que no estaba previsto',speaker:'Yone',opening:'Evelynn se acerca a la terraza. Yone cierra la agenda mientras las primeras luces dibujan figuras en el cielo.',question:'Yone: «Evelynn, anoté el horario de todo menos de esta conversación. Me importas, y quería saber si te gustaría compartir una cita conmigo. Podemos decidirlo sin prisa».',choices:[['Eve: Sí, algo especial','Evelynn: «¡Una cita sin cronómetro! Me gusta la idea». Yone: «De acuerdo. Sin horario». Ambos aceptan compartir ese momento romántico imaginario.'],['Eve: Sigamos siendo amigos','Evelynn: «Me gusta nuestra amistad tal como es». Yone: «Lo respeto. Gracias por hablar con sinceridad». Eve sonríe y se quedan viendo las luces.']],reward:'🎆 Luz sin horario',side:1,palette:['#ffdba6','#dbb9ff','#ffadca']}
+ sett:{title:'Las estrellas que no conté',speaker:'Sett',opening:'Ahri llega al jardín durante el festival. Sett señala un destello dorado sobre el puente y se queda sin palabras por un instante.',question:'Sett: «Ahri, siempre hago bromas, pero hoy quiero decir algo en serio. Te quiero, Ahri. Me haces sentir en casa, incluso cuando no hacemos nada especial. Me gustaría estar contigo de una manera más especial. ¿Tú también quieres?»',choices:[['Ahri: Yo también te quiero','Ahri: «Sett, yo también te quiero. Me hace feliz compartir estos momentos contigo». Sett: «¡En serio! Me alegra tanto oírlo».'],['Ahri: Te quiero como amigo','Ahri: «Para mí eres un gran amigo». Sett: «¡Eso también es especial!». Se quedan disfrutando del festival.']],reward:'🎆 Estrella dorada del jardín',side:-1,palette:['#ffe6a3','#ffbcd7','#f3caff']},
+ kayn:{title:'Una confesión sin excusas',speaker:'Kayn',opening:'Akali encuentra a Kayn en el paseo neón. Él intenta fingir que mira los destellos, pero se pone rojo cuando ella se acerca.',question:'Kayn: «A-Akali… esta vez no voy a salir corriendo. Te amo, Akali. Me cuesta decirlo, pero esta vez no quiero esconderme detrás de un chiste. Cuando estoy contigo, puedo ser yo mismo. ¿Tú también sientes eso?»',choices:[['Akali: Yo también te amo','Akali: «Yo también te amo, Kayn. Me gusta que hayas sido sincero». Kayn: «¡Faaaah! ¿En serio? ¡No puedo creer que dije eso sin salir corriendo!»'],['Akali: Quiero ir despacio','Akali: «Me importas, pero prefiero ir despacio». Kayn: «Lo entiendo. Gracias por decírmelo». Los dos miran los fuegos sin presiones.']],reward:'🎆 Chispa neón compartida',side:1,palette:['#f8a7ec','#a6ffc9','#cbb5ff']},
+ ezreal:{title:'La estrella que encontré',speaker:'Ezreal',opening:'Kai’Sa llega al observatorio. Ezreal señala una estrella de colores, pero al verla olvida por completo el discurso que ensayó.',question:'Ezreal: «Kai’Saaaa… había preparado una frase espectacular. ¡Se me borró! Solo quería decirte que te quiero mucho, Kai’Sa. Mis aventuras son mejores contigo. ¿Tú también quieres estar conmigo?»',choices:[['Kai’Sa: Yo también te quiero','Kai’Sa: «Yo también te quiero, Ezreal. No necesitabas un discurso para decírmelo». Ezreal: «¡KAI’SAAAA! ¡Me haces muy feliz!»'],['Kai’Sa: Una aventura de amigos','Kai’Sa: «Prefiero que sea una aventura entre amigos». Ezreal: «¡Eso también cuenta como un descubrimiento!». Se ríen bajo las luces.']],reward:'🎆 Cometa azul del festival',side:-1,palette:['#b2edff','#fff2b6','#d9b6ff']},
+ yone:{title:'Algo que no estaba previsto',speaker:'Yone',opening:'Evelynn se acerca a la terraza. Yone cierra la agenda mientras las primeras luces dibujan figuras en el cielo.',question:'Yone: «Evelynn, anoté el horario de todo menos de esta conversación. Me importas, y quería saber si te gustaría compartir una cita conmigo. Podemos decidirlo sin prisa».',choices:[['Eve: Yo también te quiero','Evelynn: «Yo también te quiero, Yone. ¡Y eso no estaba en tus planes!». Yone: «No. Pero es la mejor sorpresa de la noche».'],['Eve: Sigamos siendo amigos','Evelynn: «Me gusta nuestra amistad tal como es». Yone: «Lo respeto. Gracias por hablar con sinceridad». Eve sonríe y se quedan viendo las luces.']],reward:'🎆 Luz sin horario',side:1,palette:['#ffdba6','#dbb9ff','#ffadca']}
+};
+const FESTIVAL_HUGS={
+ sett:{art:'uar/world/sett-ahri-festival-hug.webp',offer:'Sett: «¿Puedo darte un abrazo?». Ahri: «¡Claro! Yo también quiero».',line:'Ahri y Sett se acercan y se abrazan bajo las estrellas doradas. Ahri sonríe: «Gracias por decírmelo». Sett se queda feliz.'},
+ kayn:{art:'uar/world/akayn-reconnect-hug.webp',offer:'Akali: «¿Te gustaría un abrazo?». Kayn, rojísimo: «¡S-sí! Por favor».',line:'Akali y Kayn se abrazan suavemente mientras brillan las luces neón. Kayn: «No me voy a escapar esta vez». Akali se ríe de felicidad.'},
+ ezreal:{art:'uar/world/ezreal-kaisa-hug.webp',offer:'Ezreal: «¿Un abrazo?». Kai’Sa: «¡Sí, ven aquí!».',line:'Ezreal y Kai’Sa se abrazan con alegría bajo los destellos azules. Ezreal: «¡La mejor aventura de mi vida!». Kai’Sa sonríe.'},
+ yone:{art:'uar/world/yone-eve-festival-hug.webp',offer:'Evelynn: «¿Y si nos damos un abrazo?». Yone: «Sí, me gustaría».',line:'Evelynn y Yone se abrazan con una sonrisa tranquila. Por una vez, Yone no mira la hora. Evelynn: «Así está perfecto».'}
 };
 let fireworksSaved={};try{const raw=JSON.parse(localStorage.getItem(FIREWORKS_KEY)||'{}');for(const id of Object.keys(FIREWORKS_STORIES))if(Array.isArray(raw?.[id]))fireworksSaved[id]=[...new Set(raw[id].filter(n=>n===0||n===1))]}catch{}
 let rainSaved={};try{const raw=JSON.parse(localStorage.getItem(RAIN_KEY)||'{}');for(const id of Object.keys(RAIN_STORIES))if(Array.isArray(raw?.[id]))rainSaved[id]=[...new Set(raw[id].filter(n=>n===0||n===1))]}catch{}
@@ -483,7 +489,7 @@ function addRainButton(f){
  const b=document.createElement('button');b.textContent=rainSaved[f.id]?.length?'🌧️ Repetir escena bajo la lluvia':'🌧️ Escena bajo la lluvia';b.dataset.next='rain-scene';b.onclick=()=>startRain(f);$('encounter-choices').append(b);
  const fire=document.createElement('button');fire.textContent=fireworksSaved[f.id]?.length?'🎆 Repetir confesión bajo los fuegos':'🎆 Confesión bajo los fuegos';fire.dataset.next='fireworks-scene';fire.onclick=()=>startRain(f,'fireworks');$('encounter-choices').append(fire)
 }
-function stopRain(){for(const m of rainPausedMedia)try{m.play().catch(()=>{})}catch{}rainPausedMedia=[];rainScene=null;rainCanvas.hidden=true;$('encounter-image').style.display='';body.dataset.rainPhase='';body.dataset.rainActorPose='';body.dataset.cinematicKind=''}
+function stopRain(){for(const m of rainPausedMedia)try{m.play().catch(()=>{})}catch{}rainPausedMedia=[];rainScene=null;rainCanvas.hidden=true;$('encounter-image').style.display='';body.dataset.rainPhase='';body.dataset.rainActorPose='';body.dataset.cinematicKind='';body.dataset.festivalHugArt=''}
 function rainDialog(title,speaker,line,choices){
  $('encounter-title').textContent=title;$('encounter-speaker').textContent=speaker;$('encounter-line').textContent=line;
  const c=$('encounter-choices');c.replaceChildren();for(const [text,fn,id] of choices){const b=document.createElement('button');b.textContent=text;b.dataset.next=id;b.onclick=fn;c.append(b)}
@@ -491,7 +497,7 @@ function rainDialog(title,speaker,line,choices){
 function startRain(f,kind='rain'){
  if(!f||f.pair!==idol)return;extraBlush(false);clearMove();opened=f;dialogNode='rain';$('encounter-dialog').hidden=false;
  const story=(kind==='fireworks'?FIREWORKS_STORIES:RAIN_STORIES)[f.id];if(!rainScene){rainPausedMedia=[...document.querySelectorAll('audio,video')].filter(m=>!m.paused);rainPausedMedia.forEach(m=>m.pause())}rainScene={f,story,kind,at:elapsed,phase:'walk',end:0};rainCanvas.setAttribute('aria-label',kind==='fireworks'?'Cinemática animada con personajes y destellos de colores':'Cinemática animada con personajes y lluvia');rainCanvas.hidden=false;$('encounter-image').style.display='none';
- preloadIdol(f.pair);image(f.asset);if(f.id==='kayn')image(blushPath);for(const p of surpriseArt[f.id]||[])image(p);
+ preloadIdol(f.pair);image(f.asset);if(kind==='fireworks')image(FESTIVAL_HUGS[f.id].art);if(f.id==='kayn')image(blushPath);for(const p of surpriseArt[f.id]||[])image(p);
  rainDialog(story.title,story.speaker,story.opening,[['⏩ Saltar movimiento',rainQuestion,kind==='fireworks'?'fireworks-skip':'rain-skip']]);
  drawRain();
 }
@@ -501,15 +507,35 @@ function rainQuestion(){
  rainDialog(story.title,story.speaker,story.question,story.choices.map((a,i)=>[a[0],()=>finishRain(i),kind+'-choice-'+i]))
 }
 function finishRain(i){
- if(!rainScene||rainScene.phase!=='question')return;const {f,story,kind}=rainScene;const memories=kind==='fireworks'?fireworksSaved:rainSaved;
+ if(!rainScene||rainScene.phase!=='question')return;
+ if(rainScene.kind==='fireworks'&&i===0){festivalConfession();return}
+ recordCinematicOutcome(i);
+}
+function recordCinematicOutcome(i){
+ if(!rainScene)return;const {f,story,kind}=rainScene;const memories=kind==='fireworks'?fireworksSaved:rainSaved;
  rainScene.phase='ending';rainScene.end=elapsed;const list=memories[f.id]||[];if(!list.includes(i))list.push(i);memories[f.id]=list;try{localStorage.setItem(kind==='fireworks'?FIREWORKS_KEY:RAIN_KEY,JSON.stringify(memories))}catch{}
  rainDialog(kind==='fireworks'?'Un recuerdo entre luces':'Un recuerdo bajo la lluvia',story.speaker,story.choices[i][1]+' '+story.reward+' · Recuerdo '+list.length+'/2.',[['Volver al mundo',closeEncounter,kind+'-close'],['🔁 Repetir escena',()=>startRain(f,kind),kind+'-replay']])
+}
+function festivalConfession(){
+ if(!rainScene||rainScene.kind!=='fireworks')return;const {f,story}=rainScene,h=FESTIVAL_HUGS[f.id];rainScene.phase='confession';rainScene.end=elapsed;
+ rainDialog('Una confesión de verdad',IDOLS[f.pair].name+' y '+f.name,story.choices[0][1]+' '+h.offer,[['🤗 Los dos quieren abrazarse',festivalHug,'fireworks-hug'],['Guardar sin abrazo',()=>recordCinematicOutcome(0),'fireworks-no-hug']]);
+}
+function festivalHug(){
+ if(!rainScene||rainScene.phase!=='confession')return;rainScene.phase='embrace-walk';rainScene.hugAt=elapsed;
+ rainDialog('Se acercan bajo los destellos',IDOLS[rainScene.f.pair].name+' y '+rainScene.f.name,'Los dos dan un pequeño paso para abrazarse.',[['⏩ Ver abrazo',festivalReveal,'fireworks-hug-skip']]);
+}
+function festivalReveal(){
+ if(!rainScene||rainScene.phase!=='embrace-walk')return;
+ const {f,story}=rainScene,h=FESTIVAL_HUGS[f.id];rainScene.phase='embrace';rainScene.hugAt=elapsed;
+ const list=fireworksSaved[f.id]||[];if(!list.includes(0))list.push(0);fireworksSaved[f.id]=list;try{localStorage.setItem(FIREWORKS_KEY,JSON.stringify(fireworksSaved))}catch{}
+ rainDialog('Un abrazo bajo los fuegos',IDOLS[f.pair].name+' y '+f.name,h.line+' '+story.reward+' · Recuerdo '+list.length+'/2.',[['Volver al mundo',closeEncounter,'fireworks-close'],['🔁 Repetir escena',()=>startRain(f,'fireworks'),'fireworks-replay']]);
 }
 function drawRain(){
  if(!rainScene)return;const {f,story,kind}=rainScene,c=rainCtx,W=rainCanvas.width,H=rainCanvas.height;
  const clock=rainReduced()?4:Math.max(0,elapsed-rainScene.at),progress=clamp(clock/3.5,0,1),ease=progress*progress*(3-2*progress);
  // Start with a wide shot, then pan toward the two characters and gently close in.
- const side=story.side,ax=f.homeX+side*(205-128*ease),ay=f.homeY+55-24*ease,fx=f.homeX-side*12,fy=f.homeY+17;
+ const approach=rainScene.phase==='embrace-walk'?clamp(rainReduced()?1:(elapsed-rainScene.hugAt)/1.45,0,1):rainScene.phase==='embrace'?1:0,approachEase=approach*approach*(3-2*approach);
+ const side=story.side,ax=f.homeX+side*(205-128*ease-48*approachEase),ay=f.homeY+55-24*ease-10*approachEase,fx=f.homeX-side*(12-8*approachEase),fy=f.homeY+17;
  const cameraX=f.homeX+side*(75-67*ease),cameraY=f.homeY-49-38*ease,z=1.3+1.05*ease;
  c.clearRect(0,0,W,H);c.fillStyle='#b8c9d1';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-cameraX,-cameraY);
  c.drawImage(terrain,0,0);
@@ -521,17 +547,27 @@ function drawRain(){
  // Measured against the unscaled idle WebP source frames (not approximate
  // proportions): mouth center X/Y, half-width, open half-height, rotation.
  const mouthSites={sett:[179,51,5.8,3.7,.18],kayn:[191,80,6.2,4.1,.02],ezreal:[118,62,7.4,4.2,.34],yone:[163,70,5.5,3.6,-.09],ahri:[265,76,5.1,3.7,.02],akali:[158,91,5.3,3.6,-.05],kaisa:[147,72,4.8,3.4,.04],evelynn:[158,70,5.4,3.5,-.1]};
- const speaking=rainScene.phase==='question'?f.id:rainScene.phase==='ending'?((clock-(rainScene.end-rainScene.at))%4<2.4?f.pair:f.id):null;
+ const speaking=rainScene.phase==='question'?f.id:['ending','confession'].includes(rainScene.phase)?((clock-(rainScene.end-rainScene.at))%4<2.4?f.pair:f.id):null;
  const mouthFrame=rainReduced()?0:[0,1,2,1,0,2][Math.floor(clock*8)%6];
  const mouth=(im,x,y,h,dir,id)=>{if(speaking!==id||!loaded(im)||!mouthFrame)return;const m=mouthSites[id];if(!m)return;const k=h/im.naturalHeight,mx=x+dir*(m[0]-im.naturalWidth/2)*k,my=y-h+m[1]*k;
  c.save();c.translate(mx,my);c.rotate(dir*m[4]);c.fillStyle='#743d46';c.beginPath();c.ellipse(0,0,m[2]*k,m[3]*k*(mouthFrame===2?1:.5),0,0,Math.PI*2);c.fill();if(mouthFrame===2){c.fillStyle='#dfabb0';c.beginPath();c.ellipse(0,m[3]*k*.45,m[2]*k*.45,m[3]*k*.22,0,0,Math.PI*2);c.fill()}c.restore()};
  const fallback=(x,y,name)=>{c.fillStyle='#f0def5';c.beginPath();c.ellipse(x,y-68,29,50,0,0,Math.PI*2);c.fill();c.fillStyle='#71578f';c.font='bold 18px system-ui';c.textAlign='center';c.fillText(name,x,y-62)};
  const items=[];for(const s of scenery){if(Math.abs(s.x-cameraX)>390||Math.abs(s.y-cameraY)>350)continue;items.push({y:s.y,draw:()=>sprite(image('scenery/'+s.asset+'.webp'),s.x,s.y,s.h)})}
  // The walking idol uses alternating real pose cels, not warped still artwork.
- const phase=progress<.99?(Math.floor(clock*7)%2?'step-right':'step-left'):speaking!==f.pair&&rainScene.phase==='ending'&&clock-(rainScene.end-rainScene.at)<1.3?'wave':speaking!==f.pair&&Math.floor(clock*3)%13===0?'blink':'idle';
+ const phase=(progress<.99||rainScene.phase==='embrace-walk')?(Math.floor(clock*7)%2?'step-right':'step-left'):speaking!==f.pair&&rainScene.phase==='ending'&&clock-(rainScene.end-rainScene.at)<1.3?'wave':speaking!==f.pair&&Math.floor(clock*3)%13===0?'blink':'idle';
  items.push({y:ay,draw:()=>{shadowAt(ax,ay,26);const idle=image(pathFor(f.pair)),a=image('animations/'+IDOLS[f.pair].asset+'.webp');if(phase!=='idle'&&loaded(a)){const i={'step-left':0,'step-right':1,blink:2,wave:3}[phase],sw=a.naturalWidth/4,sh=a.naturalHeight/4,h=154,w=h*sw/sh;c.save();c.translate(ax,ay);c.scale(-side,1);c.drawImage(a,0,i*sh,sw,sh,-w/2,-h,w,h);c.restore()}else if(!sprite(idle,ax,ay,154,-side))fallback(ax,ay,IDOLS[f.pair].name);else mouth(idle,ax,ay,154,-side,f.pair)}});
  items.push({y:fy,draw:()=>{shadowAt(fx,fy,25);let im=image(f.id==='kayn'?blushPath:f.asset);if(rainScene.phase==='ending'&&rainScene.end&&elapsed-rainScene.end<1.2&&f.id!=='kayn'&&speaking!==f.id){const gesture=image(surpriseArt[f.id][1]);if(loaded(gesture))im=gesture}if(!sprite(im,fx,fy,154,side))fallback(fx,fy,f.name);else mouth(im,fx,fy,154,side,f.id)}});
  items.sort((a,b)=>a.y-b.y).forEach(s=>s.draw());c.restore();
+ // After the approaching walk, the actual two-person embrace artwork is
+ // revealed. It is a gently moving cinematic shot with animated lights, not
+ // an overlap of unrelated standing sprites. The standing art never warps.
+ if(rainScene.phase==='embrace'&&kind==='fireworks'){
+  const im=image(FESTIVAL_HUGS[f.id].art);
+  if(loaded(im)){const p=rainReduced()?0:clamp((elapsed-rainScene.hugAt)/3,0,1),k=Math.max(W/im.naturalWidth,H/im.naturalHeight)*(1+.045*p),w=im.naturalWidth*k,h=im.naturalHeight*k;
+   c.fillStyle='#39305e';c.fillRect(0,0,W,H);c.drawImage(im,(W-w)/2,(H-h)/2,w,h);body.dataset.festivalHugArt='true'
+  }else{body.dataset.festivalHugArt='false';c.fillStyle='#fff6eacc';c.fillRect(10,H-37,W-20,27);c.fillStyle='#574265';c.font='bold 15px system-ui';c.textAlign='center';c.fillText('Cargando ilustración del abrazo…',W/2,H-18)}
+ }else body.dataset.festivalHugArt='';
+
  // Each event is cosmetic and confined to this cinematic. No audio or
  // real-world pyrotechnics: just an illustrated festival's soft light shapes.
  if(kind==='fireworks'){
@@ -552,7 +588,7 @@ function drawRain(){
  c.fillStyle='#fff8f2d9';c.font='bold 17px system-ui';c.textAlign='left';c.fillText(kind==='fireworks'?'🎆 CINEMÁTICA · FESTIVAL':'🌧️ CINEMÁTICA',14,24);
  body.dataset.cinematicKind=kind;
  body.dataset.rainPhase=rainScene.phase;body.dataset.rainActorX=ax.toFixed(2);body.dataset.rainActorPose=phase;body.dataset.rainCameraX=cameraX.toFixed(2);body.dataset.rainClock=clock.toFixed(2);body.dataset.rainSpeaker=speaking||'';body.dataset.rainMouth=String(mouthFrame);
- if(rainScene.phase==='walk'&&progress>=1)rainQuestion();
+ if(rainScene.phase==='walk'&&progress>=1)rainQuestion();else if(rainScene.phase==='embrace-walk'&&approach>=1)festivalReveal();
 }
 function screenNear(x,y,extra=260){return Math.abs(x-cam.x)<viewW/zoom/2+extra&&Math.abs(y-cam.y)<viewH/zoom/2+extra}
 function draw(){
