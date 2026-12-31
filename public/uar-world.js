@@ -326,7 +326,11 @@ function reconnectReunion(next){
  reconnectScene({title:'Novios de nuevo',speaker:'Akali y Kayn',line:'Akali: «Sí, quiero intentarlo otra vez, despacio y hablando cuando algo nos moleste». Kayn: «Yo también quiero. Gracias por confiar en mí». Los dos deciden volver a ser novios en este UAR.',choices:[['🤗 Akali pregunta si pueden abrazarse',()=>reconnectHug(next),'reconnect-hug'],['Guardar este final sin abrazo',next,'reconnect-finish-novios']]});
 }
 function reconnectTime(next){reconnectScene({title:'Un paso a la vez',speaker:'Akali y Kayn',line:'Akali: «Te perdono, pero prefiero que seamos amigos por ahora». Kayn: «Lo entiendo. No tienes que decidir hoy. Me alegra poder hablar contigo». Los dos respetan el tiempo del otro.',choices:[['Continuar',next,'reconnect-finish-tiempo']]})}
-function replayReconnectScenes(){reconnectDisagreement(()=>{if(reconnect.endings.includes('novios'))reconnectReunion(closeEncounter);else reconnectTime(closeEncounter)})}
+function replayReconnectEnding(ending){
+ if(!reconnect.endings.includes(ending))return;
+ reconnectDisagreement(()=>ending==='novios'?reconnectReunion(closeEncounter):reconnectTime(closeEncounter))
+}
+function replayReconnectScenes(){replayReconnectEnding(reconnect.endings.includes('novios')?'novios':'tiempo')}
 function reconnectChoice(){
  reconnectScene({title:'Lo que no dije antes',speaker:'Kayn',line:'Akali, lo siento. Te escucho. Si tú quieres, me gustaría que volviéramos a ser novios, pero entenderé si todavía necesitas tiempo. ¿Qué piensas?',portrait:'kayn',choices:[['Akali: Yo también quiero volver a ser tu novia',()=>reconnectReunion(()=>finishReconnect('novios')),'reconnect-novios'],['Akali: Prefiero que nos demos tiempo',()=>reconnectTime(()=>finishReconnect('tiempo')),'reconnect-tiempo']]});
 }
@@ -1284,9 +1288,16 @@ updateHUD();
       if(Array.isArray(outcomes))for(const v of ['cita','amistad'])if(outcomes.includes(v))
         push({id:'legacy-festival-'+id+'-'+v,pair:id,kind:'festival',title:v==='cita'?'Cita en el festival':'Paseo de amigos en el festival',detail:labels[id]+' '+(v==='cita'?'eligieron compartir una cita en el Festival de chispas.':'eligieron disfrutar de un paseo amistoso entre las luces.')+' Este recuerdo es parte de su aventura guardada.',image:f.image});
     }
+    // Derive cards only from earned endings, without rewriting save data or
+    // assuming an optional hug was chosen. Replays never update quest progress.
+    for(const ending of reconnect.endings){
+      push({id:'legacy-reconnect-'+ending,pair:'kayn',kind:'reconnect',ending,
+        title:ending==='novios'?'Volver a conectar · Novios de nuevo':'Volver a conectar · Un paso a la vez',
+        detail:'Recuerdo de una conversación importante entre Akali y Kayn. Puedes volver a ver la discusión y este final sin cambiar tu partida.',image:fs.kayn.image});
+    }
     return records
   }
-  const kindLabels={cafe:'🍜 Cafetería',walk:'🌸 Paseo',gift:'🎁 Regalo',fireworks:'🎆 Fuegos',festival:'🎡 Festival'};
+  const kindLabels={reconnect:'💌 Historia',cafe:'🍜 Cafetería',walk:'🌸 Paseo',gift:'🎁 Regalo',fireworks:'🎆 Fuegos',festival:'🎡 Festival'};
   const node=document.createElement('div');node.id='uar-date-album-dialog';node.className='overlay';node.hidden=true;
   node.innerHTML='<div class="box da-box" role="dialog" aria-modal="true" aria-labelledby="da-title"><div class="eyebrow">UAR · Recuerdos de fantasía</div><h2 id="da-title"></h2><div id="da-content"></div><button type="button" class="close" id="da-close">Volver al mundo</button></div>';
   document.body.append(node);
@@ -1348,7 +1359,11 @@ updateHUD();
   }
   function detail(r,filter){
     stage(r.title);content.append(img(r.image,r.pair,r.kind===GIFT),el('div','speaker',kindLabels[r.kind]+' · '+labels[r.pair]),el('p','da-line',r.detail));
-    const actions=el('div','da-actions');actions.append(btn('📸 Regresar al álbum',()=>showAlbum(filter),'album-back'));content.append(actions)
+    const actions=el('div','da-actions');
+    if(r.kind==='reconnect'&&reconnect.endings.includes(r.ending)){
+      actions.append(btn('🎬 Repetir escena',()=>{close();replayReconnectEnding(r.ending)},'reconnect-replay'));
+    }
+    actions.append(btn('📸 Regresar al álbum',()=>showAlbum(filter),'album-back'));content.append(actions)
   }
   function showGifts(f){
     stage('🎁 Elegir un detalle');content.append(img(f.image,f.id),el('p','da-line','Elige un detalle hecho a mano para '+f.name+'. Es gratis, y no tiene que regalar nada a cambio. También puedes pasar sin elegir.'));
