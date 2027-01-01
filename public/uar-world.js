@@ -1531,14 +1531,14 @@ function installReliefWorld(){
   }
   for(const prop of scenery){const path='scenery/'+prop.asset+'.webp',im=image(path);const aspect=()=>im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:1.1;
    const add=()=>{if(!loaded(im))return;const h=prop.h*s,w=h*aspect(),isTree=prop.asset.includes('tree'),group=isTree?sculptTree(w,h,prop.asset==='tree'):volume(T,{name:prop.asset,width:w,height:h,texture:textureFor(path)});if(!group)return;
-    group.position.set(prop.x*s,H(prop.x*s,prop.y*s),prop.y*s-(group.userData.frontZ||0));scene.add(group);objects.push({group,x:prop.x*s,z:prop.y*s,tree:prop.asset.includes('tree')})};
+    group.position.set(prop.x*s,H(prop.x*s,prop.y*s),prop.y*s-(group.userData.frontZ||0));scene.add(group);objects.push({group,x:prop.x*s,z:prop.y*s,radius:w*.52,tree:prop.asset.includes('tree')})};
    if(loaded(im))add();else im.addEventListener('load',add,{once:true})
   }
   const pineMaterial=[new T.MeshLambertMaterial({color:'#477c66'}),new T.MeshLambertMaterial({color:'#699a6d'}),new T.MeshLambertMaterial({color:'#8db67a'})],trunkMat=new T.MeshLambertMaterial({color:'#805c43'}),coneGeo=new T.ConeGeometry(1,1,9,1),cylinderGeo=new T.CylinderGeometry(.13,.20,1,8);
   const pinePositions=[];
   // Concentrate extra vegetation along the ridges, away from paths and objectives.
   for(let i=0;i<260;i++){const x=92+rand()*(WIDTH-184),z=85+rand()*(HEIGHT-170),k=terrainKind(x,z);if((k!=='forest'&&k!=='meadow'&&k!=='amber')||waterAt(x,z)||lagoons.some(l=>lakeDistance(l,x,z)<1.23)||scenery.some(p=>Math.hypot(p.x-x,p.y-z)<94)||pinePositions.some(p=>Math.hypot(p.x-x,p.z-z)<66))continue;pinePositions.push({x,z,h:1.35+rand()*1.35})}
-  function pine(x,z,h,i){const group=new T.Group();group.position.set(x*s,H(x*s,z*s),z*s);const trunk=new T.Mesh(cylinderGeo,trunkMat);trunk.position.y=h*.25;trunk.scale.set(.5,h*.5,.5);group.add(trunk);for(let j=0;j<4;j++){const m=new T.Mesh(coneGeo,pineMaterial[(j+i)%3]);m.position.y=h*(.38+j*.18);const w=h*(.29-j*.045);m.scale.set(w,h*(.50-j*.045),w);m.rotation.y=i*.73+j*.4;group.add(m)}scene.add(group);objects.push({group,x:x*s,z:z*s,tree:true})}
+  function pine(x,z,h,i){const group=new T.Group();group.position.set(x*s,H(x*s,z*s),z*s);const trunk=new T.Mesh(cylinderGeo,trunkMat);trunk.position.y=h*.25;trunk.scale.set(.5,h*.5,.5);group.add(trunk);for(let j=0;j<4;j++){const m=new T.Mesh(coneGeo,pineMaterial[(j+i)%3]);m.position.y=h*(.38+j*.18);const w=h*(.29-j*.045);m.scale.set(w,h*(.50-j*.045),w);m.rotation.y=i*.73+j*.4;group.add(m)}scene.add(group);objects.push({group,x:x*s,z:z*s,radius:h*.38,tree:true})}
   pinePositions.forEach((q,i)=>pine(q.x,q.z,q.h,i));
   // Low grassy tufts use instancing; no new collision obstacles for old quests.
   const tuftGeo=new T.ConeGeometry(.022,.12,3),tuftMat=new T.MeshLambertMaterial({color:'#6f9d63',side:T.DoubleSide}),tuft=new T.InstancedMesh(tuftGeo,tuftMat,450);let n=0;
@@ -1584,7 +1584,7 @@ function installReliefWorld(){
    camera.position.set(cx,cy,cz);camera.lookAt(x,y+.99,z);
    // Avoid hiding the player behind a nearby canopy when the orbit faces a tree.
    for(const sign of signObjects){const d=Math.hypot(sign.x-x,sign.z-z);sign.label.visible=d>1.25;sign.pole.visible=d>1.25}
-   for(const item of objects){if(!item.tree)continue;const dx=item.x-x,dz=item.z-z,d=Math.hypot(dx,dz),front=dx*Math.sin(yaw)+dz*Math.cos(yaw),side=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw));item.group.visible=!(d<2.0&&front>.1&&side<.62)}
+   for(const item of objects){const dx=item.x-x,dz=item.z-z,front=dx*Math.sin(yaw)+dz*Math.cos(yaw),side=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw));const occludes=front>.06&&front<horiz+(item.radius||.5)*.55&&side<(item.radius||.5)+.28;item.group.visible=!occludes}
    if(!reduce)for(const g of glints){g.m.position.x=g.x+Math.sin(elapsed*.9+g.phase)*.075;g.m.position.z=g.z+Math.cos(elapsed*.5+g.phase)*.025}
    body.dataset.reliefYaw=yaw.toFixed(2);body.dataset.reliefHeight=y.toFixed(2);body.dataset.reliefPitch=pitch.toFixed(2);body.dataset.reliefMarkers=String(spatialMarkers.length);body.dataset.reliefPines=String(pinePositions.length);r.render(scene,camera)
   }
