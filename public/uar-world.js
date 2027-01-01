@@ -103,6 +103,7 @@ function save(){
 }
 function areaAt(x,y){
  const lake=lagoons.find(l=>lakeDistance(l,x,y)<1.17);if(lake)return lake.name;
+ if(riverAt(x,y))return 'Río de las estrellas';
  if(x<760&&y<480)return 'Pradera de las mariposas';
  if(x>1350&&y<480)return 'Bosque del cometa';
  if(x<650&&y>1080)return 'Bosque dorado';
@@ -392,8 +393,20 @@ const lagoons=[
  {x:1555,y:300,rx:195,ry:122,name:'Laguna del cometa',colors:['#c1e8ed','#72b7d5','#567cac']},
  {x:490,y:1280,rx:143,ry:84,name:'Laguna dorada',colors:['#d1eedc','#8ecac0','#528d9d']}
 ];
+const rivers=[
+ {width:47,nodes:sampleRiver([[690,30],[655,76],[580,95],[507,155],[445,180],[398,219],[321,265]])},
+ {width:51,nodes:sampleRiver([[1555,300],[1675,342],[1728,402],[1850,440],[1905,500],[2085,530]])}
+];
+function sampleRiver(points){const nodes=[];for(let i=0;i<points.length-1;i++){const a=points[Math.max(i-1,0)],b=points[i],c=points[i+1],d=points[Math.min(i+2,points.length-1)];for(let j=0;j<10;j++){let t=j/10;const k=n=>.5*((2*b[n])+(-a[n]+c[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(-a[n]+3*b[n]-3*c[n]+d[n])*t*t*t);nodes.push({x:k(0),y:k(1)})}}nodes.push({x:points.at(-1)[0],y:points.at(-1)[1]});return nodes}
+function riverDistance(r,x,y){let best=Infinity;for(let i=1;i<r.nodes.length;i++){let a=r.nodes[i-1],b=r.nodes[i],dx=b.x-a.x,dy=b.y-a.y,v=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);best=Math.min(best,Math.hypot(x-a.x-dx*v,y-a.y-dy*v))}return best}
+function riverAt(x,y){return rivers.find(r=>riverDistance(r,x,y)<r.width*.45)}
+const hills=[{x:117,y:150,rx:205,ry:230,h:380},{x:620,y:305,rx:245,ry:210,h:265},{x:1880,y:140,rx:285,ry:285,h:420},{x:2000,y:750,rx:220,ry:340,h:250},{x:220,y:1360,rx:260,ry:235,h:300},{x:2000,y:1370,rx:235,ry:220,h:210}];
+// Broad continuous hills, flattened gently at waterbeds. Heights are in map units.
+function reliefHeight(x,y){let h=6;for(const v of hills){const d=((x-v.x)/v.rx)**2+((y-v.y)/v.ry)**2;h+=v.h*Math.exp(-d*1.9)}let factor=1;for(const l of lagoons)factor=Math.min(factor,clamp((lakeDistance(l,x,y)-.83)*.95,0,1));for(const r of rivers)factor=Math.min(factor,clamp((riverDistance(r,x,y)-r.width*.35)/(r.width*1.5),0,1));return h*factor}
+let reliefDirection=(dx,dy)=>({dx,dy});
+const spatialMarkers=[];function mark3D(key,x,y,icon,title){spatialMarkers.push({key,x,y,icon,title})}
 function lakeDistance(l,x,y){return Math.hypot((x-l.x)/l.rx,(y-l.y)/l.ry)}
-function waterAt(x,y){return lagoons.find(l=>lakeDistance(l,x,y)<.86)}
+function waterAt(x,y){return lagoons.find(l=>lakeDistance(l,x,y)<.86)||riverAt(x,y)}
 function terrainKind(x,y){
  if(waterAt(x,y))return 'water';
  if(x<760&&y<490)return 'meadow';
@@ -455,6 +468,8 @@ function ground(){
   else{for(let i=0;i<260;i++){let xx=x+(rng()*2-1)*rx,yy=y+(rng()*2-1)*ry,r=2+rng()*4;t.fillStyle=line;t.beginPath();t.ellipse(xx,yy,r,style==='stone'?r*.65:r*.3,rng()*6.28,0,6.28);t.fill()}}
   t.restore();t.strokeStyle='#fff9dd90';t.lineWidth=3;t.beginPath();t.ellipse(x,y,rx-9,ry-9,0,0,6.28);t.stroke()
  }
+ // Meandering tributaries: sandy banks, turquoise water, curved glints.
+ for(const r of rivers){for(const [w,col] of [[r.width+14,'#829e87'],[r.width+7,'#d6c69d'],[r.width,'#73bfc5'],[r.width*.70,'#7fcad1']]){t.beginPath();r.nodes.forEach((p,i)=>i?t.lineTo(p.x,p.y):t.moveTo(p.x,p.y));t.strokeStyle=col;t.lineWidth=w;t.stroke()}for(let i=2;i<r.nodes.length;i+=5){const q=r.nodes[i];t.strokeStyle='#e4ffff97';t.lineWidth=2;t.beginPath();t.moveTo(q.x-8,q.y);t.quadraticCurveTo(q.x,q.y-3,q.x+9,q.y);t.stroke()}}
  for(const l of lagoons)lakePaint(l);
  // Wildflowers grow in clusters, not uniformly across paths and water.
  for(const [cx,cy,r,colors] of [[420,450,130,['#fff5bd','#e9a9d5','#f9f3e3']],[205,900,125,['#f7b8d4','#fff2bc']],[620,1140,85,['#ffda8a','#fff3bc']],[1780,350,135,['#c3e2ed','#e2d5f8']],[1860,1120,80,['#f3c6dc','#fff1ce']]]){
@@ -658,14 +673,14 @@ function drawRain(){
 }
 function screenNear(x,y,extra=260){return Math.abs(x-cam.x)<viewW/zoom/2+extra&&Math.abs(y-cam.y)<viewH/zoom/2+extra}
 function draw(){
- ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,viewW,viewH);
+ spatialMarkers.length=0;ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,viewW,viewH);
  ctx.fillStyle='#c4d2cd';ctx.fillRect(0,0,viewW,viewH);
  ctx.save();ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  ctx.drawImage(terrain,0,0);drawLakeMotion();
  const current=IDOLS[idol].friend;
  const f=FRIENDS.find(f=>f.id===current),q=saved.journeys[current];
- if(q.active&&!q.done)JOURNEYS[current].points.forEach(([x,y],i)=>{if(!q.found.includes(i)&&screenNear(x,y))drawQuest(f,i,x,y)});
- if(idol==='akali'&&reconnect.stage>=0&&reconnect.stage<3){const p=RECONNECT_POINTS[reconnect.stage];if(screenNear(p.x,p.y)){ctx.save();ctx.fillStyle='#fff4dc';ctx.shadowColor='#ff91c8';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(p.x,p.y-21+Math.sin(elapsed*3)*3,23,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#9964a6';ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.fillText(p.label,p.x,p.y-12+Math.sin(elapsed*3)*3);ctx.restore()}}
+ if(q.active&&!q.done)JOURNEYS[current].points.forEach(([x,y],i)=>{if(!q.found.includes(i)){mark3D('journey-'+i,x,y,JOURNEYS[current].icon,'Pista');if(screenNear(x,y))drawQuest(f,i,x,y)}});
+ if(idol==='akali'&&reconnect.stage>=0&&reconnect.stage<3){const p=RECONNECT_POINTS[reconnect.stage];mark3D('reconnect',p.x,p.y,p.label,'Recuerdo');if(screenNear(p.x,p.y)){ctx.save();ctx.fillStyle='#fff4dc';ctx.shadowColor='#ff91c8';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(p.x,p.y-21+Math.sin(elapsed*3)*3,23,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#9964a6';ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.fillText(p.label,p.x,p.y-12+Math.sin(elapsed*3)*3);ctx.restore()}}
  const renderables=[];
  for(const s of scenery)if(screenNear(s.x,s.y,400))renderables.push({y:s.y,draw:()=>{if(loaded(image('scenery/'+s.asset+'.webp'))){shadow(s.x,s.y+3,s.h*.43,s.h*.085,.16);drawImageBottom(image('scenery/'+s.asset+'.webp'),s.x,s.y,s.h)}}});
  for(const s of signs)if(screenNear(s.x,s.y))renderables.push({y:s.y,draw:()=>drawSign(s)});
@@ -687,6 +702,7 @@ function loop(now){
  let dx=0,dy=0;
  if(canMove()){
   dx=(keys.has('right')?1:0)-(keys.has('left')?1:0);dy=(keys.has('down')?1:0)-(keys.has('up')?1:0);
+  if(dx||dy){const v=reliefDirection(dx,dy);dx=v.dx;dy=v.dy}
   if(!dx&&!dy&&target){dx=target.x-player.x;dy=target.y-player.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0}}
  }
  const speed=waterAt(player.x,player.y)?165:245,mag=Math.hypot(dx,dy);let moved=0;
@@ -864,7 +880,7 @@ drawFriend=function(f){
 };
 const originalDraw=draw;
 draw=function(){
- originalDraw();const f=active();if(!f)return;const p=ADVENTURES[f.id].stops[state[f.id].stage];if(!screenNear(p.x,p.y))return;
+ originalDraw();const f=active();if(!f)return;const p=ADVENTURES[f.id].stops[state[f.id].stage];mark3D('duo',p.x,p.y,p.icon,'Aventura');if(!screenNear(p.x,p.y))return;
  ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  const b=Math.sin(elapsed*3)*3;
  ctx.fillStyle='#fff4dc';ctx.shadowColor=ADVENTURES[f.id].color;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(p.x,p.y-24+b,23,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
@@ -933,7 +949,7 @@ if(active())beginFollow(active());updateDuoHUD();
  addRainButton=function(f){oldAdd(f);if(f.pair!==idol)return;addBtn($('encounter-choices'),'💌 Cartas secretas · '+total()+'/4',menu,'letter-menu')};
  // Pickup markers are visible only during that idol's selected letter quest.
  const oldDraw=draw;
- draw=function(){oldDraw();const id=pair(),l=LETTERS[id],s=data[id];if(!s.active||s.found||!screenNear(l.x,l.y))return;
+ draw=function(){oldDraw();const id=pair(),l=LETTERS[id],s=data[id];if(!s.active||s.found)return;mark3D('letter',l.x,l.y,'✉','Carta');if(!screenNear(l.x,l.y))return;
   ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);const yy=l.y-26+(matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.sin(elapsed*3)*3);
   ctx.fillStyle='#fff5d1';ctx.shadowColor='#f8d1ff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(l.x,yy,28,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fffcf7';ctx.strokeStyle=l.color;ctx.lineWidth=2;roundedRect(ctx,l.x-20,yy-14,40,28,4);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(l.x-20,yy-14);ctx.lineTo(l.x,yy+3);ctx.lineTo(l.x+20,yy-14);ctx.stroke();ctx.fillStyle=l.color;ctx.beginPath();ctx.arc(l.x,yy+4,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 8px system-ui';ctx.fillText('♥',l.x,yy+7);ctx.restore();
  };
@@ -1011,7 +1027,7 @@ if(active())beginFollow(active());updateDuoHUD();
   signs.push({x:stand.x,y:stand.y+18,label:'🎡 Festival de chispas'});
   const prevDraw=draw;draw=function(){
     prevDraw.apply(this,arguments);
-    if(!screenNear(stand.x,stand.y,100))return;
+    mark3D('festival',stand.x,stand.y,'🎡','Festival');if(!screenNear(stand.x,stand.y,100))return;
     ctx.save();ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
     const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     const waveClock=reduced?0:elapsed;
@@ -1278,7 +1294,7 @@ addRainButton=function(f){oldAdd(f);if(f.pair!==idol)return;
  $('encounter-choices').append(btn('🍜 Ir a la cafetería',()=>invite(f,'cafe'),'date-cafe'),btn('🌸 Paseo de sorpresas',()=>invite(f,'walk'),'date-walk'));
 };
 const oldDraw=draw;
-draw=function(){oldDraw();const f=current(),d=f&&state[f.id];if(!d)return;const p=pos(f,d);if(!screenNear(p.x,p.y))return;
+draw=function(){oldDraw();const f=current(),d=f&&state[f.id];if(!d)return;const p=pos(f,d);mark3D('date',p.x,p.y,p.icon,'Destino');if(!screenNear(p.x,p.y))return;
  ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.translate(viewW/2,viewH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  ctx.fillStyle='#fff0f9';ctx.shadowColor='#db99dc';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p.x,p.y-30,24,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
  ctx.fillStyle='#9654a9';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(p.icon,p.x,p.y-21);ctx.restore();
@@ -1454,3 +1470,127 @@ updateHUD();
     $('encounter-choices').append(gift,album)
   };
 })();
+
+// Optional 3D perspective on the existing UAR world. Rendering is separate
+// from movement, conversations and all save keys. Only scenery is modeled;
+// idols retain their approved illustrated walking/blink/wave frames.
+function installReliefWorld(){
+ const toggle=document.createElement('button');toggle.id='relief-toggle';toggle.type='button';toggle.textContent='🏔️ Mundo 3D';toggle.setAttribute('aria-pressed','false');document.querySelector('.top-actions').append(toggle);
+ const controls=document.createElement('div');controls.id='relief-controls';controls.hidden=true;controls.innerHTML='<button type="button" data-relief="left" aria-label="Girar cámara a la izquierda">↶</button><button type="button" data-relief="reset" aria-label="Cámara inicial">0°</button><button type="button" data-relief="right" aria-label="Girar cámara a la derecha">↷</button><button type="button" data-relief="tilt" aria-label="Cambiar inclinación">⛰</button><button type="button" data-relief="zoom" aria-label="Acercar o alejar">🔍</button>';document.body.append(controls);
+ const css=document.createElement('style');css.textContent='#relief-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}#relief-canvas[hidden],#relief-controls[hidden]{display:none!important}#relief-controls{position:absolute;right:10px;top:140px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:245px}#relief-controls button{min-height:42px;min-width:41px;padding:5px 8px;background:#fff3ddea;font-size:16px}#relief-toggle[aria-pressed=true]{background:#d8edcf;border-color:#a2c594}@media(max-height:540px){#relief-controls{top:106px;max-width:245px}}@media(max-width:600px) and (orientation:portrait){#relief-controls{top:179px;max-width:215px}}';document.head.append(css);
+ let active=false,loading=false,api=null,yaw=0,pitch=.43,dist=4.5,drag=null;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function off(){active=false;drag=null;toggle.textContent='🏔️ Mundo 3D';toggle.setAttribute('aria-pressed','false');controls.hidden=true;if(api)api.canvas.hidden=true;canvas.style.visibility='';clearMove();body.dataset.reliefMode='2d';try{localStorage.setItem('kda-uar-relief-view','2d')}catch{}}
+ function on(){active=true;api.canvas.hidden=false;canvas.style.visibility='hidden';controls.hidden=false;toggle.textContent='🗺️ Vista 2D';toggle.setAttribute('aria-pressed','true');body.dataset.reliefMode='3d';clearMove();try{localStorage.setItem('kda-uar-relief-view','3d')}catch{}api.resize();toast('🏔️ Arrastra para girar · toca el suelo o usa las flechas')}
+ async function enable(){
+  if(active){off();return}if(loading||modalOpen())return;
+  if(api){on();return}loading=true;toggle.disabled=true;toggle.textContent='🏔️ Cargando…';
+  try{const [T,{createAnimeVolume}]=await Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),import('./anime-volume.js')]);api=build(T,createAnimeVolume);on()}
+  catch(e){console.warn('Relieve UAR no disponible',e);off();toast('No se pudo abrir 3D. Tu mundo 2D sigue disponible.')}
+  finally{loading=false;toggle.disabled=false;if(!active)toggle.textContent='🏔️ Reintentar 3D'}
+ }
+ toggle.onclick=enable;
+ controls.addEventListener('click',e=>{const k=e.target.closest('[data-relief]')?.dataset.relief;if(!active||!k)return;if(k==='left')yaw-=Math.PI/4;else if(k==='right')yaw+=Math.PI/4;else if(k==='reset'){yaw=0;pitch=.43;dist=4.5}else if(k==='tilt')pitch=pitch>.85?.4:pitch+.27;else if(k==='zoom')dist=dist>7?4.5:dist+1.65;target=null;clearMove()});
+ // Replace only keyboard/D-pad direction in 3D. Tap targets remain world XY.
+ reliefDirection=(dx,dy)=>active?{dx:dx*Math.cos(yaw)+dy*Math.sin(yaw),dy:-dx*Math.sin(yaw)+dy*Math.cos(yaw)}:{dx,dy};
+ function build(T,volume){
+  const r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});r.setPixelRatio(Math.min(devicePixelRatio||1,1.5));r.outputColorSpace=T.SRGBColorSpace;r.setClearColor('#bfdbe8');r.domElement.id='relief-canvas';r.domElement.hidden=true;r.domElement.setAttribute('aria-label','Vista 3D del mundo UAR; arrastra para girar la cámara');canvas.after(r.domElement);
+  const scene=new T.Scene();scene.background=new T.Color('#b9dceb');scene.fog=new T.FogExp2('#c6dce6',.037);
+  const camera=new T.PerspectiveCamera(54,1,.06,75),ray=new T.Raycaster(),pointer=new T.Vector2(),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+  const hemi=new T.HemisphereLight('#fff5df','#a3ba9b',1.35);scene.add(hemi);const sun=new T.DirectionalLight('#fff4db',1.55);sun.position.set(-8,16,10);scene.add(sun);
+  const s=.01,H=(x,z)=>reliefHeight(x*100,z*100)*s;
+  // Real terrain triangulation with gently walkable slopes, not an image plane.
+  const geom=new T.PlaneGeometry(WIDTH*s,HEIGHT*s,126,88);geom.rotateX(-Math.PI/2);geom.translate(WIDTH*s/2,0,HEIGHT*s/2);const p=geom.attributes.position;
+  for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));geom.computeVertexNormals();
+  const groundMap=new T.CanvasTexture(terrain);groundMap.colorSpace=T.SRGBColorSpace;groundMap.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy());
+  const land=new T.Mesh(geom,new T.MeshLambertMaterial({map:groundMap,color:'#f6fff0'}));scene.add(land);
+  // Distant silhouettes outside the explorable area are actual geometry.
+  const rand=seeded(70819);
+  function mountain(x,z,w,h,d){const g=new T.SphereGeometry(1,20,12);const q=g.attributes.position;for(let i=0;i<q.count;i++){const y=q.getY(i);q.setY(i,Math.max(-.12,y)*(.86+rand()*.20));}g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshLambertMaterial({color:['#91b3a4','#8ea9a0','#a4b8ab'][Math.floor(rand()*3)]}));m.position.set(x,-.7,z);m.scale.set(w,h,d);scene.add(m)}
+  for(let i=0;i<22;i++){const a=i/22*6.28,x=10.5+Math.cos(a)*(26+rand()*4),z=7.3+Math.sin(a)*(22+rand()*4);mountain(x,z,5.5+rand()*5,4+rand()*5,4.8+rand()*4)}
+  const surround=new T.Mesh(new T.PlaneGeometry(115,115),new T.MeshLambertMaterial({color:'#adca9d'}));surround.rotation.x=-Math.PI/2;surround.position.set(10.5,-.2,7.3);scene.add(surround);
+  // Original painted scenery, with the same volumetric constructions already
+  // used by the main game. Foliage now also has three-dimensional pine groves.
+  const textures=new Map(),loader=new T.TextureLoader();
+  function textureFor(path){if(!textures.has(path)){const t=loader.load(path,()=>{},undefined,()=>{});t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;textures.set(path,t)}return textures.get(path)}
+  const objects=[];
+  // Foliage is a real three-dimensional crown, not the generic back of a
+  // flat tree card. Painted dots, irregular leaf lobes and branching trunks
+  // preserve the pink blossom / broadleaf palettes of the original art.
+  const bark=new T.MeshLambertMaterial({color:'#866045'}),branchGeo=new T.CylinderGeometry(.85,1,1,9);
+  const crowns=new Map(),lobeGeo=new T.SphereGeometry(1,16,12);
+  const lp=lobeGeo.attributes.position,lc=[];
+  for(let i=0;i<lp.count;i++){const x=lp.getX(i),y=lp.getY(i),z=lp.getZ(i),a=Math.atan2(z,x),r=1+.10*Math.sin(5*a+4*y)*Math.cos(5*y)+.045*Math.cos(13*a-5*y);lp.setXYZ(i,x*r,y*r,z*r);const c=.76+.20*(y+1)/2+.035*Math.sin(23*x+17*z);lc.push(c,c,c)}
+  lobeGeo.setAttribute('color',new T.Float32BufferAttribute(lc,3));lobeGeo.computeVertexNormals();
+  function crownMaterial(pink){const key=pink?'pink':'green';if(crowns.has(key))return crowns.get(key);const c=document.createElement('canvas');c.width=c.height=256;const ct=c.getContext('2d'),rng=seeded(pink?1201:1202),colors=pink?['#de92ae','#f5b7d2','#f8cedf','#fff0f4','#e5a0c7']:['#719857','#96ba73','#b9d589','#e4e9ae','#86ac66'];ct.fillStyle=colors[1];ct.fillRect(0,0,256,256);for(let i=0;i<2400;i++){ct.fillStyle=colors[i%5];let x=rng()*256,y=rng()*256,w=1+rng()*3.5;ct.beginPath();ct.ellipse(x,y,w,w*.7,rng()*6.28,0,6.28);ct.fill()}const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const m=new T.MeshLambertMaterial({map:tex,vertexColors:true});crowns.set(key,m);return m}
+  function sculptTree(w,h,pink){const group=new T.Group(),rng=seeded(Math.floor(w*1000)+Math.floor(h*1000)),mat=crownMaterial(pink);
+   const limb=(x1,y1,z1,x2,y2,z2,r)=>{const a=V(x1,y1,z1),b=V(x2,y2,z2),delta=b.clone().sub(a),m=new T.Mesh(branchGeo,bark);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),delta.clone().normalize());m.scale.set(r,delta.length(),r);group.add(m)};
+   limb(0,0,0,-w*.035,h*.46,w*.025,w*.047);limb(-w*.035,h*.38,w*.025,w*.05,h*.77,0,w*.035);
+   for(let i=0;i<6;i++){const a=i*2.399,rr=w*(.17+rng()*.11);limb(0,h*.3,0,Math.cos(a)*rr,h*(.63+rng()*.13),Math.sin(a)*rr,w*(.022+rng()*.013))}
+   const leaves=new T.InstancedMesh(lobeGeo,mat,43);for(let i=0;i<43;i++){const a=i*2.399,ring=i===0?0:(.13+rng()*.24),o=new T.Object3D();o.position.set(Math.cos(a)*w*ring,h*(.66+.23*(1-ring/.38)+rng()*.12),Math.sin(a)*w*ring*.78);o.rotation.set(rng()*.4,a,rng()*.22);o.scale.set(w*(.088+rng()*.055),h*(.075+rng()*.07),w*(.095+rng()*.045));o.updateMatrix();leaves.setMatrixAt(i,o.matrix)}group.add(leaves);return group
+  }
+  for(const prop of scenery){const path='scenery/'+prop.asset+'.webp',im=image(path);const aspect=()=>im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:1.1;
+   const add=()=>{if(!loaded(im))return;const h=prop.h*s,w=h*aspect(),isTree=prop.asset.includes('tree'),group=isTree?sculptTree(w,h,prop.asset==='tree'):volume(T,{name:prop.asset,width:w,height:h,texture:textureFor(path)});if(!group)return;
+    group.position.set(prop.x*s,H(prop.x*s,prop.y*s),prop.y*s-(group.userData.frontZ||0));scene.add(group);objects.push({group,x:prop.x*s,z:prop.y*s,tree:prop.asset.includes('tree')})};
+   if(loaded(im))add();else im.addEventListener('load',add,{once:true})
+  }
+  const pineMaterial=[new T.MeshLambertMaterial({color:'#477c66'}),new T.MeshLambertMaterial({color:'#699a6d'}),new T.MeshLambertMaterial({color:'#8db67a'})],trunkMat=new T.MeshLambertMaterial({color:'#805c43'}),coneGeo=new T.ConeGeometry(1,1,9,1),cylinderGeo=new T.CylinderGeometry(.13,.20,1,8);
+  const pinePositions=[];
+  // Concentrate extra vegetation along the ridges, away from paths and objectives.
+  for(let i=0;i<260;i++){const x=92+rand()*(WIDTH-184),z=85+rand()*(HEIGHT-170),k=terrainKind(x,z);if((k!=='forest'&&k!=='meadow'&&k!=='amber')||waterAt(x,z)||lagoons.some(l=>lakeDistance(l,x,z)<1.23)||scenery.some(p=>Math.hypot(p.x-x,p.y-z)<94)||pinePositions.some(p=>Math.hypot(p.x-x,p.z-z)<66))continue;pinePositions.push({x,z,h:1.35+rand()*1.35})}
+  function pine(x,z,h,i){const group=new T.Group();group.position.set(x*s,H(x*s,z*s),z*s);const trunk=new T.Mesh(cylinderGeo,trunkMat);trunk.position.y=h*.25;trunk.scale.set(.5,h*.5,.5);group.add(trunk);for(let j=0;j<4;j++){const m=new T.Mesh(coneGeo,pineMaterial[(j+i)%3]);m.position.y=h*(.38+j*.18);const w=h*(.29-j*.045);m.scale.set(w,h*(.50-j*.045),w);m.rotation.y=i*.73+j*.4;group.add(m)}scene.add(group);objects.push({group,x:x*s,z:z*s,tree:true})}
+  pinePositions.forEach((q,i)=>pine(q.x,q.z,q.h,i));
+  // Low grassy tufts use instancing; no new collision obstacles for old quests.
+  const tuftGeo=new T.ConeGeometry(.022,.12,3),tuftMat=new T.MeshLambertMaterial({color:'#6f9d63',side:T.DoubleSide}),tuft=new T.InstancedMesh(tuftGeo,tuftMat,450);let n=0;
+  for(let i=0;i<1100&&n<450;i++){const x=rand()*WIDTH,z=rand()*HEIGHT,k=terrainKind(x,z);if(!['meadow','forest','garden','amber'].includes(k)||waterAt(x,z)||scenery.some(v=>Math.hypot(v.x-x,v.y-z)<75))continue;const o=new T.Object3D();o.position.set(x*s,H(x*s,z*s)+.045,z*s);o.rotation.z=(rand()-.5)*.7;o.scale.set(1+rand()*.9,.5+rand()*.75,1);o.updateMatrix();tuft.setMatrixAt(n++,o.matrix)}tuft.count=n;scene.add(tuft);
+  const waterMat=new T.MeshPhongMaterial({color:'#8cd8d9',transparent:true,opacity:.46,shininess:95,specular:'#dfffff',side:T.DoubleSide,depthWrite:false});
+  const waterMeshes=[],lineMat=new T.LineBasicMaterial({color:'#e6fff4',transparent:true,opacity:.6});
+  function lakeMesh(l){const verts=[l.x*s,H(l.x*s,l.y*s)+.025,l.y*s],indices=[];for(let i=0;i<=80;i++){let a=i*6.28/80,k=(1+.055*Math.sin(a*3+.8)+.035*Math.cos(a*5))*.91,x=(l.x+Math.cos(a)*l.rx*k)*s,z=(l.y+Math.sin(a)*l.ry*k)*s;verts.push(x,H(x,z)+.025,z);if(i>0)indices.push(0,i,i+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(indices);g.computeVertexNormals();const mesh=new T.Mesh(g,waterMat);scene.add(mesh);waterMeshes.push(mesh)}
+  lagoons.forEach(lakeMesh);
+  // Flowing river water is a continuous triangulated ribbon, not a background decal.
+  for(const river of rivers){const v=[],indices=[];for(let i=0;i<river.nodes.length;i++){const q=river.nodes[i],a=river.nodes[Math.max(0,i-1)],b=river.nodes[Math.min(river.nodes.length-1,i+1)],angle=Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2;for(const sign of [-1,1]){let x=(q.x+Math.cos(angle)*river.width*.44*sign)*s,z=(q.y+Math.sin(angle)*river.width*.44*sign)*s;v.push(x,H(x,z)+.03,z)}if(i>0){const j=i*2;indices.push(j-2,j-1,j,j-1,j+1,j)}}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(indices);g.computeVertexNormals();scene.add(new T.Mesh(g,waterMat))}
+  const glints=[];for(const l of lagoons)for(let i=0;i<8;i++){let a=rand()*6.28,d=rand()*.68,x=(l.x+Math.cos(a)*l.rx*d)*s,z=(l.y+Math.sin(a)*l.ry*d)*s;const g=new T.BufferGeometry().setFromPoints([V(-.12,0,0),V(.08,0,.02),V(.21,0,0)]),m=new T.Line(g,lineMat);m.position.set(x,H(x,z)+.052,z);scene.add(m);glints.push({m,x,z,phase:rand()*6.28})}
+  for(const river of rivers)for(let i=2;i<river.nodes.length;i+=5){const q=river.nodes[i],g=new T.BufferGeometry().setFromPoints([V(-.05,0,0),V(.09,0,.02),V(.16,0,0)]),m=new T.Line(g,lineMat);m.position.set(q.x*s,H(q.x*s,q.y*s)+.05,q.y*s);scene.add(m);glints.push({m,x:q.x*s,z:q.y*s,phase:rand()*6.28})}
+  // Approved 2D character cels remain the same; face the camera, animate with
+  // the existing walk/idle/blink/wave poses. No substitute generic human mesh.
+  function sprite(){const c=document.createElement('canvas');c.width=384;c.height=512;const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,alphaTest:.04,depthWrite:false}));sprite.center.set(.5,0);scene.add(sprite);return {sprite,c,ctx:c.getContext('2d'),tex,key:''}}
+  function cel(o,im,frame,dir,key,height){if(!loaded(im))return;if(o.key===key)return;o.key=key;
+   const sw=frame===null?im.naturalWidth:im.naturalWidth/4,sh=frame===null?im.naturalHeight:im.naturalHeight/4;const c=o.c,ct=o.ctx;ct.clearRect(0,0,c.width,c.height);ct.save();if(dir<0){ct.translate(c.width,0);ct.scale(-1,1)}ct.drawImage(im,0,frame===null?0:frame*sh,sw,sh,0,0,c.width,c.height);ct.restore();o.tex.needsUpdate=true;o.sprite.scale.set(height*sw/sh,height,1)}
+  const hero=sprite(),actors=new Map(FRIENDS.map(f=>[f.id,sprite()]));
+  function label(text,tint='#563b6f'){const c=document.createElement('canvas');c.width=512;c.height=104;const c2=c.getContext('2d');c2.fillStyle='#fff9ed';roundedRect(c2,6,6,500,92,25);c2.fill();c2.strokeStyle='#cdb5df';c2.lineWidth=5;c2.stroke();c2.fillStyle=tint;c2.textAlign='center';c2.font='bold 42px system-ui';c2.fillText(text,256,67,480);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const o=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));o.scale.set(Math.min(2.2,.12*text.length+.38),.34,1);scene.add(o);return o}
+  const nameLabels=new Map(FRIENDS.map(f=>[f.id,label(f.name)]));
+  const markerSprites=new Map();
+  function marker(o){const key=o.key+':'+o.icon+':'+o.title;let sp=markerSprites.get(key);if(!sp){sp=label(o.icon+' '+o.title);markerSprites.set(key,sp)}sp.visible=true;sp.position.set(o.x*s,H(o.x*s,o.y*s)+.58,o.y*s)}
+  // Signposts are volumetric posts + label sprites.
+  const signObjects=[];for(const sign of signs){const q=label(sign.label),x=sign.x*s,z=sign.y*s;q.scale.multiplyScalar(.72);q.position.set(x,H(x,z)+.65,z);const pole=new T.Mesh(cylinderGeo,trunkMat);pole.position.set(x,H(x,z)+.25,z);pole.scale.set(.22,.5,.22);scene.add(pole);signObjects.push({label:q,pole,x,z})}
+  const ring=new T.Mesh(new T.RingGeometry(.205,.24,32),new T.MeshBasicMaterial({color:'#d9a5ff',side:T.DoubleSide,transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
+  function resize(){const w=innerWidth,h=innerHeight;r.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix()}
+  addEventListener('resize',resize);resize();
+  r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();off();api=null;toast('La vista 3D se pausó. Puedes seguir explorando en 2D.');r.domElement.remove()});
+  r.domElement.addEventListener('pointerdown',e=>{if(!active||modalOpen())return;e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY,prevX:e.clientX,prevY:e.clientY,moved:false};r.domElement.setPointerCapture(e.pointerId);clearMove()});
+  r.domElement.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||modalOpen())return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>9)drag.moved=true;if(drag.moved){yaw-=(e.clientX-drag.prevX)*.009;pitch=clamp(pitch+(e.clientY-drag.prevY)*.005,.26,1.24)}drag.prevX=e.clientX;drag.prevY=e.clientY});
+  r.domElement.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const was=drag;drag=null;if(was.moved||modalOpen())return;const rect=r.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(land)[0];if(hit){target={x:clamp(hit.point.x*100,80,WIDTH-80),y:clamp(hit.point.z*100,80,HEIGHT-80)};keys.clear()}});
+  r.domElement.addEventListener('pointercancel',()=>{drag=null});r.domElement.addEventListener('wheel',e=>{if(!active)return;e.preventDefault();dist=clamp(dist+e.deltaY*.003,3.8,10.5)},{passive:false});
+  let lastFrame=0;
+  function paint(){
+   if(!active)return;const now=performance.now();if(now-lastFrame<28)return;lastFrame=now;
+   const x=player.x*s,z=player.y*s,y=H(x,z);const idle=image(pathFor(idol)),a=image('animations/'+IDOLS[idol].asset+'.webp'),frame={'step-left':0,'step-right':1,blink:2,wave:3}[pose]??null,animated=frame!==null&&loaded(a);
+   cel(hero,animated?a:idle,animated?frame:null,player.dir,idol+':'+pose+':'+player.dir+':'+animated,1.54);hero.sprite.position.set(x,y+.035,z);ring.position.set(x,y+.04,z);
+   for(const f of FRIENDS){const o=actors.get(f.id),im=(f.id==='kayn'&&idol==='akali'&&distance(player,f)<160)?image(blushPath):image(f.asset);cel(o,im,null,1,f.id+im.src,1.54);const fx=f.x*s,fz=f.y*s,fy=H(fx,fz);o.sprite.position.set(fx,fy+.025,fz);nameLabels.get(f.id).position.set(fx,fy+1.75,fz)}
+   for(const sp of markerSprites.values())sp.visible=false;for(const markerData of spatialMarkers)marker(markerData);
+   const horiz=Math.cos(pitch)*dist,cx=x+Math.sin(yaw)*horiz,cz=z+Math.cos(yaw)*horiz;let cy=y+Math.sin(pitch)*dist+.65;
+   // Raise the orbit on steep slopes to keep the line of sight above real land.
+   for(let i=1;i<=8;i++){const t=i/8,ground=H(x+(cx-x)*t,z+(cz-z)*t)+.27;cy=Math.max(cy,y+.99+(ground-y-.99)/t)}
+   camera.position.set(cx,cy,cz);camera.lookAt(x,y+.99,z);
+   // Avoid hiding the player behind a nearby canopy when the orbit faces a tree.
+   for(const sign of signObjects){const d=Math.hypot(sign.x-x,sign.z-z);sign.label.visible=d>1.25;sign.pole.visible=d>1.25}
+   for(const item of objects){if(!item.tree)continue;const dx=item.x-x,dz=item.z-z,d=Math.hypot(dx,dz),front=dx*Math.sin(yaw)+dz*Math.cos(yaw),side=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw));item.group.visible=!(d<2.0&&front>.1&&side<.62)}
+   if(!reduce)for(const g of glints){g.m.position.x=g.x+Math.sin(elapsed*.9+g.phase)*.075;g.m.position.z=g.z+Math.cos(elapsed*.5+g.phase)*.025}
+   body.dataset.reliefYaw=yaw.toFixed(2);body.dataset.reliefHeight=y.toFixed(2);body.dataset.reliefPitch=pitch.toFixed(2);body.dataset.reliefMarkers=String(spatialMarkers.length);body.dataset.reliefPines=String(pinePositions.length);r.render(scene,camera)
+  }
+  return {canvas:r.domElement,paint,resize}
+ }
+ const prevDraw=draw;draw=function(){prevDraw();if(active&&api)try{api.paint()}catch(e){console.warn(e);off();toast('Volviendo a la vista 2D.')}};
+ let remembered=false;try{remembered=localStorage.getItem('kda-uar-relief-view')==='3d'}catch{}if(new URLSearchParams(location.search).get('relieve')==='1'||remembered)enable();
+}
+installReliefWorld();
