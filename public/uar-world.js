@@ -397,7 +397,7 @@ const rivers=[
  {width:47,nodes:sampleRiver([[690,30],[655,76],[580,95],[507,155],[445,180],[398,219],[321,265]])},
  {width:51,nodes:sampleRiver([[1555,300],[1675,342],[1728,402],[1850,440],[1905,500],[2085,530]])}
 ];
-function sampleRiver(points){const nodes=[];for(let i=0;i<points.length-1;i++){const a=points[Math.max(i-1,0)],b=points[i],c=points[i+1],d=points[Math.min(i+2,points.length-1)];for(let j=0;j<10;j++){let t=j/10;const k=n=>.5*((2*b[n])+(-a[n]+c[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(-a[n]+3*b[n]-3*c[n]+d[n])*t*t*t);nodes.push({x:k(0),y:k(1)})}}nodes.push({x:points.at(-1)[0],y:points.at(-1)[1]});return nodes}
+function sampleRiver(points){const nodes=[];for(let i=0;i<points.length-1;i++){const a=points[Math.max(i-1,0)],b=points[i],c=points[i+1],d=points[Math.min(i+2,points.length-1)];for(let j=0;j<10;j++){let t=j/10;const k=n=>.5*((2*b[n])+(-a[n]+c[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(-a[n]+3*b[n]-3*c[n]+d[n])*t*t*t);nodes.push({x:k(0),y:k(1)})}}const lastPoint=points[points.length-1];nodes.push({x:lastPoint[0],y:lastPoint[1]});return nodes}
 function riverDistance(r,x,y){let best=Infinity;for(let i=1;i<r.nodes.length;i++){let a=r.nodes[i-1],b=r.nodes[i],dx=b.x-a.x,dy=b.y-a.y,v=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);best=Math.min(best,Math.hypot(x-a.x-dx*v,y-a.y-dy*v))}return best}
 function riverAt(x,y){return rivers.find(r=>riverDistance(r,x,y)<r.width*.45)}
 const hills=[{x:117,y:150,rx:205,ry:230,h:380},{x:620,y:305,rx:245,ry:210,h:265},{x:1880,y:140,rx:285,ry:285,h:420},{x:2000,y:750,rx:220,ry:340,h:250},{x:220,y:1360,rx:260,ry:235,h:300},{x:2000,y:1370,rx:235,ry:220,h:210}];
